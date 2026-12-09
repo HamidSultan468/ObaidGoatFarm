@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../api/api_error.dart';
+import '../l10n/active_locale.dart';
 import 'auth_controller.dart';
 import 'mfa_models.dart';
 
@@ -58,11 +60,5 @@ class MfaSetupController extends Notifier<MfaSetupState> {
     state = const MfaSetupIdle();
   }
 
-  String _messageFor(DioException error) {
-    final data = error.response?.data;
-    if (data is Map && data['message'] is String) {
-      return data['message'] as String;
-    }
-    return 'Something went wrong. Please try again.';
-  }
+  String _messageFor(DioException error) => apiErrorMessage(error, currentL10n().errServer);
 }

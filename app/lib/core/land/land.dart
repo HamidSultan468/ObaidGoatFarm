@@ -4,6 +4,7 @@ import '../accounting/accounting_controller.dart';
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
 import '../farm/farm_models.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// Display order for the area units the backend supports.
 const areaUnits = ['KANAL', 'MARLA', 'ACRE', 'SQUARE_FOOT', 'SQUARE_METER', 'HECTARE'];
@@ -22,6 +23,13 @@ class AreaBreakdown {
   String get label {
     final parts = [if (acre > 0) '$acre acre', if (kanal > 0) '$kanal kanal', if (marla > 0) '$marla marla'];
     if (parts.isEmpty) return '$squareFeet sq ft';
+    return parts.join(' ');
+  }
+
+  /// Same as [label], in the language the user picked.
+  String labelL10n(AppLocalizations l) {
+    final parts = [if (acre > 0) l.lnAreaAcre(acre), if (kanal > 0) l.lnAreaKanal(kanal), if (marla > 0) l.lnAreaMarla(marla)];
+    if (parts.isEmpty) return l.lnAreaSqFt(squareFeet);
     return parts.join(' ');
   }
 
@@ -44,6 +52,8 @@ class LandParcel {
     required this.areaConversions,
     required this.areaBreakdown,
     this.location,
+    this.latitude,
+    this.longitude,
     this.surveyNumber,
     this.ownerName,
     this.landUse,
@@ -65,7 +75,11 @@ class LandParcel {
   final Map<String, String> areaConversions;
   final AreaBreakdown areaBreakdown;
   final String? location;
+  final String? latitude;
+  final String? longitude;
   final String? surveyNumber;
+
+  bool get hasPin => latitude != null && longitude != null;
   final String? ownerName;
   final String? landUse;
   final DateTime? acquisitionDate;
@@ -89,6 +103,8 @@ class LandParcel {
     areaConversions: (json['areaConversions'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String)),
     areaBreakdown: AreaBreakdown.fromJson(json['areaBreakdown'] as Map<String, dynamic>),
     location: json['location'] as String?,
+    latitude: json['latitude'] as String?,
+    longitude: json['longitude'] as String?,
     surveyNumber: json['surveyNumber'] as String?,
     ownerName: json['ownerName'] as String?,
     landUse: json['landUse'] as String?,

@@ -16,6 +16,12 @@ class WorkspaceRepository {
     return Workspace.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// OWNER/ADMIN only — renames a workspace (e.g. after a business renames itself).
+  Future<Workspace> rename({required String workspaceId, required String name}) async {
+    final response = await _apiClient.raw.patch('/workspaces/$workspaceId', data: {'name': name});
+    return Workspace.fromJson(response.data as Map<String, dynamic>);
+  }
+
   /// `role` is one of ADMIN/MANAGER/STAFF/VIEWER — enforced server-side; a
   /// caller without OWNER/ADMIN in this workspace will get a real 403.
   Future<void> inviteMember({required String workspaceId, required String email, required String role}) async {

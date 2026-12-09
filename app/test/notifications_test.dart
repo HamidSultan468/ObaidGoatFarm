@@ -1,18 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:app/core/l10n/domain_labels.dart';
+import 'package:app/core/l10n/generated/app_localizations_en.dart';
 import 'package:app/core/notifications/notifications.dart';
 import 'package:app/core/workspace/workspace_models.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   group('timeAgo', () {
     final now = DateTime(2026, 11, 4, 12);
     test('recent times', () {
-      expect(timeAgo(now.subtract(const Duration(seconds: 20)), now), 'just now');
-      expect(timeAgo(now.subtract(const Duration(minutes: 5)), now), '5 min ago');
-      expect(timeAgo(now.subtract(const Duration(hours: 3)), now), '3 h ago');
-      expect(timeAgo(now.subtract(const Duration(days: 2)), now), '2 d ago');
+      expect(timeAgoL10n(AppLocalizationsEn(), now.subtract(const Duration(seconds: 20)), now), 'just now');
+      expect(timeAgoL10n(AppLocalizationsEn(), now.subtract(const Duration(minutes: 5)), now), '5 min ago');
+      expect(timeAgoL10n(AppLocalizationsEn(), now.subtract(const Duration(hours: 3)), now), '3 h ago');
+      expect(timeAgoL10n(AppLocalizationsEn(), now.subtract(const Duration(days: 2)), now), '2 d ago');
     });
     test('older than a week shows the date', () {
-      expect(timeAgo(DateTime(2026, 10, 1), now), '01 Oct 2026');
+      expect(timeAgoL10n(AppLocalizationsEn(), DateTime(2026, 10, 1), now), '01 Oct 2026');
     });
   });
 
@@ -35,7 +40,7 @@ void main() {
     });
     expect(n.isRead, isFalse);
     expect(n.link, '/goat-farm/animals/a1');
-    expect(categoryLabel(n.category), 'Animal health reminders');
+    expect(notificationCategoryLabel(AppLocalizationsEn(), n.category), 'Animal health reminders');
   });
 
   test('Workspace.myRole drives canManage (UI only)', () {

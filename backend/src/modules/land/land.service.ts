@@ -21,6 +21,8 @@ export class LandService {
         workspaceId,
         name: dto.name,
         location: dto.location,
+        latitude: dto.latitude,
+        longitude: dto.longitude,
         surveyNumber: dto.surveyNumber,
         tenure: dto.tenure,
         ownerName: dto.ownerName,
@@ -117,7 +119,14 @@ export class LandService {
 
   private withArea<T extends LandParcel>(parcel: T) {
     const sqFt = parcel.areaSqFt.toString();
-    return { ...parcel, areaConversions: convertArea(sqFt), areaBreakdown: acreKanalMarla(sqFt) };
+    return {
+      ...parcel,
+      areaConversions: convertArea(sqFt),
+      areaBreakdown: acreKanalMarla(sqFt),
+      // Decimal's JSON serialization strips trailing zeros (DECISIONS.md D046) — re-fixed here for a stable coordinate string.
+      latitude: parcel.latitude ? parcel.latitude.toFixed(6) : null,
+      longitude: parcel.longitude ? parcel.longitude.toFixed(6) : null,
+    };
   }
 
   private async requireParcel(workspaceId: string, parcelId: string) {

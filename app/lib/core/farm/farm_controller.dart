@@ -54,6 +54,14 @@ final healthRecordsProvider = FutureProvider.family<List<HealthRecord>, String>(
   return ref.read(farmRepositoryProvider).listHealthRecords(workspaceId, animalId);
 });
 
+/// Workspace-wide health records of one type (e.g. `VACCINATION`), across
+/// every animal — backs the Goat Farm category views (Vaccinations,
+/// Treatments, Deworming, Veterinary Visits, Medications).
+final workspaceHealthRecordsProvider = FutureProvider.family<List<HealthRecord>, String>((ref, type) {
+  final workspaceId = requireWorkspaceId(ref);
+  return ref.read(farmRepositoryProvider).listAllHealthRecords(workspaceId, type: type);
+});
+
 final weightsProvider = FutureProvider.family<List<WeightRecord>, String>((ref, animalId) {
   final workspaceId = requireWorkspaceId(ref);
   return ref.read(farmRepositoryProvider).listWeights(workspaceId, animalId);
@@ -75,6 +83,7 @@ void invalidateFarm(WidgetRef ref, {String? animalId}) {
   ref.invalidate(allAnimalsProvider);
   ref.invalidate(farmOverviewProvider);
   ref.invalidate(breedingProvider);
+  ref.invalidate(workspaceHealthRecordsProvider);
   if (animalId != null) {
     ref.invalidate(animalDetailProvider(animalId));
     ref.invalidate(healthRecordsProvider(animalId));
@@ -91,6 +100,7 @@ void invalidateFarmFromRef(Ref ref, {String? animalId}) {
   ref.invalidate(allAnimalsProvider);
   ref.invalidate(farmOverviewProvider);
   ref.invalidate(breedingProvider);
+  ref.invalidate(workspaceHealthRecordsProvider);
   if (animalId != null) {
     ref.invalidate(animalDetailProvider(animalId));
     ref.invalidate(healthRecordsProvider(animalId));

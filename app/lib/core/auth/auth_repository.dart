@@ -84,4 +84,25 @@ class AuthRepository {
   Future<void> revokeSession(String sessionId) async {
     await _apiClient.raw.delete('/auth/sessions/$sessionId');
   }
+
+  // --- Forgot/reset password, change email/password ---
+
+  /// Always resolves with no error whether or not the email exists (the
+  /// backend never reveals account existence); if this deployment has no
+  /// email service configured, a Super Admin generates the code instead.
+  Future<void> requestPasswordReset(String email) async {
+    await _apiClient.raw.post('/auth/forgot-password', data: {'email': email});
+  }
+
+  Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
+    await _apiClient.raw.post('/auth/reset-password', data: {'email': email, 'code': code, 'newPassword': newPassword});
+  }
+
+  Future<void> changePassword({required String currentPassword, required String newPassword}) async {
+    await _apiClient.raw.post('/auth/change-password', data: {'currentPassword': currentPassword, 'newPassword': newPassword});
+  }
+
+  Future<void> changeEmail({required String newEmail, required String currentPassword}) async {
+    await _apiClient.raw.post('/auth/change-email', data: {'newEmail': newEmail, 'currentPassword': currentPassword});
+  }
 }

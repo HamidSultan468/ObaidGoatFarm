@@ -1,3 +1,4 @@
+import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,7 +105,9 @@ Future<_FakeAccountingRepository> _pump(WidgetTester tester, Widget child) async
         accountingRepositoryProvider.overrideWithValue(repository),
         workspaceControllerProvider.overrideWith(_ScriptedWorkspaceController.new),
       ],
-      child: MaterialApp(home: Scaffold(body: child)),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,home: Scaffold(body: child)),
     ),
   );
   await tester.pumpAndSettle();

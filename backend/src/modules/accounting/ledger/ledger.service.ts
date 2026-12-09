@@ -24,6 +24,8 @@ export interface PostEntryInput {
   createdByUserId: string;
   /** INCOME/INVOICE/PAYMENT_RECEIVED entries get a QR-verifiable receipt code. */
   issueReceipt?: boolean;
+  /** True for a Household-book entry — see Account.isHousehold. */
+  isHousehold?: boolean;
 }
 
 const VERIFICATION_CODE_BYTES = 16;
@@ -56,6 +58,7 @@ export class LedgerService {
       createdByUserId: input.createdByUserId,
       postedAt: requiresApproval ? null : new Date(),
       verificationCode: input.issueReceipt ? randomBytes(VERIFICATION_CODE_BYTES).toString('hex') : undefined,
+      isHousehold: input.isHousehold ?? false,
       lines: {
         create: input.lines.map((line) => ({
           account: { connect: { id: line.accountId } },
@@ -95,6 +98,7 @@ export class LedgerService {
         landParcel: original.landParcelId ? { connect: { id: original.landParcelId } } : undefined,
         createdByUserId: userId,
         postedAt: new Date(),
+        isHousehold: original.isHousehold,
         reversalOf: { connect: { id: entryId } },
         lines: {
           create: original.lines.map((line) => ({

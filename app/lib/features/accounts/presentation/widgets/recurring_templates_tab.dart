@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
 import '../../../../core/accounting/money_format.dart';
 import '../../../../core/api/api_error.dart';
-import '../../../../core/farm/farm_format.dart' show humanizeEnum;
+import '../../../../core/l10n/date_l10n.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/widgets/date_field.dart';
+import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/error_retry_view.dart';
 
 const _frequencies = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 const _entryTypes = ['INCOME', 'EXPENSE', 'TRANSFER'];
@@ -28,20 +30,21 @@ class RecurringTemplatesTab extends ConsumerWidget {
           child: OutlinedButton.icon(
             onPressed: () => showDialog<void>(context: context, builder: (_) => const _AddTemplateDialog()),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add template'),
+            label: Text(context.l10n.acAddTemplate),
           ),
         ),
         const SizedBox(height: 12),
         Expanded(
           child: templatesAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load recurring templates.'))),
+            error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.acTemplatesFailed), onRetry: () => ref.invalidate(recurringTemplatesControllerProvider), busy: templatesAsync.isLoading),
             data: (templates) {
               if (templates.isEmpty) {
-                return const Center(child: Text('No recurring templates yet — e.g. monthly rent, a recurring salary.'));
+                return Center(child: Text(context.l10n.acNoTemplates));
               }
-              final accountNames = {for (final a in accountsAsync.value ?? const <Account>[]) a.id: '${a.code} · ${a.name}'};
+              final accountNames = {for (final a in accountsAsync.value ?? const <Account>[]) a.id: '${a.code} · ${accountNameLabel(context.l10n, a.name)}'};
               return ListView.separated(
+                padding: const EdgeInsets.only(bottom: 96),
                 itemCount: templates.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, index) => _TemplateCard(template: templates[index], accountNames: accountNames),
@@ -67,13 +70,14 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
   bool _busy = false;
 
   Future<void> _run() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
       final entry = await ref.read(recurringTemplatesControllerProvider.notifier).runNow(widget.template.id);
-      messenger.showSnackBar(SnackBar(content: Text('Posted ${formatMoney(entry.displayAmount)}.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.acPostedAmount(formatCurrency(entry.displayAmount)))));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not run this template.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.acRunFailed))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -84,7 +88,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
     try {
       await ref.read(recurringTemplatesControllerProvider.notifier).setActive(widget.template.id, value);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not update this template.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, context.l10n.acUpdateTemplateFailed))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,7 +97,6 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
   @override
   Widget build(BuildContext context) {
     final t = widget.template;
-    final dateFormat = DateFormat.yMMMd();
     final from = widget.accountNames[t.fromAccountId] ?? t.fromAccountId;
     final to = widget.accountNames[t.toAccountId] ?? t.toAccountId;
 
@@ -110,14 +113,14 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                   Row(
                     children: [
                       Expanded(child: Text(t.name, style: Theme.of(context).textTheme.titleMedium)),
-                      Text(formatMoney(t.amount), style: Theme.of(context).textTheme.titleMedium),
+                      Text(formatCurrency(t.amount), style: Theme.of(context).textTheme.titleMedium),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text('$from → $to', style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 2),
                   Text(
-                    '${humanizeEnum(t.frequency)} · next run ${dateFormat.format(t.nextRunDate)}',
+                    context.l10n.acFreqNext(enumLabel(context.l10n, t.frequency), formatDateL10n(context.l10n.localeName, t.nextRunDate)),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -129,7 +132,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                 Switch(value: t.isActive, onChanged: _busy ? null : _toggleActive),
                 TextButton(
                   onPressed: (_busy || !t.isActive) ? null : _run,
-                  child: _busy ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Run now'),
+                  child: _busy ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.acRunNow),
                 ),
               ],
             ),
@@ -169,11 +172,11 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
     final name = _nameController.text.trim();
     final amount = _amountController.text.trim();
     if (name.isEmpty || amount.isEmpty || _fromAccountId == null || _toAccountId == null || _nextRunDate == null) {
-      setState(() => _error = 'All fields are required.');
+      setState(() => _error = context.l10n.acAllRequired);
       return;
     }
     if (_fromAccountId == _toAccountId) {
-      setState(() => _error = 'The two accounts must be different.');
+      setState(() => _error = context.l10n.acTwoDifferent);
       return;
     }
     setState(() {
@@ -196,7 +199,7 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
     } catch (error) {
       setState(() {
         _submitting = false;
-        _error = apiErrorMessage(error, 'Could not create the template.');
+        _error = apiErrorMessage(error, context.l10n.acTemplateCreateFailed);
       });
     }
   }
@@ -206,7 +209,7 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
     final accountsAsync = ref.watch(accountsControllerProvider);
 
     return AlertDialog(
-      title: const Text('Add recurring template'),
+      title: Text(context.l10n.acAddTemplateTitle),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -218,24 +221,24 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
                 Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                 const SizedBox(height: 8),
               ],
-              TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name (e.g. "Monthly rent")')),
+              TextField(controller: _nameController, decoration: InputDecoration(labelText: context.l10n.acTemplateName)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _entryType,
-                decoration: const InputDecoration(labelText: 'Type'),
-                items: [for (final v in _entryTypes) DropdownMenuItem(value: v, child: Text(humanizeEnum(v)))],
+                decoration: InputDecoration(labelText: context.l10n.acTypeField),
+                items: [for (final v in _entryTypes) DropdownMenuItem(value: v, child: Text(enumLabel(context.l10n, v)))],
                 onChanged: (value) => setState(() => _entryType = value ?? _entryType),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _amountController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Amount'),
+                decoration: InputDecoration(labelText: context.l10n.commonAmount),
               ),
               const SizedBox(height: 12),
               accountsAsync.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (_, _) => const Text('Could not load accounts.'),
+                error: (_, _) => Text(context.l10n.acLoadFailed),
                 data: (accounts) {
                   final active = accounts.where((a) => a.isActive).toList();
                   return Column(
@@ -243,16 +246,16 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
                       DropdownButtonFormField<String>(
                         initialValue: _fromAccountId,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'From account'),
-                        items: [for (final a in active) DropdownMenuItem(value: a.id, child: Text('${a.code} · ${a.name}', overflow: TextOverflow.ellipsis))],
+                        decoration: InputDecoration(labelText: context.l10n.acFromAccount),
+                        items: [for (final a in active) DropdownMenuItem(value: a.id, child: Text('${a.code} · ${accountNameLabel(context.l10n, a.name)}', overflow: TextOverflow.ellipsis))],
                         onChanged: (value) => setState(() => _fromAccountId = value),
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: _toAccountId,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'To account'),
-                        items: [for (final a in active) DropdownMenuItem(value: a.id, child: Text('${a.code} · ${a.name}', overflow: TextOverflow.ellipsis))],
+                        decoration: InputDecoration(labelText: context.l10n.acToAccount),
+                        items: [for (final a in active) DropdownMenuItem(value: a.id, child: Text('${a.code} · ${accountNameLabel(context.l10n, a.name)}', overflow: TextOverflow.ellipsis))],
                         onChanged: (value) => setState(() => _toAccountId = value),
                       ),
                     ],
@@ -262,21 +265,21 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _frequency,
-                decoration: const InputDecoration(labelText: 'Frequency'),
-                items: [for (final f in _frequencies) DropdownMenuItem(value: f, child: Text(humanizeEnum(f)))],
+                decoration: InputDecoration(labelText: context.l10n.acFrequency),
+                items: [for (final f in _frequencies) DropdownMenuItem(value: f, child: Text(enumLabel(context.l10n, f)))],
                 onChanged: (value) => setState(() => _frequency = value ?? _frequency),
               ),
               const SizedBox(height: 12),
-              DateField(label: 'Next run date', value: _nextRunDate, onChanged: (d) => setState(() => _nextRunDate = d)),
+              DateField(label: context.l10n.acNextRunDate, value: _nextRunDate, onChanged: (d) => setState(() => _nextRunDate = d)),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
         FilledButton(
           onPressed: _submitting ? null : _submit,
-          child: _submitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Add'),
+          child: _submitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.commonAdd),
         ),
       ],
     );

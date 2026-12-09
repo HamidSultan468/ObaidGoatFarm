@@ -54,3 +54,7 @@ final systemLogsProvider = FutureProvider<List<SystemLogEntry>>((ref) {
   final action = ref.watch(systemLogActionFilterProvider);
   return ref.read(adminRepositoryProvider).listLogs(action: action);
 });
+
+final adminFeatureFlagsProvider = FutureProvider.family<List<FeatureFlag>, String>(
+  (ref, workspaceId) => ref.read(adminRepositoryProvider).listFeatureFlags(workspaceId),
+);

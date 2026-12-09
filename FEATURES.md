@@ -8,40 +8,57 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Session persists across app restarts (secure token storage + auto-refresh)
 - ✅ Multi-factor authentication (TOTP) — enroll (QR + manual secret), confirm, disable-with-proof, step-up login challenge
 - ✅ Device/session management — view active sessions (with a friendly device name/platform reported at login, DECISIONS.md D045), revoke one
-- ⬜ Forgot/reset password
-- ⬜ Change email / change password from settings
+- ✅ Forgot/reset password — a 6-digit one-time code (self-service request + a Super Admin "generate code" fallback for when SMTP isn't configured); `/forgot-password` screen — 2026-12-02, DECISIONS.md D062
+- ✅ Change email / change password from Settings — both require the current password as proof — 2026-12-02, DECISIONS.md D062
 
 ## Workspaces (multi-tenant)
 - ✅ Create a workspace — backend + real Flutter screen (`CreateWorkspaceScreen`), shown automatically to an authenticated user with none
 - ✅ Invite a member to a workspace — backend + a real "Invite member" Quick Action on the dashboard (email + role), also available from the Staff tab
-- 🟡 List workspaces — backend returns the full list; the app auto-selects the first one, no switcher UI yet
+- ✅ List workspaces — a real workspace switcher in the top bar (`WorkspaceSwitcher`)
 - ✅ Per-workspace role management — `WorkspaceRole` enforced server-side via `WorkspaceGuard` + `RolesGuard`
 - ✅ Staff tab — every active member with role/joined/last-active; OWNER/ADMIN can change a member's role or remove them (soft-deactivated, never hard-deleted) — DECISIONS.md D048
+- ✅ Six workspace roles: Owner, Admin, Manager, Accountant (view-only financial reports + tasks, 2026-11-06), Staff, Viewer
+- ✅ Staff Task Assignment — assign/edit/delete/reassign a task (title, priority, due date+time, related-area tag, description) to any member; the assignee moves it forward Pending → In Progress → Done; instant in-app notification on assign/complete, and an automatic "overdue" warning to owners/admins (same engine as health/kidding/lease reminders) — Staff tab's new "Tasks" sub-tab (filter/search/table) and a dashboard "Staff Notifications" card (overdue/due-today dot, click for detail) — DECISIONS.md D054
 
 ## Super Admin Console (platform-level, separate from workspaces)
 - ✅ View all workspaces / all users platform-wide
 - ✅ Activate/deactivate a workspace or user — Super Admin Owner + MFA required
 - ✅ Reassign a user's platform role (ADMIN ↔ USER) — Super Admin Owner + MFA required
 - ✅ System Logs — every `AuditLog` row platform-wide (not scoped to one workspace), with an action filter
-- ⬜ Feature flags, client licensing, API/provider settings, theme management — see [ADMIN_CONSOLE.md](ADMIN_CONSOLE.md)
+- ✅ Feature flags — simple per-workspace module on/off switches (Crops, Inventory, Milk Records, Household Accounts, AI Assistant, Weather), genuinely wired into the sidebar, router, and (Weather, since 2026-12-02) the dashboard widget grid itself, not just cosmetic — 2026-12-02, DECISIONS.md D062, D063
+- ⬜ Client licensing, API/provider settings, theme management — see [ADMIN_CONSOLE.md](ADMIN_CONSOLE.md)
 
 ## Dashboard
-- ✅ KPI summary cards (Income / Expenses / Profit / Bank Balance) — **now real**, computed from the Phase 05 accounting engine (Profit & Loss + liquid-balance reports), not a zero state
-- ✅ Sidebar navigation to every module, responsive (drawer on narrow widths)
-- ✅ Global search — real results from sidebar destinations + the caller's workspaces (nothing else exists to search yet)
-- ✅ Quick Actions tile grid — New Income, New Expense, Scan Receipt, Reports, Invite Member, Backup Now, all real; a calculator and voice-command tile from the reference mockup are deliberately left out (no such feature exists — see DECISIONS.md D043)
+- ✅ Hero banner + KPI row — gradient banner with workspace name/tagline, then Total Goats / Crops Growing always, Total Income / Total Expenses for roles that may view financial reports (2026-11-07 redesign — DECISIONS.md D058)
+- ✅ Sidebar navigation — Dashboard, Goat Farm, Crops, Land, Inventory, Milk Records, Household Accounts, My Records, Staff, Reports & Analytics, Customers & Suppliers, Bank & Accounts, Invoices, AI Assistant, Settings, Notifications, Help & Support, About (as of 2026-12-02, DECISIONS.md D059–D062); Crops/Inventory/Milk Records/Household Accounts/AI Assistant each individually hideable per-workspace via Feature Flags (D062)
+- ✅ Global search — real results from sidebar + hidden-from-menu destinations + the caller's workspaces
+- ✅ Drag-and-drop customization — long-press to enter Edit Mode, drag to reorder across a 2-column desktop / 1-column mobile grid, resize, hide/show, OWNER-settable workspace default, role-filtered even after Reset (built 2026-11-06, removed the next day per UI/UX feedback — D057 — then rebuilt and expanded 2026-11-07 to include the 4 new widgets below — DECISIONS.md D058)
+- ✅ Quick Actions tile grid — New Income, New Expense, Scan Receipt, Reports, Invite Member, Backup Now, all real
 - ✅ Recent Transactions feed — real, from the accounting engine, shown as a Date/Description/Amount table
-- ✅ Financial trend chart — real `financial-summary` data (`fl_chart`), selectable period, shown only to roles that may view financial reports
+- ✅ Financial Report — real `financial-summary` data, premium animated chart (gradient fill, curved lines, interactive tooltips) plus a "Tips" strip of insights computed from the same real data — never fabricated (DECISIONS.md D053)
+- ✅ Top Expenses widget — donut chart built from the same real P&L data as the Financial Report (2026-11-07 — DECISIONS.md D058)
 - ✅ Notifications panel — real unread notifications inline on the dashboard
 - ✅ Goat Farm widget — real herd counts + next due health/kidding tasks
-- ✅ Land Records widget — parcel counts (owned/leased), net P&L, upcoming lease expirations (2026-11-05)
-- ✅ Team widget — active member count by role, linking to the Staff tab (2026-11-05)
-- ✅ Cloud Backup Status widget — owners/admins only
+- ✅ Agriculture widget — crops currently growing, real (2026-11-07 — DECISIONS.md D058)
+- ✅ Milk Record widget — average/day and 30-day total from real dairy logs (2026-11-07 — DECISIONS.md D058)
+- ✅ Low Stock (Inventory) widget — items at or below their threshold, links to the Inventory screen (2026-11-07 — DECISIONS.md D058)
+- ✅ Weather widget — live current conditions + 4-day forecast via Open-Meteo (free, no key); OWNER/ADMIN can set the workspace's location inline (2026-11-07 — DECISIONS.md D058); genuinely hidden from the dashboard when the Weather feature flag is off, confirmed live (2026-12-02, DECISIONS.md D063)
+- ✅ Customers & Suppliers Notifications widget — new customer/supplier added, customer payment received, delivery late (DECISIONS.md D055)
+- ✅ Top 3 Businesses widget — admin-curated tips (Goat Farm/Dairy Farm/Agriculture), image + title + short tip + "Read More" (DECISIONS.md D055)
+
+## Dairy, Crops & Inventory (2026-11-07 — DECISIONS.md D058)
+- ✅ Milk Records — per-animal dairy log (date, quantity in liters), summary (total + average/day) over a configurable window, RECORD_MANAGERS-gated delete; dedicated `/milk-records` screen (list + per-animal filter + add + delete) added to the main sidebar menu (2026-12-02 — DECISIONS.md D060; previously the backend/dashboard widget existed with no way to actually add a record from the UI)
+- ✅ Crops — optionally tied to a land parcel, status lifecycle (Planted → Growing → Harvested/Failed), yield recorded on harvest, "currently growing" summary, RECORD_MANAGERS-gated delete; dedicated `/crops` screen (list + status filter + add + mark harvested) added to the main sidebar menu (2026-11-07 — DECISIONS.md D059)
+- ✅ Inventory — feed/medicine/supply items with quantity + low-stock threshold, dedicated Inventory screen with restock and low-stock warning, RECORD_WRITERS-gated create
+- ✅ Weather — real, live forecast only (no fabricated data); 404 until a location is set
+
+## Branding / Workspace
+- ✅ Workspace rename — `PATCH /workspaces/:id`, OWNER/ADMIN only, audited; the top bar's workspace selector is now always visible (even with a single workspace) with a "Rename workspace" action (DECISIONS.md D053)
 
 ## Financial Management (Phase 05)
 - ✅ Chart of accounts — default accounts seeded per workspace, custom accounts, balance + statement views, deactivate (not delete)
 - ✅ Record income / expense / transfer — guided forms that post a correct double-entry transaction without the user handling debits/credits directly
-- ✅ Customer & supplier contacts, with a per-contact ledger (every entry tagged to them)
+- ✅ Customer & supplier contacts, with a per-contact ledger (every entry tagged to them); a real contact detail page (`/contacts/:id`) with delivery tracking (order date, expected delivery date, Pending/Delivered, "Late" shown once the expected date passes) — DECISIONS.md D055
 - ✅ Reports — Profit & Loss (now powers the real dashboard KPIs), trial balance, simplified cash flow, liquid (bank) balance
 - ✅ Budgets — set an amount per account/period, check progress against actual activity, now with a Flutter screen (progress bar, red past 100%)
 - ✅ Recurring transaction templates — manual "run now" trigger (no unattended scheduler yet), now with a Flutter screen (active toggle + run now)
@@ -49,7 +66,8 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Approval workflow — entries above a workspace-set threshold require OWNER/ADMIN approval before posting
 - ✅ Reversal — the only way to correct a posted entry; posted entries are otherwise immutable
 - ✅ QR-verified receipts — a public, minimal-disclosure verification endpoint for a receipt's authenticity
-- 🟡 Invoices as a first-class document — not built yet (Income/Expense/Transfer/Manual cover the common cases today)
+- ✅ Household Accounts — personal/family money, kept in its own book (`Account.isHousehold`/`JournalEntry.isHousehold`) but posted through the same double-entry ledger as the farm's business books, never a parallel system; own chart of accounts (Cash/Bank + income/expense categories, lazily seeded), dedicated `/household` screen (record income/expense, reverse, summary), OWNER/ADMIN only — 2026-12-02, DECISIONS.md D061
+- ✅ Invoices as a first-class document — itemized, issue/mark-paid lifecycle, each posting a real ledger entry (never a parallel system), PDF download, dedicated `/invoices` screen — 2026-12-02, DECISIONS.md D062
 - See [ACCOUNTING.md](ACCOUNTING.md) for the full module overview and known simplifications
 
 ## Goat Farm Management (Phase 06)
@@ -60,45 +78,59 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Farm schedule (due/overdue health tasks, expected kiddings) on the Goat Farm screen and dashboard
 - ✅ Per-animal income/expense/net from tagged transactions
 - ✅ Edit a full animal profile from the UI (tag, name, breed, dates, pedigree, ownership, diet, notes) — not just health status
-- ⬜ Feed inventory, push reminders, templates, WhatsApp entry — see [GOAT_FARM.md](GOAT_FARM.md)
+- ✅ Feed inventory — a real category within the existing Inventory module (not a parallel system), with a category filter and quick-pick presets; low-stock alerting already applies to it generically — 2026-12-02, DECISIONS.md D062
+- ✅ Health record templates — 4 ready presets (CDT Vaccination, Deworming, Routine Checkup, Hoof Trimming) that fill type/description/medicine/next-due, still fully editable — 2026-12-02, DECISIONS.md D062
+- ⬜ Push reminders (beyond the existing in-app/email ones), WhatsApp entry — see [GOAT_FARM.md](GOAT_FARM.md)
 
 ## Land Management (Phase 07)
 - ✅ Parcels with khasra number, tenure, leases, owner, land use, status
 - ✅ Kanal / marla / acre / sq ft / sq m / hectare conversions (marla = 272.25 sq ft)
 - ✅ Per-parcel profitability and an all-land report
 - ✅ Edit a full parcel from the UI (name, area, location, tenure, lease terms, notes) — not just status
-- ⬜ Maps, purchase/sale/lease templates — see [LAND_MANAGEMENT.md](LAND_MANAGEMENT.md)
+- ✅ Map pin per parcel — free OpenStreetMap tiles (no API key), tap-to-drop-pin or type latitude/longitude directly, shown live on the parcel detail screen — 2026-12-02, DECISIONS.md D063
+- ⬜ Purchase/sale/lease templates — see [LAND_MANAGEMENT.md](LAND_MANAGEMENT.md)
 
 ## Documents & Records (Phase 08)
 - ✅ Encrypted photo/PDF attachments on animals, land, transactions, contacts, or general
 - ✅ My Records library with module filter and search
-- ✅ Universal "Add new" menu
-- ⬜ OCR, voice-to-record drafts, templates, exports — see [DOCUMENTS_MEDIA.md](DOCUMENTS_MEDIA.md)
+- ✅ OCR (free, on-device via Google ML Kit — Android/iOS): photo → recognized text → editable → saved and searchable; on platforms with no on-device engine (Web/Windows desktop) the same dialog honestly says so and takes typed text instead, never a fake result — 2026-12-02, DECISIONS.md D063
+- ✅ Voice notes (free, on-device/browser speech-to-text, no paid API): speak → transcript → saved as a small searchable text document, in My Records and on any record's attachments card — 2026-12-02, DECISIONS.md D063
+- ⬜ Universal "Add new" top-bar menu — removed from the top bar (2026-11-06 dashboard redesign, DECISIONS.md D053); each module keeps its own "Add"/"Record"/"Invite" entry points
+- ⬜ Export templates — see [DOCUMENTS_MEDIA.md](DOCUMENTS_MEDIA.md)
 
 ## Notifications (Phase 09)
 - ✅ Bell with unread badge, preview panel, Notifications screen
 - ✅ Automatic reminders (animal health, kidding, lease end, approvals) with owner-chosen recipients
 - ✅ Manual messages (owner/admin) and platform announcements (Super Admin Owner)
 - ✅ Per-user in-app/email choices and quiet hours; email via SMTP with retries
-- ⬜ Push notifications — see [NOTIFICATIONS.md](NOTIFICATIONS.md)
+- ✅ Local push notifications (free, on-device/browser — no Firebase/APNs account needed): vaccine/breeding due-date and low-stock reminders from real data, plus a user-set daily feeding reminder; Settings on/off toggle and a test-notification button — refreshed once per app session, so freshness depends on how often the app is opened (documented in-app, not hidden) — 2026-12-02, DECISIONS.md D063
+- ⬜ Server-pushed notifications (Firebase/APNs) for a closed app/tab — see [NOTIFICATIONS.md](NOTIFICATIONS.md)
 
 ## Backup (Phase 10)
 - ✅ Encrypted manual and daily backups, verify, download, delete, dashboard card
 - ✅ Restore into a new workspace (from a stored backup or a downloaded file); workspace switcher
-- ⬜ Google Drive / OneDrive / Dropbox / S3 — see [BACKUP_STORAGE.md](BACKUP_STORAGE.md)
+- ✅ Manual Cloud Backup — one-tap "Download / share latest backup" plus a Share action on every backup, opening the OS share sheet (Drive, WhatsApp, email…) or falling back to a plain download where no share target exists (e.g. Web) — 2026-12-02, DECISIONS.md D063
+- ⬜ Direct Google Drive / OneDrive / Dropbox / S3 login (OAuth) — see [BACKUP_STORAGE.md](BACKUP_STORAGE.md)
 
 ## AI & WhatsApp (Phase 11)
 - ✅ AI Assistant: text (English/Urdu/Roman Urdu) or receipt → draft → review → approve
 - ✅ AI keys per workspace (encrypted), failover, monthly limits, usage
 - ✅ WhatsApp: link your phone, send a message, get a draft to approve
-- ⬜ Voice notes; live use needs your API key / WhatsApp Business number — see [AI_AUTOMATION.md](AI_AUTOMATION.md), [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md)
+- ✅ Voice-to-record: a mic button on the AI Assistant's text field (free, on-device/browser speech-to-text) fills the same field a typed message would — still goes through the same draft/review/approve pipeline, never an unreviewed write — 2026-12-02, DECISIONS.md D063
+- ⬜ Live WhatsApp use needs your own WhatsApp Business number — see [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md)
+
+## WhatsApp control, connection check & Scanner (2026-12-09)
+- WhatsApp screen: connection check (Connected / Partly working / Not connected / Checking, each check with its reason, Test connection) and a voice-or-text command panel showing what was heard, how it was understood and what happened.
+- WhatsApp questions answered read-only (feed, bank transactions, balance, herd, milk, expenses, income, tasks); records become approval-only drafts; delete/reverse/send-money refused. Voice notes via an optional speech-to-text key; photos filed by caption into goat / land / general folders. See WHATSAPP_INTEGRATION.md.
+- Scanner (from Tangent Smart Scanner): ML Kit document scanner on Android (edge detection, perspective correction, multi-page), camera fallback elsewhere, on-device text reading, save to General / a goat / a land parcel's documents, QR/barcode reading. Drawer → Scanner, or say "scan karo".
 
 ## Reporting & Analytics (Phase 12)
 - ✅ 8 cross-module reports: financial summary (with a monthly income/expense/net trend chart), balance sheet, trial balance, farm performance, animal growth (ADG), land income & expenses, audit log, operations — one generic report model/renderer covers all of them, so a new report needs no new UI
 - ✅ Role-gated per report (finance/farm/audit viewers) — the report picker only ever offers what the signed-in member may open, server-enforced
 - ✅ CSV / Excel (hand-written OOXML, no vulnerable dependency) / PDF export, identical figures to the on-screen table, downloaded through the browser's save dialog
 - ✅ Date-range, "as of," or no date filter depending on the report; exports always match what's on screen
-- ⬜ Saved/scheduled reports, a dedicated chart per report beyond the financial summary's trend — see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)
+- ✅ Saved reports — name + report type + params, re-runs the real report (never a stored snapshot) — 2026-12-02, DECISIONS.md D062
+- ⬜ Scheduled reports (needs a background job system), a dedicated chart per report beyond the financial summary's trend — see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)
 
 ## Offline Mode (Phase 13)
 - ✅ Write-outbox for income/expense/transfer/animal weight/health: queued encrypted when offline, auto-retried on reconnect with the same idempotency key (never double-posts), manual retry/discard from a sync-status panel
@@ -106,10 +138,14 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - 🟡 Deliberately a write queue, not an offline read cache — see [OFFLINE_SYNC.md](OFFLINE_SYNC.md) for scope
 
 ## Appearance
-- ✅ Theme switcher in Settings — "Modern Blue" (original, default) and "Professional" (charcoal sidebar, emerald/gold accents, sharper corners); picking one repaints the sidebar, KPI cards, and dashboard/report charts immediately (DECISIONS.md D050). Session-only for now, like the language switcher below — not yet persisted across restarts.
+- ✅ Theme switcher in Settings — "Modern Blue" (original, default), "Professional" (charcoal sidebar, emerald/gold accents, sharper corners), and "Luxury Black & Gold" (pure black/warm-cream surfaces, gold hairline-bordered KPI cards, a bundled-offline serif display heading, a confidentiality footer) — 2026-12-02, DECISIONS.md D064. Picking one repaints the sidebar, KPI cards, and dashboard/report charts immediately (DECISIONS.md D050). Persisted to this browser profile (2026-11-07 — DECISIONS.md D059), like the language switcher below — a different browser profile (e.g. a separate Incognito window) still starts from the default, since that storage is never shared across profiles.
+- ✅ Day/Night override — "Auto" (follows the device's own light/dark setting, as before), or pin to Day/Night regardless of the device setting, for every theme — 2026-12-02, DECISIONS.md D064.
 
 ## Localization
-- ✅ English/Urdu language switcher in Settings — genuinely changes the running app's locale, not just a translated-but-inert control
+- ✅ English/Urdu language switcher in Settings, plus a compact EN/اردو toggle in the top bar reachable from any screen (2026-11-07 — DECISIONS.md D059) — both genuinely change the running app's locale, not just a translated-but-inert control; persisted to this browser profile
+- ✅ Pure English / Urdu on every screen, dialog, menu, toast and server notification (2026-12-03 — DECISIONS.md D066): one ARB system, no mixed text, "Rs." and English digits in both languages, notifications translated from a structured template, errors described in the active language. User data (names, tags, memos) is never translated.
+- ✅ Completion pass (2026-12-03 — DECISIONS.md D067): Urdu PDF / CSV / Excel / invoice exports, language pill on phones, real data search in the top bar, bell opens Notifications, safe contact / animal delete, server-down spinner with automatic retry.
+- ✅ Customisation pack (2026-12-05 — DECISIONS.md D070): Settings tabs incl. Fonts (text size), Logo & pictures (+ monogram, no code), Menu order / hide, accent colour; one tabbed notifications panel; movable dashboard blocks incl. headline figures and quick-action tiles; redesigned dashboard header, KPI cards and empty chart.
 - ✅ Core screens translated: login (including the MFA challenge step), sidebar navigation, dashboard title, settings section headers, workspace creation
 - ✅ RTL verified by an automated test (`app/test/l10n_test.dart`) — Urdu renders with `TextDirection.rtl`
 - 🟡 Deeper copy still English-only: dialog bodies (MFA/Admin screens), backend-sourced error messages, module-placeholder subtext — see DECISIONS.md D014 for the exact boundary

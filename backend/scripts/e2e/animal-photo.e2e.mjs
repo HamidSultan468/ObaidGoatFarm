@@ -34,7 +34,7 @@ const form = (fields, content, name, type = 'image/png') => {
 
 const owner = await login('owner@tangentsmart.test');
 const workspaces = (await api('GET', '/workspaces', owner)).body;
-const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Obaid Goat Farm');
+const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 
 // A minimal valid 1x1 PNG.

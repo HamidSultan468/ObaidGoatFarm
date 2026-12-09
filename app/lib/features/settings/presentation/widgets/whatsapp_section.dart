@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/api/api_error.dart';
-import '../../../../core/farm/farm_format.dart';
+import '../../../../core/l10n/active_locale.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/notifications/notifications.dart';
 import '../../../../core/whatsapp/whatsapp.dart';
 import '../../../../core/widgets/form_dialog.dart';
+import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/theme/chawli_theme.dart';
 
 /// WhatsApp: owners/admins connect the business number; members link their
 /// own phone with a one-time code. Messages only ever create drafts.
@@ -31,12 +34,13 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
   }
 
   Future<void> _run(Future<void> Function() action) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
       await action();
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Something went wrong.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.seSomethingWrong))));
     } finally {
       ref.invalidate(whatsAppConfigProvider);
       ref.invalidate(myWhatsAppLinkProvider);
@@ -51,25 +55,25 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('WhatsApp message log'),
+        title: Text(context.l10n.seWaLogTitle),
         content: SizedBox(
           width: 520,
           height: 420,
           child: messages.isEmpty
-              ? const Center(child: Text('No messages yet.'))
+              ? Center(child: Text(context.l10n.seWaNoMessages))
               : ListView(
                   children: [
                     for (final m in messages)
                       ListTile(
                         dense: true,
                         leading: Icon(m.direction == 'INBOUND' ? Icons.call_received_rounded : Icons.call_made_rounded),
-                        title: Text('${m.phoneE164} · ${humanizeEnum(m.status)} · ${timeAgo(m.createdAt, now)}'),
-                        subtitle: Text([?m.body, if (m.error != null) 'Error: ${m.error}'].join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
+                        title: Text('${m.phoneE164} · ${enumLabel(context.l10n, m.status)} · ${timeAgoL10n(context.l10n, m.createdAt, now)}'),
+                        subtitle: Text([?m.body, if (m.error != null) context.l10n.seWaError(activeLanguageCode == 'en' ? m.error! : context.l10n.errServer)].join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
                       ),
                   ],
                 ),
         ),
-        actions: [FilledButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close'))],
+        actions: [FilledButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(context.l10n.commonClose))],
       ),
     );
   }
@@ -84,25 +88,25 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
         padding: const EdgeInsets.all(16),
         child: config.when(
           loading: () => const LinearProgressIndicator(),
-          error: (error, _) => Text(apiErrorMessage(error, 'Could not load WhatsApp settings.')),
+          error: (error, _) => Text(apiErrorMessage(error, context.l10n.seWaLoadFailed)),
           data: (c) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('WhatsApp', style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.drSourceWhatsappPlain, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(
-                'Send what happened from WhatsApp; it becomes a draft here that someone approves. Uses the official WhatsApp Business Cloud API.',
+                context.l10n.seWaHelp,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
               if (widget.canManage) ...[
                 if (!c.configured)
-                  const Text('Not connected yet.')
+                  Text(context.l10n.seWaNotConnected)
                 else ...[
-                  Text('Business number: ${c.displayPhone ?? c.phoneNumberId} · ${c.isEnabled ? 'on' : 'off'}'),
+                  Text(context.l10n.seWaBusinessNumber(c.displayPhone ?? c.phoneNumberId ?? '', c.isEnabled ? context.l10n.seWaOn : context.l10n.seWaOff)),
                   const SizedBox(height: 4),
-                  _CopyRow(label: 'Webhook URL (public HTTPS address of this server)', value: '$apiBase${c.webhookPath}'),
-                  _CopyRow(label: 'Verify token', value: c.verifyToken ?? ''),
+                  _CopyRow(label: context.l10n.seWaWebhook, value: '$apiBase${c.webhookPath}'),
+                  _CopyRow(label: context.l10n.seWaVerifyToken, value: c.verifyToken ?? ''),
                 ],
                 const SizedBox(height: 8),
                 Wrap(
@@ -112,24 +116,24 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
                     OutlinedButton.icon(
                       onPressed: _busy ? null : () => showDialog<bool>(context: context, builder: (_) => _ConnectDialog(existing: c)).then((_) => ref.invalidate(whatsAppConfigProvider)),
                       icon: const Icon(Icons.link_rounded),
-                      label: Text(c.configured ? 'Update connection' : 'Connect WhatsApp Business'),
+                      label: Text(c.configured ? context.l10n.seWaUpdateConn : context.l10n.seWaConnect),
                     ),
-                    if (c.configured) TextButton(onPressed: _busy ? null : _showMessages, child: const Text('Message log')),
+                    if (c.configured) TextButton(onPressed: _busy ? null : _showMessages, child: Text(context.l10n.seWaMessageLog)),
                   ],
                 ),
                 const Divider(height: 24),
               ],
-              Text('My phone', style: Theme.of(context).textTheme.titleSmall),
+              Text(context.l10n.seWaMyPhone, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 4),
               if (!c.configured)
-                const Text('An owner or admin needs to connect WhatsApp first.')
+                Text(context.l10n.seWaNeedAdmin)
               else if (myLink != null && myLink.verified)
                 Row(
                   children: [
-                    const Icon(Icons.verified_rounded, color: Color(0xFF22A559), size: 18),
+                    const Icon(Icons.verified_rounded, color: ChawliColors.ok, size: 18),
                     const SizedBox(width: 6),
-                    Expanded(child: Text('Linked: ${myLink.phoneE164}')),
-                    TextButton(onPressed: _busy ? null : () => _run(() => ref.read(whatsAppRepositoryProvider).unlink(requireWorkspaceIdFromWidget(ref))), child: const Text('Unlink')),
+                    Expanded(child: Text(context.l10n.seWaLinked(myLink.phoneE164))),
+                    TextButton(onPressed: _busy ? null : () => _run(() => ref.read(whatsAppRepositoryProvider).unlink(requireWorkspaceIdFromWidget(ref))), child: Text(context.l10n.seWaUnlink)),
                   ],
                 )
               else ...[
@@ -138,7 +142,7 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    SizedBox(width: 220, child: TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'My WhatsApp number', hintText: '0300 1234567', isDense: true))),
+                    SizedBox(width: 220, child: TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.l10n.seWaMyNumber, hintText: '0300 1234567', isDense: true))),
                     FilledButton(
                       onPressed: _busy
                           ? null
@@ -146,15 +150,15 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
                               final start = await ref.read(whatsAppRepositoryProvider).startLink(requireWorkspaceIdFromWidget(ref), _phone.text.trim());
                               setState(() => _pending = start);
                             }),
-                      child: const Text('Get link code'),
+                      child: Text(context.l10n.seWaGetCode),
                     ),
                   ],
                 ),
                 if (_pending != null) ...[
                   const SizedBox(height: 8),
-                  SelectableText('Code: ${_pending!.code}', style: Theme.of(context).textTheme.titleLarge),
-                  Text(_pending!.instructions),
-                  TextButton(onPressed: () => ref.invalidate(myWhatsAppLinkProvider), child: const Text('I sent it, check again')),
+                  SelectableText(context.l10n.seWaCode(_pending!.code), style: Theme.of(context).textTheme.titleLarge),
+                  Text(activeLanguageCode == 'en' ? _pending!.instructions : context.l10n.seWaInstructions),
+                  TextButton(onPressed: () => ref.invalidate(myWhatsAppLinkProvider), child: Text(context.l10n.seWaSentIt)),
                 ],
               ],
             ],
@@ -181,7 +185,7 @@ class _CopyRow extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Copy',
+          tooltip: context.l10n.seCopy,
           icon: const Icon(Icons.copy_rounded, size: 18),
           onPressed: () => Clipboard.setData(ClipboardData(text: value)),
         ),
@@ -216,12 +220,12 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialog(
-      title: 'WhatsApp Business connection',
-      fallbackError: 'Could not save the connection.',
+      title: context.l10n.seWaConnTitle,
+      fallbackError: context.l10n.seWaConnFallback,
       validate: () {
-        if (!RegExp(r'^\d{5,30}$').hasMatch(_phoneNumberId.text.trim())) return 'Enter the numeric Phone number ID from Meta.';
-        if (_token.text.trim().length < 20) return 'Paste the access token.';
-        if (_secret.text.trim().length < 16) return 'Paste the app secret.';
+        if (!RegExp(r'^\d{5,30}$').hasMatch(_phoneNumberId.text.trim())) return context.l10n.seWaNeedPhoneId;
+        if (_token.text.trim().length < 20) return context.l10n.seWaNeedToken;
+        if (_secret.text.trim().length < 16) return context.l10n.seWaNeedSecret;
         return null;
       },
       onSubmit: () => ref.read(whatsAppRepositoryProvider).saveConfig(requireWorkspaceIdFromWidget(ref), {
@@ -232,12 +236,12 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
         'isEnabled': _enabled,
       }),
       children: [
-        const Text('From Meta for Developers → your app → WhatsApp → API Setup. Token and secret are stored encrypted.'),
-        TextField(controller: _phoneNumberId, decoration: const InputDecoration(labelText: 'Phone number ID')),
-        TextField(controller: _display, decoration: const InputDecoration(labelText: 'Business phone (shown to members)')),
-        TextField(controller: _token, obscureText: true, decoration: const InputDecoration(labelText: 'Permanent access token')),
-        TextField(controller: _secret, obscureText: true, decoration: const InputDecoration(labelText: 'App secret')),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enabled'), value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
+        Text(context.l10n.seWaConnHelp),
+        TextField(controller: _phoneNumberId, decoration: InputDecoration(labelText: context.l10n.seWaPhoneId)),
+        TextField(controller: _display, decoration: InputDecoration(labelText: context.l10n.seWaBusinessPhone)),
+        TextField(controller: _token, obscureText: true, decoration: InputDecoration(labelText: context.l10n.seWaToken)),
+        TextField(controller: _secret, obscureText: true, decoration: InputDecoration(labelText: context.l10n.seWaSecret)),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.l10n.seWaEnabled), value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
       ],
     );
   }

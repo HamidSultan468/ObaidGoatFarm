@@ -1,11 +1,18 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma, type WhatsAppConfig } from '@prisma/client';
+import { Prisma, type AttachmentModule, type WhatsAppConfig, type WorkspaceRole } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import { EncryptionService } from '../../common/crypto/encryption.service.js';
+import { RECORD_WRITERS } from '../../common/roles/record-roles.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AiService } from '../ai/ai.service.js';
-import { HELP_TEXT, hashLinkCode, isValidSignature, newLinkCode, normalizePhone, parseCommand } from './whatsapp.util.js';
+import { DocumentsService } from '../documents/documents.service.js';
+import { graphCheck, overallStatus, repliesCheck, webhookCheck, type HealthCheck } from './whatsapp.health.js';
+import { detectLanguage, parseIntent, type QueryTopic, type ReplyLanguage, type WhatsAppIntent } from './whatsapp.intents.js';
+import { VoiceNotConfiguredError, WhatsAppMediaService } from './whatsapp.media.js';
+import { WhatsAppQueryService } from './whatsapp.queries.js';
+import { reply as t } from './whatsapp.replies.js';
+import { hashLinkCode, isValidSignature, newLinkCode, normalizePhone } from './whatsapp.util.js';
 
 const LINK_CODE_TTL_MS = 15 * 60_000;
 const MAX_LINK_ATTEMPTS = 5;
@@ -18,11 +25,33 @@ interface WebhookPayload {
     changes?: Array<{
       value?: {
         metadata?: { phone_number_id?: string };
-        messages?: Array<{ id: string; from: string; type: string; text?: { body?: string } }>;
+        messages?: InboundMessage[];
       };
     }>;
   }>;
 }
+
+interface InboundMessage {
+  id: string;
+  from: string;
+  type: string;
+  text?: { body?: string };
+  image?: { id: string; caption?: string; mime_type?: string };
+  document?: { id: string; caption?: string; filename?: string; mime_type?: string };
+  audio?: { id: string; mime_type?: string; voice?: boolean };
+}
+
+/** The result of running one command, shown in the app's "Try a command" panel and sent back on WhatsApp. */
+export interface CommandResult {
+  intent: WhatsAppIntent['type'];
+  topic?: QueryTopic;
+  language: ReplyLanguage;
+  reply: string;
+  draftId?: string;
+  status: 'ANSWERED' | 'DRAFT_CREATED' | 'BLOCKED' | 'FAILED' | 'HELP';
+}
+
+const RECEIPT_WORDS = /\b(receipt|raseed|rasid|bill|invoice)\b|رسید/i;
 
 @Injectable()
 export class WhatsAppService {
@@ -33,6 +62,9 @@ export class WhatsAppService {
     private readonly prisma: PrismaService,
     private readonly encryption: EncryptionService,
     private readonly ai: AiService,
+    private readonly documents: DocumentsService,
+    private readonly media: WhatsAppMediaService,
+    private readonly queries: WhatsAppQueryService,
     config: ConfigService,
   ) {
     this.graphBase = `https://graph.facebook.com/${config.get<string>('whatsappGraphVersion') ?? 'v21.0'}`;
@@ -177,76 +209,288 @@ export class WhatsAppService {
     };
   }
 
-  private async handleMessage(config: WhatsAppConfig, message: { id: string; from: string; type: string; text?: { body?: string } }) {
+  private async handleMessage(config: WhatsAppConfig, message: InboundMessage) {
     const phoneE164 = normalizePhone(message.from) ?? `+${message.from}`;
+    const loggedBody = message.text?.body ?? message.image?.caption ?? message.document?.caption ?? (message.audio ? '[voice note]' : `[${message.type}]`);
     // Unique waMessageId: Meta retries are recorded (and processed) once.
     try {
       await this.prisma.whatsAppMessageLog.create({
-        data: { workspaceId: config.workspaceId, direction: 'INBOUND', waMessageId: message.id, phoneE164, body: message.text?.body?.slice(0, 2000), status: 'RECEIVED' },
+        data: { workspaceId: config.workspaceId, direction: 'INBOUND', waMessageId: message.id, phoneE164, body: loggedBody.slice(0, 2000), status: 'RECEIVED' },
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return;
       throw error;
     }
-    const finish = (status: 'PROCESSED' | 'IGNORED' | 'FAILED', extra: { error?: string; draftId?: string } = {}) =>
+    const finish = (status: 'PROCESSED' | 'IGNORED' | 'FAILED', extra: { error?: string; draftId?: string; body?: string } = {}) =>
       this.prisma.whatsAppMessageLog.update({ where: { waMessageId: message.id }, data: { status, ...extra } });
 
-    if (message.type !== 'text' || !message.text?.body) {
-      await finish('IGNORED', { error: `Unsupported message type: ${message.type}` });
-      await this.reply(config, phoneE164, 'Only text messages are supported for now. Please type what happened.');
-      return;
-    }
-
-    const command = parseCommand(message.text.body);
     const link = await this.prisma.whatsAppLink.findUnique({ where: { workspaceId_phoneE164: { workspaceId: config.workspaceId, phoneE164 } } });
 
-    if (command.type === 'link') {
-      const ok =
-        link &&
-        !link.verifiedAt &&
-        link.linkCodeHash === hashLinkCode(command.code) &&
-        link.linkCodeExpiresAt !== null &&
-        link.linkCodeExpiresAt > new Date() &&
-        link.failedAttempts < MAX_LINK_ATTEMPTS;
-      if (ok) {
-        await this.prisma.whatsAppLink.update({ where: { id: link.id }, data: { verifiedAt: new Date(), linkCodeHash: null, linkCodeExpiresAt: null } });
-        await finish('PROCESSED');
-        await this.reply(config, phoneE164, `Linked. ${HELP_TEXT}`);
-      } else {
-        if (link && !link.verifiedAt) {
-          const attempts = link.failedAttempts + 1;
-          // Too many wrong codes: the code is burned and the user must request a new one in the app.
-          await this.prisma.whatsAppLink.update({
-            where: { id: link.id },
-            data: { failedAttempts: attempts, ...(attempts >= MAX_LINK_ATTEMPTS ? { linkCodeHash: null, linkCodeExpiresAt: null } : {}) },
-          });
-        }
-        await finish('IGNORED', { error: 'Invalid or expired link code' });
-        await this.reply(config, phoneE164, 'That code is not valid or has expired. Get a new code in the app (Settings → WhatsApp).');
+    // LINK <code> is the only thing an unlinked number may do.
+    if (message.type === 'text' && message.text?.body) {
+      const parsed = parseIntent(message.text.body);
+      if (parsed.intent.type === 'link') {
+        await this.completeLink(config, phoneE164, link, parsed.intent.code, parsed.language, finish);
+        return;
       }
-      return;
     }
 
+    const lang = detectLanguage(loggedBody);
     if (!link?.verifiedAt) {
       await finish('IGNORED', { error: 'Phone number is not linked' });
-      await this.reply(config, phoneE164, 'This number is not linked to an account. Open the app, go to Settings → WhatsApp, and follow the steps.');
+      await this.reply(config, phoneE164, t(lang, 'notLinked'));
+      return;
+    }
+    const role = await this.roleOf(config.workspaceId, link.userId);
+    if (!role) {
+      await finish('IGNORED', { error: 'Linked member is no longer active in this workspace' });
+      await this.reply(config, phoneE164, t(lang, 'notLinked'));
       return;
     }
 
-    if (command.type === 'help') {
+    switch (message.type) {
+      case 'text': {
+        const result = await this.runCommand(config.workspaceId, link.userId, role, message.text?.body ?? '', phoneE164);
+        await finish(result.status === 'FAILED' ? 'FAILED' : result.status === 'BLOCKED' ? 'IGNORED' : 'PROCESSED', {
+          draftId: result.draftId,
+          ...(result.status === 'FAILED' || result.status === 'BLOCKED' ? { error: `${result.intent}: ${result.status}` } : {}),
+        });
+        await this.reply(config, phoneE164, result.reply);
+        return;
+      }
+      case 'audio':
+        await this.handleVoice(config, phoneE164, link.userId, role, message, finish);
+        return;
+      case 'image':
+      case 'document':
+        await this.handlePhoto(config, phoneE164, link.userId, role, message, finish);
+        return;
+      default:
+        await finish('IGNORED', { error: `Unsupported message type: ${message.type}` });
+        await this.reply(config, phoneE164, t(lang, 'unsupported'));
+    }
+  }
+
+  private async completeLink(
+    config: WhatsAppConfig,
+    phoneE164: string,
+    link: { id: string; verifiedAt: Date | null; linkCodeHash: string | null; linkCodeExpiresAt: Date | null; failedAttempts: number } | null,
+    code: string,
+    lang: ReplyLanguage,
+    finish: (status: 'PROCESSED' | 'IGNORED' | 'FAILED', extra?: { error?: string }) => Promise<unknown>,
+  ) {
+    const ok =
+      link &&
+      !link.verifiedAt &&
+      link.linkCodeHash === hashLinkCode(code) &&
+      link.linkCodeExpiresAt !== null &&
+      link.linkCodeExpiresAt > new Date() &&
+      link.failedAttempts < MAX_LINK_ATTEMPTS;
+    if (ok) {
+      await this.prisma.whatsAppLink.update({ where: { id: link.id }, data: { verifiedAt: new Date(), linkCodeHash: null, linkCodeExpiresAt: null } });
       await finish('PROCESSED');
-      await this.reply(config, phoneE164, HELP_TEXT);
+      await this.reply(config, phoneE164, `${t(lang, 'linked')}\n\n${t(lang, 'help')}`);
       return;
     }
+    if (link && !link.verifiedAt) {
+      const attempts = link.failedAttempts + 1;
+      // Too many wrong codes: the code is burned and the user must request a new one in the app.
+      await this.prisma.whatsAppLink.update({
+        where: { id: link.id },
+        data: { failedAttempts: attempts, ...(attempts >= MAX_LINK_ATTEMPTS ? { linkCodeHash: null, linkCodeExpiresAt: null } : {}) },
+      });
+    }
+    await finish('IGNORED', { error: 'Invalid or expired link code' });
+    await this.reply(config, phoneE164, t(lang, 'badCode'));
+  }
 
+  private async roleOf(workspaceId: string, userId: string): Promise<WorkspaceRole | null> {
+    const membership = await this.prisma.workspaceMembership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
+    return membership?.isActive ? membership.role : null;
+  }
+
+  /**
+   * One command, from a WhatsApp message, a voice-note transcript, or the
+   * app's "Try a command" box. Queries are read-only; anything that would
+   * change records becomes a PENDING draft that a person must approve in the
+   * app; deleting, reversing and sending money are refused outright.
+   */
+  async runCommand(workspaceId: string, userId: string, role: WorkspaceRole, text: string, sourcePhone?: string): Promise<CommandResult> {
+    const { intent, language } = parseIntent(text);
+    switch (intent.type) {
+      case 'link':
+        // Linking only makes sense from the phone being linked.
+        return { intent: 'link', language, status: 'FAILED', reply: t(language, 'badCode') };
+      case 'help':
+        return { intent: 'help', language, status: 'HELP', reply: t(language, 'help') };
+      case 'blocked':
+        return { intent: 'blocked', language, status: 'BLOCKED', reply: t(language, intent.reason === 'DESTRUCTIVE' ? 'blockedDestructive' : 'blockedTransfer') };
+      case 'query': {
+        const answer = await this.queries.answer(workspaceId, userId, role, intent.topic, intent.period, language);
+        return { intent: 'query', topic: intent.topic, language, status: 'ANSWERED', reply: answer };
+      }
+      case 'record': {
+        if (!RECORD_WRITERS.includes(role)) return { intent: 'record', language, status: 'BLOCKED', reply: t(language, 'notWriter') };
+        try {
+          const draft = sourcePhone
+            ? await this.ai.draftFromExternalText(workspaceId, intent.text, sourcePhone, userId)
+            : await this.ai.draftFromText(workspaceId, userId, intent.text);
+          return { intent: 'record', language, status: 'DRAFT_CREATED', draftId: draft.id, reply: t(language, 'draftCreated', { summary: draft.summary }) };
+        } catch (error) {
+          return { intent: 'record', language, status: 'FAILED', reply: t(language, 'draftFailed', { reason: (error as Error).message.split('(')[0].trim() }) };
+        }
+      }
+    }
+  }
+
+  private async handleVoice(
+    config: WhatsAppConfig,
+    phoneE164: string,
+    userId: string,
+    role: WorkspaceRole,
+    message: InboundMessage,
+    finish: (status: 'PROCESSED' | 'IGNORED' | 'FAILED', extra?: { error?: string; draftId?: string; body?: string }) => Promise<unknown>,
+  ) {
+    if (!this.media.voiceEnabled || !message.audio) {
+      await finish('IGNORED', { error: 'Voice notes are off (no speech-to-text configured)' });
+      await this.reply(config, phoneE164, t('roman', 'voiceOff'));
+      return;
+    }
+    let transcript: string;
     try {
-      const draft = await this.ai.draftFromExternalText(config.workspaceId, command.text, phoneE164, link.userId);
-      await finish('PROCESSED', { draftId: draft.id });
-      await this.reply(config, phoneE164, `Draft created: ${draft.summary}. It will be saved only after someone approves it in the app.`);
+      const audio = await this.media.downloadVoice(config, message.audio.id);
+      transcript = await this.media.transcribe(audio.buffer, message.audio.mime_type ?? audio.mimeType);
+    } catch (error) {
+      const off = error instanceof VoiceNotConfiguredError;
+      await finish(off ? 'IGNORED' : 'FAILED', { error: (error as Error).message.slice(0, 500) });
+      await this.reply(config, phoneE164, t('roman', off ? 'voiceOff' : 'voiceFailed'));
+      return;
+    }
+    const result = await this.runCommand(config.workspaceId, userId, role, transcript, phoneE164);
+    await finish(result.status === 'FAILED' ? 'FAILED' : 'PROCESSED', { body: `[voice] ${transcript}`.slice(0, 2000), draftId: result.draftId });
+    await this.reply(config, phoneE164, `${t(result.language, 'heard', { text: transcript.slice(0, 300) })}\n\n${result.reply}`);
+  }
+
+  /**
+   * A photo (or PDF) from WhatsApp is filed into the folder its caption
+   * names: an animal tag ("G-12") → that animal's documents; a land parcel's
+   * name → that parcel's documents; anything else → General documents. A
+   * caption saying "receipt"/"raseed" also produces an expense draft.
+   */
+  private async handlePhoto(
+    config: WhatsAppConfig,
+    phoneE164: string,
+    userId: string,
+    role: WorkspaceRole,
+    message: InboundMessage,
+    finish: (status: 'PROCESSED' | 'IGNORED' | 'FAILED', extra?: { error?: string; draftId?: string }) => Promise<unknown>,
+  ) {
+    const caption = (message.image?.caption ?? message.document?.caption ?? '').trim();
+    const lang = detectLanguage(caption);
+    const mediaId = message.image?.id ?? message.document?.id;
+    if (!RECORD_WRITERS.includes(role) || !mediaId) {
+      await finish('IGNORED', { error: 'Not allowed to add documents' });
+      await this.reply(config, phoneE164, t(lang, mediaId ? 'notWriter' : 'unsupported'));
+      return;
+    }
+    try {
+      const file = await this.media.download(config, mediaId);
+      const folder = await this.resolveFolder(config.workspaceId, caption);
+      const extension = file.mimeType.includes('pdf') ? 'pdf' : file.mimeType.includes('png') ? 'png' : file.mimeType.includes('webp') ? 'webp' : 'jpg';
+      const fileName = message.document?.filename ?? `whatsapp-${new Date().toISOString().slice(0, 10)}.${extension}`;
+      const attachment = await this.documents.upload(
+        config.workspaceId,
+        userId,
+        { module: folder.module, recordId: folder.recordId, title: caption.slice(0, 200) || `WhatsApp ${new Date().toISOString().slice(0, 10)}` },
+        { originalname: fileName, size: file.buffer.length, buffer: file.buffer },
+      );
+      let text = t(lang, 'photoSaved', { folder: folder.label(lang) });
+      let draftId: string | undefined;
+      if (folder.isReceipt) {
+        try {
+          const draft = await this.ai.draftFromReceipt(config.workspaceId, userId, attachment.id, caption);
+          draftId = draft.id;
+          text += `\n${t(lang, 'receiptDraft', { summary: draft.summary })}`;
+        } catch (error) {
+          text += `\n${t(lang, 'draftFailed', { reason: (error as Error).message.split('(')[0].trim() })}`;
+        }
+      }
+      await finish('PROCESSED', { draftId });
+      await this.reply(config, phoneE164, text);
     } catch (error) {
       const reason = (error as Error).message;
       await finish('FAILED', { error: reason.slice(0, 500) });
-      await this.reply(config, phoneE164, `Could not create a draft: ${reason.split('(')[0].trim()}`);
+      await this.reply(config, phoneE164, t(lang, 'photoFailed', { reason: reason.split('(')[0].trim() }));
+    }
+  }
+
+  /** Caption → documents folder (existing attachment modules; no new storage or schema). */
+  async resolveFolder(
+    workspaceId: string,
+    caption: string,
+  ): Promise<{ module: AttachmentModule; recordId?: string; isReceipt: boolean; label: (lang: ReplyLanguage) => string }> {
+    const lower = caption.toLowerCase();
+    const isReceipt = RECEIPT_WORDS.test(caption);
+    const tokens = caption
+      .split(/[\s,;:]+/)
+      .filter((token) => token.length >= 2)
+      .slice(0, 12);
+    if (tokens.length) {
+      const animal = await this.prisma.animal.findFirst({
+        where: { workspaceId, OR: tokens.map((token) => ({ tagNumber: { equals: token, mode: 'insensitive' as const } })) },
+        select: { id: true, tagNumber: true },
+      });
+      if (animal) return { module: 'ANIMAL', recordId: animal.id, isReceipt, label: (lang) => t(lang, 'folderAnimal', { tag: animal.tagNumber }) };
+    }
+    if (lower) {
+      const parcels = await this.prisma.landParcel.findMany({ where: { workspaceId }, select: { id: true, name: true } });
+      const parcel = parcels.filter((p) => p.name.length >= 2 && lower.includes(p.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
+      if (parcel) return { module: 'LAND', recordId: parcel.id, isReceipt, label: (lang) => t(lang, 'folderLand', { name: parcel.name }) };
+    }
+    return { module: 'GENERAL', isReceipt, label: (lang) => t(lang, isReceipt ? 'folderReceipts' : 'folderGeneral') };
+  }
+
+  // --- Health check ------------------------------------------------------------------
+
+  /** Connection diagnostics for the app's WhatsApp screen (OWNER/ADMIN). */
+  async health(workspaceId: string, userId: string) {
+    const checks: HealthCheck[] = [];
+    const config = await this.prisma.whatsAppConfig.findUnique({ where: { workspaceId } });
+    if (!config) {
+      checks.push({ key: 'CONFIG', level: 'FAIL', detail: 'WhatsApp Business details have not been entered' });
+    } else {
+      checks.push({ key: 'CONFIG', level: 'OK', detail: config.displayPhone ?? config.phoneNumberId });
+      checks.push(config.isEnabled ? { key: 'ENABLED', level: 'OK' } : { key: 'ENABLED', level: 'FAIL', detail: 'Turned off in Settings' });
+      checks.push(graphCheck(await this.probeGraph(config)));
+      const [lastInbound, lastOutbound] = await Promise.all([
+        this.prisma.whatsAppMessageLog.findFirst({ where: { workspaceId, direction: 'INBOUND' }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
+        this.prisma.whatsAppMessageLog.findFirst({ where: { workspaceId, direction: 'OUTBOUND' }, orderBy: { createdAt: 'desc' }, select: { status: true, error: true } }),
+      ]);
+      checks.push(webhookCheck(lastInbound?.createdAt ?? null));
+      checks.push(repliesCheck(lastOutbound));
+    }
+    const aiCount = await this.prisma.aiProviderConfig.count({ where: { workspaceId, isEnabled: true } });
+    checks.push(aiCount > 0 ? { key: 'AI', level: 'OK' } : { key: 'AI', level: 'WARN', detail: 'No AI provider: messages that record something cannot become drafts' });
+    const link = await this.prisma.whatsAppLink.findUnique({ where: { workspaceId_userId: { workspaceId, userId } } });
+    checks.push(link?.verifiedAt ? { key: 'MY_LINK', level: 'OK', detail: link.phoneE164 } : { key: 'MY_LINK', level: 'INFO', detail: 'Your phone is not linked yet' });
+    checks.push(
+      this.media.voiceEnabled ? { key: 'VOICE', level: 'OK' } : { key: 'VOICE', level: 'INFO', detail: 'Voice notes are off (no speech-to-text key on the server)' },
+    );
+    return { status: overallStatus(checks), checkedAt: new Date().toISOString(), checks };
+  }
+
+  /** Looks up the business phone number with the stored token — proves Meta is reachable and the token is accepted. */
+  private async probeGraph(config: WhatsAppConfig): Promise<{ ok: true; verifiedName?: string } | { ok: false; httpStatus?: number; message: string }> {
+    try {
+      const response = await fetch(`${this.graphBase}/${encodeURIComponent(config.phoneNumberId)}?fields=display_phone_number,verified_name`, {
+        headers: { authorization: `Bearer ${this.encryption.decrypt(config.accessTokenEncrypted)}` },
+        signal: AbortSignal.timeout(10_000),
+      });
+      const body = (await response.json().catch(() => null)) as { verified_name?: string; error?: { message?: string } } | null;
+      if (!response.ok) return { ok: false, httpStatus: response.status, message: body?.error?.message ?? response.statusText };
+      return { ok: true, verifiedName: body?.verified_name };
+    } catch (error) {
+      return { ok: false, message: (error as Error).message };
     }
   }
 

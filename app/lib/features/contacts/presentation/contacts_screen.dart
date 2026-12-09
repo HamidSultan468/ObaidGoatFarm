@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/accounting/accounting_controller.dart';
+import '../../../core/api/api_error.dart';
+import '../../../core/l10n/domain_labels.dart';
 import 'widgets/create_contact_dialog.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
 class ContactsScreen extends ConsumerWidget {
   const ContactsScreen({super.key});
@@ -17,11 +22,11 @@ class ContactsScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Customers & Suppliers', style: Theme.of(context).textTheme.headlineSmall)),
+              Expanded(child: Text(context.l10n.ctTitle, style: Theme.of(context).textTheme.headlineSmall)),
               FilledButton.icon(
                 onPressed: () => showDialog<void>(context: context, builder: (_) => const CreateContactDialog()),
                 icon: const Icon(Icons.person_add_alt_rounded),
-                label: const Text('Add contact'),
+                label: Text(context.l10n.ctAdd),
               ),
             ],
           ),
@@ -29,10 +34,10 @@ class ContactsScreen extends ConsumerWidget {
           Expanded(
             child: contactsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text('Could not load contacts: $error')),
+              error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.ctLoadFailed), onRetry: () => ref.invalidate(contactsControllerProvider), busy: contactsAsync.isLoading),
               data: (contacts) {
                 if (contacts.isEmpty) {
-                  return const Center(child: Text('No customers or suppliers yet.'));
+                  return Center(child: Text(context.l10n.ctEmpty));
                 }
                 return ListView.separated(
                   itemCount: contacts.length,
@@ -42,7 +47,8 @@ class ContactsScreen extends ConsumerWidget {
                     return ListTile(
                       leading: CircleAvatar(child: Text(contact.name.isNotEmpty ? contact.name[0].toUpperCase() : '?')),
                       title: Text(contact.name),
-                      subtitle: Text([contact.type, if (contact.email != null) contact.email!, if (contact.phone != null) contact.phone!].join(' · ')),
+                      subtitle: Text([enumLabel(context.l10n, contact.type), if (contact.email != null) contact.email!, if (contact.phone != null) contact.phone!].join(' · ')),
+                      onTap: () => context.go('/contacts/${contact.id}'),
                     );
                   },
                 );

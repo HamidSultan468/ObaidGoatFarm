@@ -19,6 +19,13 @@ describe('Money', () => {
     expect(Money.from('10.00').negate().toFixed(2)).toBe('-10.00');
   });
 
+  it('multiplies without floating-point error (invoice line totals)', () => {
+    expect(Money.from('3').multiply(Money.from('19.99')).toFixed(2)).toBe('59.97');
+    expect(Money.from('0.1').multiply(Money.from('3')).toFixed(2)).toBe('0.30');
+    // sanity check that native JS float arithmetic would have failed this
+    expect(0.1 * 3).not.toBe(0.3);
+  });
+
   it('detects zero', () => {
     expect(Money.zero().isZero()).toBe(true);
     expect(Money.from('0.00').isZero()).toBe(true);

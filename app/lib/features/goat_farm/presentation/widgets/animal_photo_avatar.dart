@@ -7,6 +7,7 @@ import '../../../../core/documents/documents.dart';
 import '../../../../core/farm/farm_controller.dart';
 import '../../../../core/farm/farm_models.dart';
 import '../../../documents/presentation/widgets/attachments_card.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 /// Circular profile photo for an animal: tap to change it (upload a new
 /// image, then set it as the animal's `photoAttachmentId`). Reuses the
@@ -19,6 +20,7 @@ class AnimalPhotoAvatar extends ConsumerWidget {
 
   Future<void> _changePhoto(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final attachment = await pickAndUploadDocument(
       context,
       ref,
@@ -36,11 +38,11 @@ class AnimalPhotoAvatar extends ConsumerWidget {
       if (!context.mounted) return;
       invalidateFarm(ref, animalId: animal.id);
       final message = error.response?.statusCode == 412
-          ? 'Someone else updated this animal just now. Reloaded the latest — please try again.'
-          : apiErrorMessage(error, 'Could not set the photo.');
+          ? l10n.adConflict
+          : apiErrorMessage(error, l10n.apPhotoFailed);
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not set the photo.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.apPhotoFailed))));
     }
   }
 

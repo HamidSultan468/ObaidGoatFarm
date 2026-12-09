@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/farm/farm_controller.dart';
-import '../../../../core/farm/farm_format.dart';
 import '../../../../core/farm/farm_models.dart';
 import '../../../../core/farm/farm_repository.dart';
+import '../../../../core/l10n/date_l10n.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import 'animal_dialogs.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 final _tagPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9\-/.]{0,39}$');
 
@@ -38,11 +39,11 @@ class _CreateBreedingDialogState extends ConsumerState<CreateBreedingDialog> {
   Widget build(BuildContext context) {
     final animals = (ref.watch(allAnimalsProvider).value ?? const <Animal>[]).where((a) => a.isActive).toList();
     return FormDialog(
-      title: 'Record mating',
-      fallbackError: 'Could not save the mating record.',
+      title: context.l10n.brRecordMating,
+      fallbackError: context.l10n.brMatingFallback,
       validate: () {
-        if (_damId == null) return 'Choose the doe (dam).';
-        if (_sireId != null && _externalSire.text.trim().isNotEmpty) return 'Choose a buck from the farm or type an outside sire, not both.';
+        if (_damId == null) return context.l10n.brChooseDam;
+        if (_sireId != null && _externalSire.text.trim().isNotEmpty) return context.l10n.brNotBoth;
         return null;
       },
       onSubmit: () async {
@@ -60,30 +61,33 @@ class _CreateBreedingDialogState extends ConsumerState<CreateBreedingDialog> {
       },
       children: [
         animalPicker(
-          label: 'Doe (dam) *',
+          context: context,
+          label: context.l10n.brDamField,
           value: _damId,
           animals: animals.where((a) => a.sex == 'FEMALE').toList(),
           onChanged: (v) => setState(() => _damId = v),
         ),
         animalPicker(
-          label: 'Buck (sire) from this farm',
+          context: context,
+          label: context.l10n.brSireField,
           value: _sireId,
           animals: animals.where((a) => a.sex == 'MALE').toList(),
           onChanged: (v) => setState(() => _sireId = v),
         ),
-        TextField(controller: _externalSire, decoration: const InputDecoration(labelText: '…or outside sire / AI straw')),
+        TextField(controller: _externalSire, decoration: InputDecoration(labelText: context.l10n.brOutsideSire)),
         enumDropdown(
-          label: 'Method',
+          context: context,
+          label: context.l10n.brMethod,
           value: _method,
           values: const ['NATURAL', 'ARTIFICIAL_INSEMINATION'],
           onChanged: (v) => setState(() => _method = v),
         ),
-        DateField(label: 'Mating date', value: _matingDate, lastDate: DateTime.now(), onChanged: (d) => setState(() => _matingDate = d)),
+        DateField(label: context.l10n.brMatingDate, value: _matingDate, lastDate: DateTime.now(), onChanged: (d) => setState(() => _matingDate = d)),
         Text(
-          'Expected kidding: ${formatDate(_matingDate.add(const Duration(days: 150)))} (150 days)',
+          context.l10n.brExpectedKidding(formatDateL10n(context.l10n.localeName, _matingDate.add(const Duration(days: 150)))),
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Notes')),
+        TextField(controller: _notes, decoration: InputDecoration(labelText: context.l10n.commonNotes)),
       ],
     );
   }
@@ -123,13 +127,13 @@ class _RecordKiddingDialogState extends ConsumerState<RecordKiddingDialog> {
     super.dispose();
   }
 
-  String? _validate() {
-    if (_kids.length > _kidsBorn) return 'More live kids listed than born.';
+  String? _validate(BuildContext context) {
+    if (_kids.length > _kidsBorn) return context.l10n.brMoreKids;
     final tags = <String>{};
     for (final kid in _kids) {
       final tag = kid.tag.text.trim();
-      if (!_tagPattern.hasMatch(tag)) return 'Give every kid a tag number.';
-      if (!tags.add(tag)) return 'Kid tag numbers must be different.';
+      if (!_tagPattern.hasMatch(tag)) return context.l10n.brTagEveryKid;
+      if (!tags.add(tag)) return context.l10n.brTagsDifferent;
     }
     return null;
   }
@@ -137,9 +141,9 @@ class _RecordKiddingDialogState extends ConsumerState<RecordKiddingDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialog(
-      title: 'Record kidding · ${widget.record.dam.label}',
-      fallbackError: 'Could not record the kidding.',
-      validate: _validate,
+      title: context.l10n.brRecordKidding(widget.record.dam.label),
+      fallbackError: context.l10n.brKiddingFallback,
+      validate: () => _validate(context),
       onSubmit: () async {
         await ref.read(farmRepositoryProvider).recordKidding(
           requireWorkspaceIdFromWidget(ref),
@@ -155,35 +159,35 @@ class _RecordKiddingDialogState extends ConsumerState<RecordKiddingDialog> {
         invalidateFarm(ref, animalId: widget.record.dam.id);
       },
       children: [
-        DateField(label: 'Kidding date', value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+        DateField(label: context.l10n.brKiddingDate, value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
         DropdownButtonFormField<int>(
           initialValue: _kidsBorn,
-          decoration: const InputDecoration(labelText: 'Total kids born (incl. stillborn)'),
+          decoration: InputDecoration(labelText: context.l10n.brTotalKids),
           items: [for (var i = 0; i <= 6; i++) DropdownMenuItem(value: i, child: Text('$i'))],
           onChanged: (v) => setState(() => _kidsBorn = v ?? _kidsBorn),
         ),
-        Text('Live kids to register', style: Theme.of(context).textTheme.titleSmall),
+        Text(context.l10n.brLiveKids, style: Theme.of(context).textTheme.titleSmall),
         for (final (index, kid) in _kids.indexed)
           Row(
             key: ObjectKey(kid),
             children: [
-              Expanded(flex: 3, child: TextField(controller: kid.tag, decoration: InputDecoration(labelText: 'Kid ${index + 1} tag *'))),
+              Expanded(flex: 3, child: TextField(controller: kid.tag, decoration: InputDecoration(labelText: context.l10n.brKidTag(index + 1)))),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
                 child: DropdownButtonFormField<String>(
                   initialValue: kid.sex,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Sex'),
-                  items: const [
-                    DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
-                    DropdownMenuItem(value: 'MALE', child: Text('Male')),
+                  decoration: InputDecoration(labelText: context.l10n.adSexField),
+                  items: [
+                    DropdownMenuItem(value: 'FEMALE', child: Text(context.l10n.sexFemale)),
+                    DropdownMenuItem(value: 'MALE', child: Text(context.l10n.sexMale)),
                   ],
                   onChanged: (v) => setState(() => kid.sex = v ?? kid.sex),
                 ),
               ),
               IconButton(
-                tooltip: 'Remove',
+                tooltip: context.l10n.commonRemove,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
                 onPressed: () {
                   final removed = _kids[index];
@@ -199,10 +203,10 @@ class _RecordKiddingDialogState extends ConsumerState<RecordKiddingDialog> {
           child: TextButton.icon(
             onPressed: _kids.length >= 6 ? null : () => setState(() => _kids.add(_KidRow())),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add kid'),
+            label: Text(context.l10n.brAddKid),
           ),
         ),
-        TextField(controller: _complications, decoration: const InputDecoration(labelText: 'Complications (optional)')),
+        TextField(controller: _complications, decoration: InputDecoration(labelText: context.l10n.brComplications)),
       ],
     );
   }

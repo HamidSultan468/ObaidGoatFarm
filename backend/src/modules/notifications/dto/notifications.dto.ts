@@ -30,6 +30,10 @@ export class ListNotificationsQueryDto {
   @IsOptional()
   @IsString()
   limit?: string;
+
+  @IsOptional()
+  @IsEnum(NotificationCategory)
+  category?: NotificationCategory;
 }
 
 export class CategoryPreferenceDto {

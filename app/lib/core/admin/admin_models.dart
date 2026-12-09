@@ -129,3 +129,22 @@ class SystemLogEntry {
   final String? ipAddress;
   final DateTime createdAt;
 }
+
+class FeatureFlag {
+  const FeatureFlag({required this.key, required this.enabled});
+
+  factory FeatureFlag.fromJson(Map<String, dynamic> json) => FeatureFlag(key: json['key'] as String, enabled: json['enabled'] as bool);
+
+  final String key;
+  final bool enabled;
+}
+
+class PasswordResetCodeResult {
+  const PasswordResetCodeResult({required this.code, required this.expiresAt});
+
+  factory PasswordResetCodeResult.fromJson(Map<String, dynamic> json) =>
+      PasswordResetCodeResult(code: json['code'] as String, expiresAt: DateTime.parse(json['expiresAt'] as String));
+
+  final String code;
+  final DateTime expiresAt;
+}

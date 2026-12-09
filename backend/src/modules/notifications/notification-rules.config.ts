@@ -18,6 +18,14 @@ export const CATEGORY_DEFAULTS: Record<NotificationCategory, CategoryDefaults> =
   DRAFTS: { automatic: true, defaultRoles: ['OWNER', 'ADMIN', 'MANAGER'] },
   BACKUP: { automatic: true, defaultRoles: ['OWNER', 'ADMIN'] },
   ANNOUNCEMENT: { automatic: false, defaultRoles: [] },
+  /// "Assigned"/"done" staff-task alerts are sent directly by StaffTasksService
+  /// to the specific assignee/admins, not through this role-broadcast rule —
+  /// this default only covers the automatic "task overdue" admin warning.
+  STAFF_TASK: { automatic: true, defaultRoles: ['OWNER', 'ADMIN'] },
+  /// New contact/payment-received are sent immediately via notifyByRule (same
+  /// recipients, same owner-configurable rule); this default also covers the
+  /// automatic "delivery late" cron warning.
+  CONTACT_ACTIVITY: { automatic: true, defaultRoles: ['OWNER', 'ADMIN', 'MANAGER'] },
 };
 
 /** Look-ahead windows for the automatic rules. */

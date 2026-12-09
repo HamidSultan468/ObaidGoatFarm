@@ -17,6 +17,6 @@ import { NotificationsService } from './notifications.service.js';
   controllers: [NotificationsController, WorkspaceNotificationsController, AdminNotificationsController],
   providers: [NotificationsService, NotificationRulesService, DeliveryWorkerService, MailerService, NotificationsScheduler],
   // Other modules (backup results, AI drafts) raise event notifications through NotificationsService.
-  exports: [NotificationsService],
+  exports: [NotificationsService, MailerService],
 })
 export class NotificationsModule {}

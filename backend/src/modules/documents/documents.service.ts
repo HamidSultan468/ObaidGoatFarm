@@ -32,6 +32,7 @@ const PUBLIC_FIELDS = {
   fileName: true,
   mimeType: true,
   sizeBytes: true,
+  extractedText: true,
   sha256: true,
   uploadedByUserId: true,
   createdAt: true,
@@ -77,6 +78,7 @@ export class DocumentsService {
           fileName,
           mimeType,
           sizeBytes: file.size,
+          extractedText: dto.extractedText?.trim() || null,
           sha256: createHash('sha256').update(file.buffer).digest('hex'),
           storageKey,
           uploadedByUserId: userId,
@@ -116,7 +118,13 @@ export class DocumentsService {
         ...(query.module ? { module: query.module } : {}),
         ...(query.recordId ? { recordId: query.recordId } : {}),
         ...(search
-          ? { OR: [{ title: { contains: search, mode: 'insensitive' } }, { fileName: { contains: search, mode: 'insensitive' } }] }
+          ? {
+              OR: [
+                { title: { contains: search, mode: 'insensitive' } },
+                { fileName: { contains: search, mode: 'insensitive' } },
+                { extractedText: { contains: search, mode: 'insensitive' } },
+              ],
+            }
           : {}),
       },
       select: PUBLIC_FIELDS,

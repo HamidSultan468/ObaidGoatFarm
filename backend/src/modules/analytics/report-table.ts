@@ -24,6 +24,8 @@ export interface ReportSection {
 }
 
 export interface ReportDocument {
+  /** language the text is written in; exporters use it for fonts, direction and fixed phrases (default 'en') */
+  lang?: 'en' | 'ur';
   title: string;
   workspaceName: string;
   /** e.g. "01 Oct 2026 – 31 Oct 2026" */

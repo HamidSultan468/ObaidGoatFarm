@@ -7,7 +7,10 @@ export const RECORD_WRITERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER', 'ST
 export const RECORD_MANAGERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER'];
 
 /** Financial reports (P&L, balance sheet, trial balance, cash, land money). */
-export const FINANCE_VIEWERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER'];
+export const FINANCE_VIEWERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER', 'ACCOUNTANT'];
+
+/** May view every staff task, not just their own (OWNER/ADMIN may also assign/edit/delete — see StaffTasksController). */
+export const TASK_VIEWERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER', 'ACCOUNTANT'];
 
 /** Farm operations reports (herd, kidding, health, growth). */
 export const FARM_REPORT_VIEWERS: WorkspaceRole[] = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF'];

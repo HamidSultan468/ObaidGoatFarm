@@ -27,7 +27,7 @@ async function login(email, password = 'TangentTest12345') {
 const owner = await login('owner@tangentsmart.test');
 const intruder = await login('intruder@tangentsmart.test');
 const workspaces = (await api('GET', '/workspaces', owner)).body;
-const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Obaid Goat Farm');
+const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 const iws = (await api('GET', '/workspaces', intruder)).body;
 const IW = `/workspaces/${(Array.isArray(iws) ? iws : iws.workspaces ?? []).map((w) => w.workspace ?? w)[0].id}`;

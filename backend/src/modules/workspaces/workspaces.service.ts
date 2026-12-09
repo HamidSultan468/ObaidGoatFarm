@@ -4,6 +4,7 @@ import { AccountsService } from '../accounting/accounts/accounts.service.js';
 import type { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import type { InviteMemberDto } from './dto/invite-member.dto.js';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import type { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 
 const SLUG_COLLISION_RETRY_LIMIT = 20;
 
@@ -54,6 +55,11 @@ export class WorkspacesService {
       throw new NotFoundException('Workspace not found');
     }
     return workspace;
+  }
+
+  /** Renames a workspace — e.g. to reflect the real business name after it was created from a placeholder/test name. */
+  async update(workspaceId: string, dto: UpdateWorkspaceDto) {
+    return this.prisma.workspace.update({ where: { id: workspaceId }, data: { name: dto.name } });
   }
 
   async inviteMember(workspaceId: string, dto: InviteMemberDto) {

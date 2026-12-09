@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../farm/farm_format.dart';
+import '../l10n/date_l10n.dart';
+import '../l10n/l10n_context.dart';
 
 /// A read-only field that opens a date picker. [value] null shows "Not set";
 /// pass [onCleared] to allow clearing an optional date.
@@ -40,10 +41,10 @@ class DateField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           suffixIcon: value != null && onCleared != null
-              ? IconButton(icon: const Icon(Icons.clear_rounded), tooltip: 'Clear', onPressed: onCleared)
+              ? IconButton(icon: const Icon(Icons.clear_rounded), tooltip: context.l10n.commonClear, onPressed: onCleared)
               : const Icon(Icons.calendar_today_rounded),
         ),
-        child: Text(value == null ? 'Not set' : formatDate(value!)),
+        child: Text(value == null ? context.l10n.commonNotSet : formatDateL10n(context.l10n.localeName, value!)),
       ),
     );
   }

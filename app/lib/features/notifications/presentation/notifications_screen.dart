@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accounting/accounting_controller.dart';
 import '../../../core/api/api_error.dart';
-import '../../../core/farm/farm_format.dart';
+import '../../../core/l10n/active_locale.dart';
+import '../../../core/l10n/domain_labels.dart';
+import '../../../core/l10n/role_label.dart';
+import '../../../core/notifications/notification_texts.dart';
 import '../../../core/notifications/notifications.dart';
 import '../../../core/widgets/form_dialog.dart';
 import '../../../core/workspace/workspace_controller.dart';
 import '../../../core/workspace/workspace_models.dart';
 import 'widgets/notification_bell.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
-const _assignableRoles = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF', 'PAYABLE', 'GENERAL'];
+const _assignableRoles = ['OWNER', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'STAFF', 'VIEWER'];
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -18,7 +23,8 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(workspaceControllerProvider);
     final canManage = state is WorkspaceSelected && state.workspace.canManage;
-    final tabs = [const Tab(text: 'Inbox'), if (canManage) ...[const Tab(text: 'Automatic rules'), const Tab(text: 'Delivery log')]];
+    final l10n = context.l10n;
+    final tabs = [Tab(text: l10n.nsTabInbox), if (canManage) ...[Tab(text: l10n.nsTabRules), Tab(text: l10n.nsTabDelivery)]];
     return DefaultTabController(
       length: tabs.length,
       child: Padding(
@@ -32,12 +38,12 @@ class NotificationsScreen extends ConsumerWidget {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Notifications', style: Theme.of(context).textTheme.headlineSmall),
+                Text(context.l10n.nsTitle, style: Theme.of(context).textTheme.headlineSmall),
                 if (canManage)
                   FilledButton.icon(
                     onPressed: () => showDialog<bool>(context: context, builder: (_) => const _SendDialog()),
                     icon: const Icon(Icons.campaign_rounded),
-                    label: const Text('Send notification'),
+                    label: Text(context.l10n.nsSendButton),
                   ),
               ],
             ),
@@ -78,7 +84,8 @@ class _InboxTabState extends ConsumerState<_InboxTab> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SegmentedButton<bool>(
-              segments: const [ButtonSegment(value: false, label: Text('All')), ButtonSegment(value: true, label: Text('Unread'))],
+              showSelectedIcon: false,
+              segments: [ButtonSegment(value: false, label: Text(context.l10n.commonAll)), ButtonSegment(value: true, label: Text(context.l10n.nsUnread))],
               selected: {_unreadOnly},
               onSelectionChanged: (s) => setState(() => _unreadOnly = s.first),
             ),
@@ -88,7 +95,7 @@ class _InboxTabState extends ConsumerState<_InboxTab> {
                 refreshNotifications(ref);
               },
               icon: const Icon(Icons.done_all_rounded),
-              label: const Text('Mark all read'),
+              label: Text(context.l10n.nsMarkAllRead),
             ),
           ],
         ),
@@ -96,18 +103,19 @@ class _InboxTabState extends ConsumerState<_InboxTab> {
         Expanded(
           child: list.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load notifications.'))),
+            error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.nsCouldNotLoad), onRetry: () => refreshNotifications(ref), busy: list.isLoading),
             data: (items) => items.isEmpty
-                ? Center(child: Text(_unreadOnly ? 'No unread notifications.' : 'No notifications yet.'))
+                ? Center(child: Text(_unreadOnly ? context.l10n.nsNoUnread : context.l10n.nsNoneYet))
                 : ListView.separated(
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final n = items[index];
+                      final text = notificationText(context.l10n, n);
                       return ListTile(
                         leading: severityIcon(n.severity, scheme),
-                        title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.w600)),
-                        subtitle: Text('${n.body}\n${categoryLabel(n.category)} · ${timeAgo(n.createdAt, now)}'),
+                        title: Text(text.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.w600)),
+                        subtitle: Text('${text.body}\n${notificationCategoryLabel(context.l10n, n.category)} · ${timeAgoL10n(context.l10n, n.createdAt, now)}'),
                         isThreeLine: true,
                         trailing: n.isRead ? null : Icon(Icons.circle, size: 10, color: scheme.primary),
                         onTap: () => openNotification(context, ref, n),
@@ -133,28 +141,30 @@ class _RulesTabState extends ConsumerState<_RulesTab> {
   bool _saving = false;
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
       await ref.read(notificationsRepositoryProvider).saveRules(requireWorkspaceIdFromWidget(ref), _draft!);
       ref.invalidate(notificationRulesProvider);
       setState(() => _draft = null);
-      messenger.showSnackBar(const SnackBar(content: Text('Rules saved.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.nsRulesSaved)));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not save the rules.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.nsCouldNotSaveRules))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _runNow() async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
       final created = await ref.read(notificationsRepositoryProvider).runRules(requireWorkspaceIdFromWidget(ref));
       refreshNotifications(ref);
-      messenger.showSnackBar(SnackBar(content: Text(created == 0 ? 'No new reminders.' : 'Sent $created new reminder(s).')));
+      messenger.showSnackBar(SnackBar(content: Text(created == 0 ? l10n.nsNoNewReminders : l10n.nsSentReminders(created))));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not run the rules.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.nsCouldNotRun))));
     }
   }
 
@@ -163,14 +173,14 @@ class _RulesTabState extends ConsumerState<_RulesTab> {
     final rules = ref.watch(notificationRulesProvider);
     return rules.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load the rules.'))),
+      error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.nsCouldNotLoadRules), onRetry: () => ref.invalidate(notificationRulesProvider), busy: rules.isLoading),
       data: (saved) {
         final current = _draft ?? saved;
         return ListView(
           padding: const EdgeInsets.only(top: 12, bottom: 24),
           children: [
             Text(
-              'Reminders are checked every 10 minutes. Each person gets a reminder once; they choose email or in-app in Settings.',
+              context.l10n.nsRulesHelp,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -184,7 +194,7 @@ class _RulesTabState extends ConsumerState<_RulesTab> {
                     children: [
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(categoryLabel(rule.category)),
+                        title: Text(notificationCategoryLabel(context.l10n, rule.category)),
                         value: rule.isEnabled,
                         onChanged: (v) => setState(() => _draft = [...current]..[index] = rule.copyWith(isEnabled: v)),
                       ),
@@ -194,7 +204,7 @@ class _RulesTabState extends ConsumerState<_RulesTab> {
                         children: [
                           for (final role in _assignableRoles)
                             FilterChip(
-                              label: Text(humanizeEnum(role)),
+                              label: Text(roleLabel(context.l10n, role)),
                               selected: rule.recipientRoles.contains(role),
                               onSelected: rule.isEnabled
                                   ? (on) => setState(() {
@@ -212,8 +222,8 @@ class _RulesTabState extends ConsumerState<_RulesTab> {
             Wrap(
               spacing: 8,
               children: [
-                FilledButton(onPressed: _draft == null || _saving ? null : _save, child: const Text('Save rules')),
-                OutlinedButton.icon(onPressed: _runNow, icon: const Icon(Icons.play_arrow_rounded), label: const Text('Check now')),
+                FilledButton(onPressed: _draft == null || _saving ? null : _save, child: Text(context.l10n.nsSaveRules)),
+                OutlinedButton.icon(onPressed: _runNow, icon: const Icon(Icons.play_arrow_rounded), label: Text(context.l10n.nsCheckNow)),
               ],
             ),
           ],
@@ -234,14 +244,19 @@ class _DeliveryTab extends ConsumerWidget {
       onRefresh: () => ref.refresh(deliveryLogProvider.future),
       child: log.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load the delivery log.'))),
+        error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.nsCouldNotLoadLog), onRetry: () => ref.invalidate(deliveryLogProvider), busy: log.isLoading),
         data: (entries) => entries.isEmpty
-            ? ListView(children: const [Padding(padding: EdgeInsets.all(24), child: Text('No emails sent yet.'))])
+            ? ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(context.l10n.nsNoEmails))])
             : ListView.separated(
                 itemCount: entries.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final e = entries[index];
+                  final l10n = context.l10n;
+                  final deliveryTitle = notificationText(
+                    l10n,
+                    AppNotification(id: '', category: '', severity: 'INFO', title: e.title, body: e.body, createdAt: e.createdAt, templateKey: e.templateKey, templateParams: e.templateParams),
+                  ).title;
                   return ListTile(
                     leading: Icon(switch (e.status) {
                       'SENT' => Icons.mark_email_read_rounded,
@@ -249,11 +264,11 @@ class _DeliveryTab extends ConsumerWidget {
                       'SKIPPED' => Icons.block_rounded,
                       _ => Icons.schedule_send_rounded,
                     }),
-                    title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    title: Text(deliveryTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text([
-                      'Email to ${e.recipient}',
-                      '${humanizeEnum(e.status)} · ${e.attempts} attempt(s) · ${timeAgo(e.createdAt, now)}',
-                      if (e.lastError != null) 'Last error: ${e.lastError}',
+                      l10n.nsEmailTo(e.recipient),
+                      l10n.nsAttempts(enumLabel(l10n, e.status), e.attempts, timeAgoL10n(l10n, e.createdAt, now)),
+                      if (e.lastError != null) l10n.nsLastError(activeLanguageCode == 'en' ? e.lastError! : l10n.errServer),
                     ].join('\n')),
                     isThreeLine: true,
                   );
@@ -286,13 +301,14 @@ class _SendDialogState extends ConsumerState<_SendDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return FormDialog(
-      title: 'Send notification',
-      submitLabel: 'Send',
-      fallbackError: 'Could not send the notification.',
+      title: l10n.nsSendTitle,
+      submitLabel: l10n.commonSend,
+      fallbackError: l10n.nsSendFallback,
       validate: () {
-        if (_title.text.trim().isEmpty || _body.text.trim().isEmpty) return 'Enter a title and a message.';
-        if (_roles.isEmpty) return 'Choose at least one role.';
+        if (_title.text.trim().isEmpty || _body.text.trim().isEmpty) return l10n.nsEnterTitleMessage;
+        if (_roles.isEmpty) return l10n.nsChooseRole;
         return null;
       },
       onSubmit: () async {
@@ -305,29 +321,29 @@ class _SendDialogState extends ConsumerState<_SendDialog> {
           roles: _roles.toList(),
         );
         refreshNotifications(ref);
-        messenger.showSnackBar(SnackBar(content: Text('Sent to $count member(s).')));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.nsSentTo(count))));
       },
       children: [
-        TextField(controller: _title, maxLength: 120, decoration: const InputDecoration(labelText: 'Title *')),
-        TextField(controller: _body, maxLines: 4, maxLength: 1000, decoration: const InputDecoration(labelText: 'Message *')),
+        TextField(controller: _title, maxLength: 120, decoration: InputDecoration(labelText: l10n.nsFieldTitle)),
+        TextField(controller: _body, maxLines: 4, maxLength: 1000, decoration: InputDecoration(labelText: l10n.nsFieldMessage)),
         DropdownButtonFormField<String>(
           initialValue: _severity,
-          decoration: const InputDecoration(labelText: 'Importance'),
-          items: const [
-            DropdownMenuItem(value: 'INFO', child: Text('Normal')),
-            DropdownMenuItem(value: 'WARNING', child: Text('Important')),
-            DropdownMenuItem(value: 'CRITICAL', child: Text('Urgent')),
+          decoration: InputDecoration(labelText: l10n.nsImportance),
+          items: [
+            DropdownMenuItem(value: 'INFO', child: Text(l10n.nsImpNormal)),
+            DropdownMenuItem(value: 'WARNING', child: Text(l10n.nsImpImportant)),
+            DropdownMenuItem(value: 'CRITICAL', child: Text(l10n.nsImpUrgent)),
           ],
           onChanged: (v) => setState(() => _severity = v ?? _severity),
         ),
-        Text('Send to', style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.nsSendTo, style: Theme.of(context).textTheme.titleSmall),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
             for (final role in _assignableRoles)
               FilterChip(
-                label: Text(humanizeEnum(role)),
+                label: Text(roleLabel(l10n, role)),
                 selected: _roles.contains(role),
                 onSelected: (on) => setState(() => on ? _roles.add(role) : _roles.remove(role)),
               ),

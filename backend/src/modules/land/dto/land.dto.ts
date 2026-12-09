@@ -1,5 +1,5 @@
 import { AreaUnit, LandStatus, LandTenure } from '@prisma/client';
-import { IsDateString, IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 /** Positive area as a decimal string (never a float), up to 4 decimals. */
 const AREA_PATTERN = /^\d{1,12}(\.\d{1,4})?$/;
@@ -15,6 +15,14 @@ export class CreateLandParcelDto {
   @IsString()
   @MaxLength(300)
   location?: string;
+
+  @IsOptional()
+  @IsLatitude()
+  latitude?: string;
+
+  @IsOptional()
+  @IsLongitude()
+  longitude?: string;
 
   @IsOptional()
   @IsString()
@@ -80,6 +88,14 @@ export class UpdateLandParcelDto {
   @IsString()
   @MaxLength(300)
   location?: string;
+
+  @IsOptional()
+  @IsLatitude()
+  latitude?: string;
+
+  @IsOptional()
+  @IsLongitude()
+  longitude?: string;
 
   @IsOptional()
   @IsString()

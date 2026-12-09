@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/sessions_controller.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/notifications/notifications.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 class SessionsSection extends ConsumerWidget {
   const SessionsSection({super.key});
@@ -36,12 +39,12 @@ class SessionsSection extends ConsumerWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => Text(
-                'Could not load sessions.',
+                context.l10n.seSessionsFailed,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               data: (sessions) {
                 if (sessions.isEmpty) {
-                  return const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('No active sessions.'));
+                  return Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(context.l10n.seNoSessions));
                 }
                 return Column(
                   children: sessions
@@ -49,8 +52,8 @@ class SessionsSection extends ConsumerWidget {
                         (session) => ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(_platformIcon(session.platform)),
-                          title: Text(session.deviceName ?? session.deviceId ?? 'Unknown device'),
-                          subtitle: Text('Signed in ${_formatRelative(session.createdAt)}'),
+                          title: Text(session.deviceName != null ? deviceNameLabel(context.l10n, session.deviceName!) : (session.deviceId ?? context.l10n.seUnknownDevice)),
+                          subtitle: Text(context.l10n.seSignedIn(timeAgoL10n(context.l10n, session.createdAt, DateTime.now()))),
                           trailing: TextButton(
                             onPressed: () => ref.read(sessionsControllerProvider.notifier).revoke(session.id),
                             child: Text(AppLocalizations.of(context)!.revoke),
@@ -74,11 +77,4 @@ class SessionsSection extends ConsumerWidget {
     _ => Icons.devices_other_rounded,
   };
 
-  String _formatRelative(DateTime time) {
-    final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
 }

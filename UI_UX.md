@@ -28,3 +28,10 @@ English is left-to-right; Urdu is right-to-left. Flutter's `Directionality` foll
 ## Accessibility
 
 Not yet audited. Material 3's defaults (via `useMaterial3: true`) provide a reasonable baseline (contrast-aware color roles, standard touch target sizing), but no explicit accessibility pass (screen reader labels, focus order, contrast verification against the custom navy/KPI palette) has been done yet.
+
+## 3D leather + gold surfaces and text roles
+- Every Material surface gets the Chawli 3D look from the theme (`app/lib/core/theme/chawli_theme.dart`), not from screen code: cards, dialogs, bottom sheets, chips, menus, snack bars, tooltips and the FAB use `ChawliBevelBorder` (`chawli_surfaces.dart`) — a metallic gold gradient rim with a soft top catch-light — plus deep black shadows.
+- Filled/Elevated buttons draw a raised gold gradient; Outlined buttons a raised leather gradient (`ChawliButtonBackgrounds`). While pressed, the gradient inverts, the catch-light disappears and the elevation drops, so every press is visible. Ripples, focus and TalkBack semantics are unchanged.
+- Text roles: headings and dialog titles `goldHi`; `titleMedium`/`titleSmall` and key labels `cream`; body `text`; secondary (`bodySmall`, `labelSmall`, hints) `muted`; anything on a gold fill `onGold`. Never dark text on leather or white text on gold.
+- Status colours only for status: `ChawliColors.ok` / `warn` / `fail` (all readable on leather). Income/expense charts use ok/fail, profit uses gold.
+- Long values (e-mail, names) shrink to fit on one line and are forced left-to-right inside Urdu text; segmented-button labels scale down instead of clipping.

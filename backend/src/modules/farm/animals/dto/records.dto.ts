@@ -34,6 +34,13 @@ export class CreateHealthRecordDto {
   nextDueDate?: string;
 }
 
+/** Filters the workspace-wide health records list (all animals), e.g. for a Vaccinations or Deworming view. */
+export class ListHealthRecordsQueryDto {
+  @IsOptional()
+  @IsEnum(HealthRecordType)
+  type?: HealthRecordType;
+}
+
 /** Positive kilograms with up to 3 decimals, sent as a string (never a float). */
 const WEIGHT_PATTERN = /^\d{1,4}(\.\d{1,3})?$/;
 

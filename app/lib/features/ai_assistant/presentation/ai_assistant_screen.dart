@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accounting/accounting_controller.dart';
 import '../../../core/ai/ai.dart';
 import '../../../core/api/api_error.dart';
+import '../../../core/voice/voice_input_button.dart';
 import '../../documents/presentation/widgets/attachments_card.dart';
 import 'widgets/draft_review_card.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
 /// AI Assistant: describe what happened (or show a receipt) and get a draft.
 /// Drafts are reviewed and approved here; nothing is saved automatically.
@@ -35,7 +38,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       await action();
       refreshDrafts(ref);
     } catch (error) {
-      if (mounted) setState(() => _error = apiErrorMessage(error, 'The assistant could not create a draft.'));
+      if (mounted) setState(() => _error = apiErrorMessage(error, context.l10n.aiFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -65,10 +68,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('AI Assistant', style: Theme.of(context).textTheme.headlineSmall),
+            Text(context.l10n.aiTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              'Write in English, Urdu or Roman Urdu. The assistant prepares a draft; you check it and approve. Nothing is saved without your approval.',
+              context.l10n.aiSubtitle,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -84,9 +87,18 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                       minLines: 1,
                       maxLines: 3,
                       maxLength: 1000,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. "2 bakriyan 90 hazar me bechi, paise cash me aaye" or "Sultan ka wazan 42 kg"',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.aiHint,
                         border: InputBorder.none,
+                        suffixIcon: _busy
+                            ? null
+                            : VoiceInputButton(
+                                onResult: (text) => setState(() {
+                                  _text.text = text;
+                                  _text.selection = TextSelection.collapsed(offset: text.length);
+                                }),
+                                onUnavailable: (reason) => setState(() => _error = context.l10n.aiVoiceFailed(reason)),
+                              ),
                       ),
                       onSubmitted: (_) => _fromText(),
                     ),
@@ -99,12 +111,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                         FilledButton.icon(
                           onPressed: _busy ? null : _fromText,
                           icon: const Icon(Icons.auto_awesome_rounded),
-                          label: const Text('Create draft'),
+                          label: Text(context.l10n.aiCreateDraft),
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : _fromReceipt,
                           icon: const Icon(Icons.receipt_long_rounded),
-                          label: const Text('Read a receipt'),
+                          label: Text(context.l10n.aiReadReceipt),
                         ),
                         if (_busy) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                       ],
@@ -114,10 +126,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const TabBar(
+            TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'To review'), Tab(text: 'Approved'), Tab(text: 'Rejected')],
+              tabs: [Tab(text: context.l10n.aiTabReview), Tab(text: context.l10n.aiTabApproved), Tab(text: context.l10n.aiTabRejected)],
             ),
             const Expanded(child: TabBarView(children: [_DraftList('PENDING'), _DraftList('APPROVED'), _DraftList('REJECTED')])),
           ],
@@ -136,9 +148,9 @@ class _DraftList extends ConsumerWidget {
     final drafts = ref.watch(draftsProvider(status));
     return drafts.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load drafts.'))),
+      error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.aiDraftsFailed), onRetry: () => ref.invalidate(draftsProvider(status)), busy: drafts.isLoading),
       data: (list) => list.isEmpty
-          ? Center(child: Text(status == 'PENDING' ? 'No drafts waiting for review.' : 'Nothing here yet.'))
+          ? Center(child: Text(status == 'PENDING' ? context.l10n.aiNoDrafts : context.l10n.aiNothing))
           : ListView(
               padding: const EdgeInsets.only(top: 12, bottom: 24),
               children: [for (final d in list) DraftReviewCard(key: ValueKey('${d.id}-${d.status}'), draft: d)],

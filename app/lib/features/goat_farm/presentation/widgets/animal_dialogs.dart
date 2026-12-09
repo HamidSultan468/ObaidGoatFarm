@@ -6,11 +6,14 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/farm/farm_controller.dart';
 import '../../../../core/farm/farm_format.dart';
 import '../../../../core/farm/farm_models.dart';
+import '../../../../core/l10n/domain_labels.dart';
+import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/farm/farm_repository.dart';
 import '../../../../core/offline/outbox_controller.dart';
 import '../../../../core/offline/outbox_models.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/form_dialog.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 final _tagPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9\-/.]{0,39}$');
 final _weightPattern = RegExp(r'^\d{1,4}(\.\d{1,3})?$');
@@ -22,6 +25,7 @@ String? _optional(TextEditingController controller) {
 
 /// Dropdown of animals filtered by sex, with a "None" entry.
 Widget animalPicker({
+  required BuildContext context,
   required String label,
   required String? value,
   required List<Animal> animals,
@@ -32,7 +36,7 @@ Widget animalPicker({
     isExpanded: true,
     decoration: InputDecoration(labelText: label),
     items: [
-      const DropdownMenuItem<String?>(value: null, child: Text('None')),
+      DropdownMenuItem<String?>(value: null, child: Text(context.l10n.commonNone)),
       for (final animal in animals)
         DropdownMenuItem<String?>(value: animal.id, child: Text(animal.ref.label, overflow: TextOverflow.ellipsis)),
     ],
@@ -41,6 +45,7 @@ Widget animalPicker({
 }
 
 Widget enumDropdown({
+  required BuildContext context,
   required String label,
   required String value,
   required List<String> values,
@@ -50,7 +55,7 @@ Widget enumDropdown({
     initialValue: value,
     isExpanded: true,
     decoration: InputDecoration(labelText: label),
-    items: [for (final v in values) DropdownMenuItem(value: v, child: Text(humanizeEnum(v)))],
+    items: [for (final v in values) DropdownMenuItem(value: v, child: Text(enumLabel(context.l10n, v)))],
     onChanged: (v) => onChanged(v ?? value),
   );
 }
@@ -89,10 +94,10 @@ class _AddAnimalDialogState extends ConsumerState<AddAnimalDialog> {
   Widget build(BuildContext context) {
     final animals = ref.watch(allAnimalsProvider).value ?? const <Animal>[];
     return FormDialog(
-      title: 'Add animal',
-      submitLabel: 'Add',
-      fallbackError: 'Could not add the animal.',
-      validate: () => _tagPattern.hasMatch(_tag.text.trim()) ? null : 'Enter a tag number (letters, digits, - / .).',
+      title: context.l10n.adAddTitle,
+      submitLabel: context.l10n.commonAdd,
+      fallbackError: context.l10n.adAddFallback,
+      validate: () => _tagPattern.hasMatch(_tag.text.trim()) ? null : context.l10n.adTagInvalid,
       onSubmit: () async {
         await ref.read(farmRepositoryProvider).createAnimal(requireWorkspaceIdFromWidget(ref), {
           'tagNumber': _tag.text.trim(),
@@ -112,46 +117,49 @@ class _AddAnimalDialogState extends ConsumerState<AddAnimalDialog> {
         invalidateFarm(ref);
       },
       children: [
-        TextField(controller: _tag, decoration: const InputDecoration(labelText: 'Tag number *')),
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name')),
-        enumDropdown(label: 'Sex *', value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
-        TextField(controller: _breed, decoration: const InputDecoration(labelText: 'Breed (e.g. Beetal, Teddy)')),
+        TextField(controller: _tag, decoration: InputDecoration(labelText: context.l10n.adTagField)),
+        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.commonName)),
+        enumDropdown(context: context, label: context.l10n.adSexField, value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
+        TextField(controller: _breed, decoration: InputDecoration(labelText: context.l10n.adBreedField)),
         DateField(
-          label: 'Date of birth',
+          label: context.l10n.adDobField,
           value: _dateOfBirth,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _dateOfBirth = d),
           onCleared: () => setState(() => _dateOfBirth = null),
         ),
         enumDropdown(
-          label: 'Acquired by',
+          context: context,
+          label: context.l10n.adAcquiredBy,
           value: _acquisition,
           values: const ['PURCHASED', 'BORN_ON_FARM', 'GIFTED', 'OTHER'],
           onChanged: (v) => setState(() => _acquisition = v),
         ),
         DateField(
-          label: 'Acquisition date',
+          label: context.l10n.adAcquisitionDate,
           value: _acquisitionDate,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _acquisitionDate = d),
           onCleared: () => setState(() => _acquisitionDate = null),
         ),
         animalPicker(
-          label: 'Sire (father)',
+          context: context,
+          label: context.l10n.adSire,
           value: _sireId,
           animals: animals.where((a) => a.sex == 'MALE').toList(),
           onChanged: (v) => setState(() => _sireId = v),
         ),
         animalPicker(
-          label: 'Dam (mother)',
+          context: context,
+          label: context.l10n.adDam,
           value: _damId,
           animals: animals.where((a) => a.sex == 'FEMALE').toList(),
           onChanged: (v) => setState(() => _damId = v),
         ),
-        TextField(controller: _color, decoration: const InputDecoration(labelText: 'Color / markings')),
-        TextField(controller: _ownership, decoration: const InputDecoration(labelText: 'Owner (if held for someone else)')),
-        TextField(controller: _diet, decoration: const InputDecoration(labelText: 'Dietary restrictions')),
-        TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes')),
+        TextField(controller: _color, decoration: InputDecoration(labelText: context.l10n.adColor)),
+        TextField(controller: _ownership, decoration: InputDecoration(labelText: context.l10n.adOwner)),
+        TextField(controller: _diet, decoration: InputDecoration(labelText: context.l10n.adDiet)),
+        TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: context.l10n.commonNotes)),
       ],
     );
   }
@@ -194,11 +202,12 @@ class _EditAnimalDialogState extends ConsumerState<EditAnimalDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final animals = ref.watch(allAnimalsProvider).value?.where((a) => a.id != widget.animal.id).toList() ?? const <Animal>[];
     return FormDialog(
-      title: 'Edit ${widget.animal.tagNumber}',
-      fallbackError: 'Could not save the profile.',
-      validate: () => _tagPattern.hasMatch(_tag.text.trim()) ? null : 'Enter a tag number (letters, digits, - / .).',
+      title: l10n.adEditTitle(widget.animal.tagNumber),
+      fallbackError: l10n.adEditFallback,
+      validate: () => _tagPattern.hasMatch(_tag.text.trim()) ? null : l10n.adTagInvalid,
       onSubmit: () async {
         try {
           await ref
@@ -227,60 +236,88 @@ class _EditAnimalDialogState extends ConsumerState<EditAnimalDialog> {
         } on DioException catch (error) {
           invalidateFarm(ref, animalId: widget.animal.id);
           if (error.response?.statusCode == 412) {
-            throw const AppMessageException('Someone else updated this animal just now. Reloaded the latest — please try again.');
+            throw AppMessageException(l10n.adConflict);
           }
           rethrow;
         }
       },
       children: [
-        TextField(controller: _tag, decoration: const InputDecoration(labelText: 'Tag number *')),
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name')),
-        enumDropdown(label: 'Sex *', value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
-        TextField(controller: _breed, decoration: const InputDecoration(labelText: 'Breed (e.g. Beetal, Teddy)')),
+        TextField(controller: _tag, decoration: InputDecoration(labelText: l10n.adTagField)),
+        TextField(controller: _name, decoration: InputDecoration(labelText: l10n.commonName)),
+        enumDropdown(context: context, label: l10n.adSexField, value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
+        TextField(controller: _breed, decoration: InputDecoration(labelText: l10n.adBreedField)),
         DateField(
-          label: 'Date of birth',
+          label: l10n.adDobField,
           value: _dateOfBirth,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _dateOfBirth = d),
           onCleared: () => setState(() => _dateOfBirth = null),
         ),
         enumDropdown(
-          label: 'Acquired by',
+          context: context,
+          label: l10n.adAcquiredBy,
           value: _acquisition,
           values: const ['PURCHASED', 'BORN_ON_FARM', 'GIFTED', 'OTHER'],
           onChanged: (v) => setState(() => _acquisition = v),
         ),
         DateField(
-          label: 'Acquisition date',
+          label: l10n.adAcquisitionDate,
           value: _acquisitionDate,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _acquisitionDate = d),
           onCleared: () => setState(() => _acquisitionDate = null),
         ),
         animalPicker(
-          label: 'Sire (father)',
+          context: context,
+          label: l10n.adSire,
           value: _sireId,
           animals: animals.where((a) => a.sex == 'MALE').toList(),
           onChanged: (v) => setState(() => _sireId = v),
         ),
         animalPicker(
-          label: 'Dam (mother)',
+          context: context,
+          label: l10n.adDam,
           value: _damId,
           animals: animals.where((a) => a.sex == 'FEMALE').toList(),
           onChanged: (v) => setState(() => _damId = v),
         ),
-        TextField(controller: _color, decoration: const InputDecoration(labelText: 'Color / markings')),
-        TextField(controller: _ownership, decoration: const InputDecoration(labelText: 'Owner (if held for someone else)')),
-        TextField(controller: _diet, decoration: const InputDecoration(labelText: 'Dietary restrictions')),
-        TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes')),
+        TextField(controller: _color, decoration: InputDecoration(labelText: l10n.adColor)),
+        TextField(controller: _ownership, decoration: InputDecoration(labelText: l10n.adOwner)),
+        TextField(controller: _diet, decoration: InputDecoration(labelText: l10n.adDiet)),
+        TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: l10n.commonNotes)),
       ],
     );
   }
 }
 
+class _HealthTemplate {
+  const _HealthTemplate({required this.label, required this.type, required this.description, this.medication, this.nextDueInDays});
+  final String label;
+  final String type;
+  final String description;
+  final String? medication;
+  final int? nextDueInDays;
+}
+
+/// Ready presets so a common visit doesn't need every field typed by hand —
+/// tapping one fills type/description/medicine/next-due (in the active
+/// language); everything stays editable afterward.
+List<_HealthTemplate> _healthTemplates(AppLocalizations l) => [
+  _HealthTemplate(label: l.adTplCdt, type: 'VACCINATION', description: l.adTplCdtDesc, medication: l.adTplCdtMed, nextDueInDays: 365),
+  _HealthTemplate(label: l.adTplDeworm, type: 'DEWORMING', description: l.adTplDewormDesc, medication: l.adTplDewormMed, nextDueInDays: 90),
+  _HealthTemplate(label: l.adTplCheckup, type: 'CHECKUP', description: l.adTplCheckupDesc, nextDueInDays: 180),
+  _HealthTemplate(label: l.adTplHoof, type: 'TREATMENT', description: l.adTplHoofDesc, nextDueInDays: 120),
+];
+
 class AddHealthRecordDialog extends ConsumerStatefulWidget {
-  const AddHealthRecordDialog({super.key, required this.animalId});
-  final String animalId;
+  /// [animalId] is fixed when opened from one animal's own detail screen.
+  /// Leave it null when opened from a farm-wide category view (e.g.
+  /// Vaccinations) — the dialog then asks which animal the record is for.
+  /// [initialType] preselects the type for that category instead of the
+  /// default `VACCINATION`.
+  const AddHealthRecordDialog({super.key, this.animalId, this.initialType});
+  final String? animalId;
+  final String? initialType;
 
   @override
   ConsumerState<AddHealthRecordDialog> createState() => _AddHealthRecordDialogState();
@@ -291,9 +328,10 @@ class _AddHealthRecordDialogState extends ConsumerState<AddHealthRecordDialog> {
   final _medication = TextEditingController();
   final _dosage = TextEditingController();
   final _vet = TextEditingController();
-  String _type = 'VACCINATION';
+  late String _type = widget.initialType ?? 'VACCINATION';
   DateTime _recordDate = DateTime.now().toUtc();
   DateTime? _nextDue;
+  String? _selectedAnimalId;
 
   @override
   void dispose() {
@@ -305,23 +343,28 @@ class _AddHealthRecordDialogState extends ConsumerState<AddHealthRecordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final needsAnimalPicker = widget.animalId == null;
+    final animals = needsAnimalPicker ? (ref.watch(allAnimalsProvider).value ?? const <Animal>[]) : const <Animal>[];
     return FormDialog(
-      title: 'Add health record',
-      fallbackError: 'Could not save the health record.',
+      title: l10n.adHealthTitle,
+      fallbackError: l10n.adHealthFallback,
       validate: () {
-        if (_description.text.trim().isEmpty) return 'Enter a description.';
-        if (_nextDue != null && daysUntil(_nextDue!, _recordDate) < 0) return 'Next due date cannot be before the record date.';
+        if (needsAnimalPicker && _selectedAnimalId == null) return l10n.adSelectAnimal;
+        if (_description.text.trim().isEmpty) return l10n.adEnterDescription;
+        if (_nextDue != null && daysUntil(_nextDue!, _recordDate) < 0) return l10n.adNextDueBefore;
         return null;
       },
       onSubmit: () async {
         final messenger = ScaffoldMessenger.of(context);
+        final targetAnimalId = widget.animalId ?? _selectedAnimalId!;
         final result = await ref
             .read(outboxControllerProvider.notifier)
             .submit(
               workspaceId: requireWorkspaceIdFromWidget(ref),
               kind: OutboxKind.animalHealth,
-              summary: 'Health record: ${humanizeEnum(_type)}',
-              animalId: widget.animalId,
+              summary: l10n.adHealthSummary(healthTypeLabel(l10n, _type)),
+              animalId: targetAnimalId,
               payload: {
                 'type': _type,
                 'recordDate': apiDate(_recordDate),
@@ -334,29 +377,53 @@ class _AddHealthRecordDialogState extends ConsumerState<AddHealthRecordDialog> {
             );
         switch (result) {
           case OutboxSubmitSynced():
-            invalidateFarm(ref, animalId: widget.animalId);
+            invalidateFarm(ref, animalId: targetAnimalId);
           case OutboxSubmitQueued():
             messenger.showSnackBar(
-              const SnackBar(content: Text('No connection — saved and will post automatically once you\'re back online.')),
+              SnackBar(content: Text(l10n.adQueued)),
             );
           case OutboxSubmitRejected(:final message):
             throw AppMessageException(message);
         }
       },
       children: [
+        if (needsAnimalPicker) ...[
+          animalPicker(context: context, label: l10n.adAnimalField, value: _selectedAnimalId, animals: animals, onChanged: (v) => setState(() => _selectedAnimalId = v)),
+          const SizedBox(height: 8),
+        ],
+        Text(l10n.adQuickTemplates, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final template in _healthTemplates(l10n))
+              ActionChip(
+                label: Text(template.label),
+                onPressed: () => setState(() {
+                  _type = template.type;
+                  _medication.text = template.medication ?? '';
+                  _description.text = template.description;
+                  _nextDue = template.nextDueInDays == null ? null : _recordDate.add(Duration(days: template.nextDueInDays!));
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
         enumDropdown(
-          label: 'Type',
+          context: context,
+          label: l10n.commonType,
           value: _type,
           values: const ['VACCINATION', 'DEWORMING', 'CHECKUP', 'ILLNESS', 'TREATMENT', 'MEDICATION', 'INJURY', 'OTHER'],
           onChanged: (v) => setState(() => _type = v),
         ),
-        DateField(label: 'Date', value: _recordDate, lastDate: DateTime.now(), onChanged: (d) => setState(() => _recordDate = d)),
-        TextField(controller: _description, maxLines: 2, decoration: const InputDecoration(labelText: 'Description *')),
-        TextField(controller: _medication, decoration: const InputDecoration(labelText: 'Medicine / vaccine')),
-        TextField(controller: _dosage, decoration: const InputDecoration(labelText: 'Dosage')),
-        TextField(controller: _vet, decoration: const InputDecoration(labelText: 'Veterinarian')),
+        DateField(label: l10n.commonDate, value: _recordDate, lastDate: DateTime.now(), onChanged: (d) => setState(() => _recordDate = d)),
+        TextField(controller: _description, maxLines: 2, decoration: InputDecoration(labelText: l10n.adDescriptionField)),
+        TextField(controller: _medication, decoration: InputDecoration(labelText: l10n.adMedicineField)),
+        TextField(controller: _dosage, decoration: InputDecoration(labelText: l10n.adDosageField)),
+        TextField(controller: _vet, decoration: InputDecoration(labelText: l10n.adVetField)),
         DateField(
-          label: 'Next due (follow-up / booster)',
+          label: l10n.adNextDueField,
           value: _nextDue,
           onChanged: (d) => setState(() => _nextDue = d),
           onCleared: () => setState(() => _nextDue = null),
@@ -386,13 +453,14 @@ class _AddWeightDialogState extends ConsumerState<AddWeightDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return FormDialog(
-      title: 'Record weight',
-      fallbackError: 'Could not save the weight.',
+      title: l10n.adWeightTitle,
+      fallbackError: l10n.adWeightFallback,
       validate: () {
         final text = _weight.text.trim();
         if (!_weightPattern.hasMatch(text) || RegExp(r'^0+(\.0+)?$').hasMatch(text)) {
-          return 'Enter a weight in kg, e.g. 32.5';
+          return l10n.adWeightInvalid;
         }
         return null;
       },
@@ -403,7 +471,7 @@ class _AddWeightDialogState extends ConsumerState<AddWeightDialog> {
             .submit(
               workspaceId: requireWorkspaceIdFromWidget(ref),
               kind: OutboxKind.animalWeight,
-              summary: 'Weight: ${_weight.text.trim()} kg',
+              summary: l10n.adWeightSummary(_weight.text.trim()),
               animalId: widget.animalId,
               payload: {'recordDate': apiDate(_date), 'weightKg': _weight.text.trim()},
             );
@@ -412,18 +480,18 @@ class _AddWeightDialogState extends ConsumerState<AddWeightDialog> {
             invalidateFarm(ref, animalId: widget.animalId);
           case OutboxSubmitQueued():
             messenger.showSnackBar(
-              const SnackBar(content: Text('No connection — saved and will post automatically once you\'re back online.')),
+              SnackBar(content: Text(l10n.adQueued)),
             );
           case OutboxSubmitRejected(:final message):
             throw AppMessageException(message);
         }
       },
       children: [
-        DateField(label: 'Date', value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+        DateField(label: l10n.commonDate, value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
         TextField(
           controller: _weight,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Weight (kg) *', suffixText: 'kg'),
+          decoration: InputDecoration(labelText: l10n.adWeightField, suffixText: l10n.adKg),
         ),
       ],
     );
@@ -452,9 +520,9 @@ class _RecordExitDialogState extends ConsumerState<RecordExitDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialog(
-      title: 'Mark ${widget.animal.tagNumber} as sold or deceased',
-      submitLabel: 'Confirm',
-      fallbackError: 'Could not update the animal.',
+      title: context.l10n.adExitTitle(widget.animal.tagNumber),
+      submitLabel: context.l10n.commonConfirm,
+      fallbackError: context.l10n.adExitFallback,
       onSubmit: () async {
         await ref.read(farmRepositoryProvider).recordExit(
           requireWorkspaceIdFromWidget(ref),
@@ -466,10 +534,10 @@ class _RecordExitDialogState extends ConsumerState<RecordExitDialog> {
         invalidateFarm(ref, animalId: widget.animal.id);
       },
       children: [
-        const Text('This cannot be undone. The animal\'s full history is kept. Record the sale money separately as income.'),
-        enumDropdown(label: 'Status', value: _status, values: const ['SOLD', 'DECEASED'], onChanged: (v) => setState(() => _status = v)),
-        DateField(label: 'Date', value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
-        TextField(controller: _reason, decoration: const InputDecoration(labelText: 'Reason / buyer (optional)')),
+        Text(context.l10n.adExitWarning),
+        enumDropdown(context: context, label: context.l10n.commonStatus, value: _status, values: const ['SOLD', 'DECEASED'], onChanged: (v) => setState(() => _status = v)),
+        DateField(label: context.l10n.commonDate, value: _date, lastDate: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+        TextField(controller: _reason, decoration: InputDecoration(labelText: context.l10n.adReasonField)),
       ],
     );
   }

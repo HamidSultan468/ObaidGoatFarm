@@ -1,7 +1,7 @@
 import { IsEmail, IsIn } from 'class-validator';
 import type { WorkspaceRole } from '@prisma/client';
 
-const INVITABLE_ROLES: WorkspaceRole[] = ['ADMIN', 'MANAGER', 'STAFF', 'VIEWER'];
+const INVITABLE_ROLES: WorkspaceRole[] = ['ADMIN', 'MANAGER', 'ACCOUNTANT', 'STAFF', 'VIEWER'];
 
 export class InviteMemberDto {
   @IsEmail()

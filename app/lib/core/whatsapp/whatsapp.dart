@@ -53,6 +53,50 @@ class WhatsAppMessage {
   );
 }
 
+/// One line of the connection diagnostics. [level] is OK, INFO, WARN or FAIL.
+class WhatsAppHealthCheck {
+  const WhatsAppHealthCheck({required this.key, required this.level, this.detail});
+  final String key;
+  final String level;
+  final String? detail;
+
+  factory WhatsAppHealthCheck.fromJson(Map<String, dynamic> json) =>
+      WhatsAppHealthCheck(key: json['key'] as String, level: json['level'] as String, detail: json['detail'] as String?);
+}
+
+/// Overall connection state as computed by the server: CONNECTED, DEGRADED or DISCONNECTED.
+class WhatsAppHealth {
+  const WhatsAppHealth({required this.status, required this.checkedAt, required this.checks});
+  final String status;
+  final DateTime checkedAt;
+  final List<WhatsAppHealthCheck> checks;
+
+  factory WhatsAppHealth.fromJson(Map<String, dynamic> json) => WhatsAppHealth(
+    status: json['status'] as String,
+    checkedAt: DateTime.parse(json['checkedAt'] as String),
+    checks: (json['checks'] as List).map((c) => WhatsAppHealthCheck.fromJson(c as Map<String, dynamic>)).toList(),
+  );
+}
+
+/// What the server did with one command: [intent] is query, record, blocked, help or link;
+/// [status] is ANSWERED, DRAFT_CREATED, BLOCKED, FAILED or HELP.
+class WhatsAppCommandResult {
+  const WhatsAppCommandResult({required this.intent, required this.status, required this.reply, this.topic, this.draftId});
+  final String intent;
+  final String status;
+  final String reply;
+  final String? topic;
+  final String? draftId;
+
+  factory WhatsAppCommandResult.fromJson(Map<String, dynamic> json) => WhatsAppCommandResult(
+    intent: json['intent'] as String,
+    status: json['status'] as String,
+    reply: json['reply'] as String,
+    topic: json['topic'] as String?,
+    draftId: json['draftId'] as String?,
+  );
+}
+
 class WhatsAppRepository {
   WhatsAppRepository(this._apiClient);
   final ApiClient _apiClient;
@@ -78,6 +122,13 @@ class WhatsAppRepository {
 
   Future<void> unlink(String ws) => _apiClient.raw.delete('${_ws(ws)}/my-link');
 
+  Future<WhatsAppHealth> health(String ws) async =>
+      WhatsAppHealth.fromJson((await _apiClient.raw.get('${_ws(ws)}/health')).data as Map<String, dynamic>);
+
+  /// Runs a command exactly as a WhatsApp message would (read-only answers, drafts, safety blocks).
+  Future<WhatsAppCommandResult> runCommand(String ws, String text) async =>
+      WhatsAppCommandResult.fromJson((await _apiClient.raw.post('${_ws(ws)}/command', data: {'text': text})).data as Map<String, dynamic>);
+
   Future<List<WhatsAppMessage>> messages(String ws) async =>
       ((await _apiClient.raw.get('${_ws(ws)}/messages')).data as List).map((j) => WhatsAppMessage.fromJson(j as Map<String, dynamic>)).toList();
 }
@@ -90,4 +141,8 @@ final whatsAppConfigProvider = FutureProvider<WhatsAppConfigInfo>((ref) {
 
 final myWhatsAppLinkProvider = FutureProvider<MyWhatsAppLink?>((ref) {
   return ref.read(whatsAppRepositoryProvider).myLink(requireWorkspaceId(ref));
+});
+
+final whatsAppHealthProvider = FutureProvider<WhatsAppHealth>((ref) {
+  return ref.read(whatsAppRepositoryProvider).health(requireWorkspaceId(ref));
 });

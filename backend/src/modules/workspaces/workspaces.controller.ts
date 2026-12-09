@@ -7,6 +7,7 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspacesService } from './workspaces.service.js';
 
 @Controller('workspaces')
@@ -28,6 +29,14 @@ export class WorkspacesController {
   @UseGuards(WorkspaceGuard)
   async findOne(@Param('workspaceId') workspaceId: string) {
     return this.workspacesService.findOne(workspaceId);
+  }
+
+  @Patch(':workspaceId')
+  @UseGuards(WorkspaceGuard, RolesGuard)
+  @Roles('OWNER', 'ADMIN')
+  @AuditAction('workspace.update')
+  async update(@Param('workspaceId') workspaceId: string, @Body() dto: UpdateWorkspaceDto) {
+    return this.workspacesService.update(workspaceId, dto);
   }
 
   @Post(':workspaceId/members')

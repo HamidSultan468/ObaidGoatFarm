@@ -85,3 +85,16 @@ Every feature must have:
 Build a unified financial and business management platform for Android, iOS, Web, and Windows.
 
 The system must provide a simple user experience while maintaining enterprise-grade financial integrity, security, reliability, and professional standards.
+
+---
+
+## REPLY LANGUAGE (chat replies to the user)
+These rules apply to how Claude talks to the user in chat. They do not change the English-only policy for project files, code, and documentation.
+
+1. Reply in English or Roman Urdu (Urdu written in English letters). Never use Urdu script.
+2. Keep every reply short and to the point.
+3. Explain every difficult word with 1 simple example.
+4. Use digits (1, 2, 3), never number words.
+5. When the user asks for a prompt, give it fully in English, in a code block, copy-paste ready.
+6. Give any link as a clickable link.
+7. Ask for the user's explicit yes before changing any file, deleting anything, or touching .env.

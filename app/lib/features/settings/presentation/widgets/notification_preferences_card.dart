@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/api/api_error.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/notifications/notifications.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 /// Per-category in-app/email choices and quiet hours for the signed-in user.
 class NotificationPreferencesCard extends ConsumerStatefulWidget {
@@ -15,13 +17,14 @@ class _NotificationPreferencesCardState extends ConsumerState<NotificationPrefer
   bool _saving = false;
 
   Future<void> _save(Map<String, dynamic> body) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
       await ref.read(notificationsRepositoryProvider).savePreferences(body);
       ref.invalidate(notificationPreferencesProvider);
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not save your preferences.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.seNpSaveFailed))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -41,30 +44,30 @@ class _NotificationPreferencesCardState extends ConsumerState<NotificationPrefer
         padding: const EdgeInsets.all(16),
         child: prefs.when(
           loading: () => const LinearProgressIndicator(),
-          error: (error, _) => Text(apiErrorMessage(error, 'Could not load notification settings.')),
+          error: (error, _) => Text(apiErrorMessage(error, context.l10n.seNpLoadFailed)),
           data: (p) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Notifications', style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.nsTitle, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(
                 p.emailAvailable
-                    ? 'Choose where each kind of notification reaches you.'
-                    : 'Email is not set up on this server yet (SMTP), so only in-app notifications are available.',
+                    ? context.l10n.seNpEmailOk
+                    : context.l10n.seNpEmailOff,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   const Expanded(child: SizedBox()),
-                  SizedBox(width: 72, child: Text('In-app', textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall)),
-                  SizedBox(width: 72, child: Text('Email', textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall)),
+                  SizedBox(width: 72, child: Text(context.l10n.seNpInApp, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall)),
+                  SizedBox(width: 72, child: Text(context.l10n.seNpEmail, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall)),
                 ],
               ),
               for (final c in p.categories)
                 Row(
                   children: [
-                    Expanded(child: Text(categoryLabel(c.category))),
+                    Expanded(child: Text(notificationCategoryLabel(context.l10n, c.category))),
                     SizedBox(
                       width: 72,
                       child: Checkbox(
@@ -85,12 +88,12 @@ class _NotificationPreferencesCardState extends ConsumerState<NotificationPrefer
                   ],
                 ),
               const Divider(height: 24),
-              Text('Quiet hours', style: Theme.of(context).textTheme.titleSmall),
+              Text(context.l10n.seQuietHours, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(
                 p.quietHoursStart == null
-                    ? 'Off. Emails can arrive at any time.'
-                    : 'Emails wait from ${minutesToClock(p.quietHoursStart!)} to ${minutesToClock(p.quietHoursEnd!)} (${p.timeZone}). In-app notifications still appear.',
+                    ? context.l10n.seQuietOff
+                    : context.l10n.seQuietOn(minutesToClock(p.quietHoursStart!), minutesToClock(p.quietHoursEnd!), p.timeZone),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -108,10 +111,10 @@ class _NotificationPreferencesCardState extends ConsumerState<NotificationPrefer
                             await _save({'quietHoursStart': start, 'quietHoursEnd': end});
                           },
                     icon: const Icon(Icons.bedtime_rounded),
-                    label: Text(p.quietHoursStart == null ? 'Set quiet hours' : 'Change'),
+                    label: Text(p.quietHoursStart == null ? context.l10n.seQuietSet : context.l10n.seQuietChange),
                   ),
                   if (p.quietHoursStart != null)
-                    TextButton(onPressed: _saving ? null : () => _save({'quietHoursStart': null, 'quietHoursEnd': null}), child: const Text('Turn off')),
+                    TextButton(onPressed: _saving ? null : () => _save({'quietHoursStart': null, 'quietHoursEnd': null}), child: Text(context.l10n.seQuietTurnOff)),
                 ],
               ),
             ],

@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/api_error.dart';
+import '../l10n/active_locale.dart';
 import '../accounting/accounting_controller.dart';
 import '../farm/farm_controller.dart';
 import 'connectivity_controller.dart';
@@ -290,9 +292,11 @@ bool _isConnectivityError(DioException error) =>
       DioExceptionType.unknown,
     }.contains(error.type);
 
-String _connectivityMessage(DioException error) => 'Could not reach the server (${error.type.name}). Will retry automatically.';
+String _connectivityMessage(DioException error) => currentL10n().errOutboxRetry;
 
 String _rejectionMessage(DioException error) {
+  // Non-English: describe it from the status (the server's text is English only).
+  if (activeLanguageCode != 'en') return localizedStatusMessage(error) ?? currentL10n().errRejected;
   final data = error.response?.data;
   if (data is Map) {
     final details = data['details'];
@@ -300,7 +304,7 @@ String _rejectionMessage(DioException error) {
     final message = data['message'];
     if (message is String && message.isNotEmpty) return message;
   }
-  return 'The server rejected this (${error.response?.statusCode ?? 'no response'}).';
+  return currentL10n().errRejected;
 }
 
 sealed class _Attempt {

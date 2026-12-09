@@ -85,3 +85,9 @@ No new tables — every analytics report (financial summary, balance sheet, tria
 ## Money representation
 
 Every monetary field is Prisma `Decimal` → PostgreSQL `numeric(18,4)`. See DECISIONS.md D004. Application code must go through `backend/src/common/money/money.ts` rather than operating on `Decimal`/`number` directly, so rounding and arithmetic rules stay centralized. The same discipline now extends through the whole accounting module — every service that touches an amount does so via `Money`, never a parsed `number`.
+
+## Branding (2026-12-05)
+
+- `workspaces.monogram` — text, up to 3 characters, nullable.
+- `branding_assets` — `id`, `workspaceId` (FK, cascade), `slot` (`logo|hero|goat|crops`), `mimeType`, `sizeBytes`, `data` (bytea, at most 1 MB), timestamps; unique `(workspaceId, slot)`.
+

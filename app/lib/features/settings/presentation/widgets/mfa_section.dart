@@ -2,10 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../../../../core/api/api_error.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/auth_models.dart';
 import '../../../../core/auth/mfa_controller.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 class MfaSection extends ConsumerWidget {
   const MfaSection({super.key, required this.profile});
@@ -54,7 +56,7 @@ class _SetupIdle extends ConsumerWidget {
           size: 18,
         ),
         const SizedBox(width: 8),
-        Expanded(child: Text(enabled ? 'Enabled' : 'Not enabled on your account')),
+        Expanded(child: Text(enabled ? context.l10n.seMfaEnabled : context.l10n.seMfaNotEnabled)),
         if (enabled)
           OutlinedButton(
             onPressed: () => _showDisableDialog(context, ref),
@@ -77,11 +79,11 @@ class _SetupIdle extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setState) => AlertDialog(
-          title: const Text('Disable MFA'),
+          title: Text(dialogContext.l10n.seMfaDisableTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Enter your current 6-digit code to confirm.'),
+              Text(dialogContext.l10n.seMfaEnterCode),
               const SizedBox(height: 12),
               TextField(
                 controller: codeController,
@@ -92,7 +94,7 @@ class _SetupIdle extends ConsumerWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(dialogContext.l10n.commonCancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -100,13 +102,12 @@ class _SetupIdle extends ConsumerWidget {
                   await ref.read(authControllerProvider.notifier).refreshProfile();
                   if (dialogContext.mounted) Navigator.of(dialogContext).pop();
                 } on DioException catch (error) {
-                  final data = error.response?.data;
                   setState(() {
-                    errorMessage = data is Map && data['message'] is String ? data['message'] as String : 'Invalid code';
+                    errorMessage = apiErrorMessage(error, dialogContext.l10n.seMfaInvalid);
                   });
                 }
               },
-              child: const Text('Disable'),
+              child: Text(dialogContext.l10n.seMfaDisable),
             ),
           ],
         ),
@@ -137,7 +138,7 @@ class _SetupInProgressState extends ConsumerState<_SetupInProgress> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Scan this with your authenticator app (Google Authenticator, Authy, etc.), or enter the key manually.'),
+        Text(context.l10n.seMfaScan),
         const SizedBox(height: 16),
         Center(
           child: Container(
@@ -162,7 +163,7 @@ class _SetupInProgressState extends ConsumerState<_SetupInProgress> {
           keyboardType: TextInputType.number,
           maxLength: 6,
           textAlign: TextAlign.center,
-          decoration: const InputDecoration(counterText: '', labelText: 'Enter the 6-digit code to confirm'),
+          decoration: InputDecoration(counterText: '', labelText: context.l10n.seMfaConfirmField),
         ),
         const SizedBox(height: 8),
         Row(
@@ -170,7 +171,7 @@ class _SetupInProgressState extends ConsumerState<_SetupInProgress> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => ref.read(mfaSetupControllerProvider.notifier).cancel(),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.commonCancel),
               ),
             ),
             const SizedBox(width: 12),
@@ -181,7 +182,7 @@ class _SetupInProgressState extends ConsumerState<_SetupInProgress> {
                     : () => ref.read(mfaSetupControllerProvider.notifier).confirm(_codeController.text.trim()),
                 child: widget.setupState.isSubmitting
                     ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Confirm'),
+                    : Text(context.l10n.commonConfirm),
               ),
             ),
           ],

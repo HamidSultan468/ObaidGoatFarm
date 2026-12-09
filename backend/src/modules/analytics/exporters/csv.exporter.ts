@@ -1,3 +1,4 @@
+import { tr } from '../../../common/i18n/export-i18n.js';
 import { formatCell, type ReportDocument } from '../report-table.js';
 
 /** Quotes a CSV field; prefixes formula-like text so spreadsheets don't execute it (CSV injection). */
@@ -15,7 +16,7 @@ export function toCsv(doc: ReportDocument): Buffer {
   const lines: string[] = [
     field(doc.title),
     field(`${doc.workspaceName} · ${doc.period}`),
-    field(`Generated ${doc.generatedAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`),
+    field(`${tr(doc.lang ?? 'en', 'Generated')} ${doc.generatedAt.toISOString().replace('T', ' ').slice(0, 19)} ${tr(doc.lang ?? 'en', 'UTC')}`),
   ];
   for (const section of doc.sections) {
     lines.push('', field(section.title), section.columns.map((c) => field(c.label)).join(','));

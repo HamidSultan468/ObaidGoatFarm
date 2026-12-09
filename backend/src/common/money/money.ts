@@ -37,6 +37,11 @@ export class Money {
     return new Money(this.value.negated());
   }
 
+  /** For a line-total calculation (quantity × unit price) — the one place this platform multiplies two money-like values together. */
+  multiply(other: Money): Money {
+    return new Money(this.value.times(other.toDecimal()));
+  }
+
   isZero(): boolean {
     return this.value.isZero();
   }

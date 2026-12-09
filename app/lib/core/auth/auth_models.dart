@@ -42,6 +42,12 @@ class AuthAuthenticated extends AuthState {
   final UserProfile profile;
 }
 
+/// Debug-build UI preview: the server was unreachable at login, so the app was
+/// opened with a dummy profile. No session exists; nothing is loaded or sent.
+class AuthOfflinePreview extends AuthAuthenticated {
+  const AuthOfflinePreview(super.profile);
+}
+
 /// Password was correct but the account has MFA enabled — a second step
 /// (POST /auth/mfa/login with a TOTP code) is required before real session
 /// tokens are issued.

@@ -21,7 +21,16 @@ class Workspace {
   /// Mirrors the backend's FINANCE_VIEWERS role set (reports.controller.ts,
   /// analytics.controller.ts) — STAFF/VIEWER get 403 on financial reports,
   /// so the dashboard shouldn't show them a chart/KPIs stuck on an error.
-  bool get canViewFinance => myRole == 'OWNER' || myRole == 'ADMIN' || myRole == 'MANAGER';
+  bool get canViewFinance => myRole == 'OWNER' || myRole == 'ADMIN' || myRole == 'MANAGER' || myRole == 'ACCOUNTANT';
+
+  /// Mirrors the backend's TASK_FULL_VISIBILITY — everyone except STAFF/VIEWER sees every staff task, not just their own.
+  bool get seesAllTasks => myRole != 'STAFF' && myRole != 'VIEWER';
+
+  /// Only OWNER/ADMIN may create, edit, delete, or reassign a staff task.
+  bool get canAssignTasks => myRole == 'OWNER' || myRole == 'ADMIN';
+
+  /// VIEWER/ACCOUNTANT are view-only on tasks, even their own (mirrors the backend).
+  bool get canUpdateOwnTaskStatus => myRole != 'VIEWER' && myRole != 'ACCOUNTANT';
 }
 
 /// One row on the "Staff" tab: an active membership plus the user it belongs to.

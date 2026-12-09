@@ -8,10 +8,13 @@ import '../../../core/api/api_error.dart';
 import '../../../core/farm/farm_controller.dart';
 import '../../../core/farm/farm_format.dart';
 import '../../../core/farm/farm_models.dart';
+import '../../../core/l10n/date_l10n.dart';
+import '../../../core/l10n/domain_labels.dart';
 import '../../documents/presentation/widgets/attachments_card.dart';
 import 'widgets/animal_dialogs.dart';
 import 'widgets/animal_photo_avatar.dart';
 import 'widgets/breeding_dialogs.dart';
+import '../../../core/l10n/l10n_context.dart';
 
 class AnimalDetailScreen extends ConsumerWidget {
   const AnimalDetailScreen({super.key, required this.animalId});
@@ -26,8 +29,8 @@ class AnimalDetailScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(apiErrorMessage(error, 'Could not load this animal.')),
-            TextButton(onPressed: () => context.go('/goat-farm'), child: const Text('Back to herd')),
+            Text(apiErrorMessage(error, context.l10n.dtCouldNotLoad)),
+            TextButton(onPressed: () => context.go('/goat-farm'), child: Text(context.l10n.dtBackToHerd)),
           ],
         ),
       ),
@@ -53,13 +56,41 @@ class _AnimalDetail extends ConsumerWidget {
       // user re-apply their change against the current data.
       invalidateFarm(ref, animalId: animal.id);
       final message = error.response?.statusCode == 412
-          ? 'Someone else updated this animal just now. Reloaded the latest — please try again.'
-          : apiErrorMessage(error, 'Could not update health status.');
+          ? context.l10n.adConflict
+          : apiErrorMessage(error, context.l10n.dtHealthFailed);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not update health status.'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, context.l10n.dtHealthFailed))));
       }
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final workspaceId = requireWorkspaceIdFromWidget(ref);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.adDeleteTitle),
+        content: Text(l10n.adDeleteBody(animal.tagNumber)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonDelete)),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(farmRepositoryProvider).deleteAnimal(workspaceId, animal.id);
+      invalidateFarm(ref);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.adDeleted)));
+      router.go('/goat-farm');
+    } catch (error) {
+      final conflict = error is DioException && error.response?.statusCode == 409;
+      messenger.showSnackBar(SnackBar(content: Text(conflict ? l10n.adHasHistory : apiErrorMessage(error, l10n.adDeleteFailed))));
     }
   }
 
@@ -71,27 +102,29 @@ class _AnimalDetail extends ConsumerWidget {
       children: [
         Row(
           children: [
-            IconButton(tooltip: 'Back to herd', icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.go('/goat-farm')),
+            IconButton(tooltip: context.l10n.dtBackToHerd, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.go('/goat-farm')),
             const SizedBox(width: 8),
             AnimalPhotoAvatar(animal: animal, radius: 28),
             const SizedBox(width: 12),
-            Expanded(child: Text(animal.ref.label, style: Theme.of(context).textTheme.headlineSmall, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(animal.ref.label, style: Theme.of(context).textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis)),
             IconButton(
-              tooltip: 'Edit profile',
+              tooltip: context.l10n.dtEditProfile,
               icon: const Icon(Icons.edit_rounded),
               onPressed: () => showDialog<bool>(context: context, builder: (_) => EditAnimalDialog(animal: animal)),
             ),
             if (animal.isActive)
               PopupMenuButton<String>(
-                tooltip: 'Actions',
+                tooltip: context.l10n.dtActions,
                 onSelected: (action) => switch (action) {
                   'MATING' => showDialog<bool>(context: context, builder: (_) => CreateBreedingDialog(initialDamId: animal.id)),
                   'EXIT' => showDialog<bool>(context: context, builder: (_) => RecordExitDialog(animal: animal)),
+                  'DELETE' => _confirmDelete(context, ref),
                   _ => null,
                 },
                 itemBuilder: (_) => [
-                  if (animal.sex == 'FEMALE') const PopupMenuItem(value: 'MATING', child: Text('Record mating')),
-                  const PopupMenuItem(value: 'EXIT', child: Text('Mark sold / deceased')),
+                  if (animal.sex == 'FEMALE') PopupMenuItem(value: 'MATING', child: Text(context.l10n.brRecordMating)),
+                  PopupMenuItem(value: 'EXIT', child: Text(context.l10n.dtMarkExit)),
+                  PopupMenuItem(value: 'DELETE', child: Text(context.l10n.commonDelete)),
                 ],
               ),
           ],
@@ -101,17 +134,17 @@ class _AnimalDetail extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            Chip(label: Text(humanizeEnum(animal.status))),
-            Chip(label: Text(humanizeEnum(animal.sex))),
+            Chip(label: Text(animalStatusLabel(context.l10n, animal.status))),
+            Chip(label: Text(sexLabel(context.l10n, animal.sex))),
             if (animal.isActive)
               PopupMenuButton<String>(
-                tooltip: 'Change health status',
+                tooltip: context.l10n.dtChangeHealth,
                 onSelected: (status) => _setHealth(context, ref, status),
                 itemBuilder: (_) => [
                   for (final s in const ['HEALTHY', 'SICK', 'UNDER_TREATMENT', 'QUARANTINED'])
-                    PopupMenuItem(value: s, child: Text(humanizeEnum(s))),
+                    PopupMenuItem(value: s, child: Text(healthStatusLabel(context.l10n, s))),
                 ],
-                child: Chip(avatar: const Icon(Icons.edit_rounded, size: 16), label: Text(humanizeEnum(animal.healthStatus))),
+                child: Chip(avatar: const Icon(Icons.edit_rounded, size: 16), label: Text(healthStatusLabel(context.l10n, animal.healthStatus))),
               ),
           ],
         ),
@@ -194,27 +227,29 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final age = ageLabel(animal.dateOfBirth, now);
+    final l10n = context.l10n;
+    String d(DateTime v) => formatDateL10n(l10n.localeName, v);
+    final age = ageLabelL10n(l10n, animal.dateOfBirth, now);
     return _Section(
-      title: 'Profile',
+      title: l10n.dtProfile,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Field('Tag number', animal.tagNumber),
-          _Field('Species / breed', [humanizeEnum(animal.species), ?animal.breed].join(' · ')),
-          if (animal.dateOfBirth != null) _Field('Born', '${formatDate(animal.dateOfBirth!)}${age != null ? ' ($age)' : ''}'),
-          _Field('Acquired', [humanizeEnum(animal.acquisition), if (animal.acquisitionDate != null) formatDate(animal.acquisitionDate!)].join(' · ')),
-          if (animal.color != null) _Field('Color', animal.color!),
-          if (animal.ownership != null) _Field('Owner', animal.ownership!),
-          _ParentField('Sire', animal.sire),
-          _ParentField('Dam', animal.dam),
-          if (animal.dietaryRestrictions != null) _Field('Diet', animal.dietaryRestrictions!),
-          if (animal.notes != null) _Field('Notes', animal.notes!),
+          _Field(l10n.dtTagNumber, animal.tagNumber),
+          _Field(l10n.dtSpeciesBreed, [enumLabel(l10n, animal.species), ?animal.breed].join(' · ')),
+          if (animal.dateOfBirth != null) _Field(l10n.dtBorn, '${d(animal.dateOfBirth!)}${age != null ? ' ($age)' : ''}'),
+          _Field(l10n.dtAcquired, [enumLabel(l10n, animal.acquisition), if (animal.acquisitionDate != null) d(animal.acquisitionDate!)].join(' · ')),
+          if (animal.color != null) _Field(l10n.dtColor, animal.color!),
+          if (animal.ownership != null) _Field(l10n.dtOwner, animal.ownership!),
+          _ParentField(l10n.dtSire, animal.sire),
+          _ParentField(l10n.dtDam, animal.dam),
+          if (animal.dietaryRestrictions != null) _Field(l10n.dtDiet, animal.dietaryRestrictions!),
+          if (animal.notes != null) _Field(l10n.commonNotes, animal.notes!),
           if (!animal.isActive)
-            _Field('Exit', [formatDate(animal.exitDate!), ?animal.exitReason].join(' · ')),
+            _Field(l10n.dtExit, [d(animal.exitDate!), ?animal.exitReason].join(' · ')),
           if (animal.offspring.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Offspring (${animal.offspring.length})', style: Theme.of(context).textTheme.bodySmall),
+            Text(l10n.dtOffspring(animal.offspring.length), style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
@@ -238,7 +273,7 @@ class _ParentField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (parent == null) return _Field(label, 'Unknown');
+    if (parent == null) return _Field(label, context.l10n.commonUnknown);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -262,19 +297,19 @@ class _FinanceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ledger = ref.watch(animalLedgerProvider(animalId));
     return _Section(
-      title: 'Finances',
+      title: context.l10n.dtFinances,
       child: ledger.when(
         loading: () => const LinearProgressIndicator(),
-        error: (error, _) => Text(apiErrorMessage(error, 'Could not load finances.')),
+        error: (error, _) => Text(apiErrorMessage(error, context.l10n.dtFinancesFailed)),
         data: (p) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Field('Income', formatMoney(p.income)),
-            _Field('Expenses', formatMoney(p.expense)),
-            _Field('Net', formatMoney(p.net)),
+            _Field(context.l10n.dtIncome, formatCurrency(p.income)),
+            _Field(context.l10n.dtExpenses, formatCurrency(p.expense)),
+            _Field(context.l10n.commonNet, formatCurrency(p.net)),
             const SizedBox(height: 4),
             Text(
-              'From income and expenses tagged with this animal in Bank & Accounts.',
+              context.l10n.dtFinanceNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -292,23 +327,23 @@ class _WeightCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final weights = ref.watch(weightsProvider(animal.id));
     return _Section(
-      title: 'Weight',
+      title: context.l10n.dtWeight,
       action: animal.isActive
           ? TextButton.icon(
               onPressed: () => showDialog<bool>(context: context, builder: (_) => AddWeightDialog(animalId: animal.id)),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Record'),
+              label: Text(context.l10n.dtRecord),
             )
           : null,
       child: weights.when(
         loading: () => const LinearProgressIndicator(),
-        error: (error, _) => Text(apiErrorMessage(error, 'Could not load weights.')),
+        error: (error, _) => Text(apiErrorMessage(error, context.l10n.dtWeightsFailed)),
         data: (records) {
-          if (records.isEmpty) return const Text('No weights recorded.');
+          if (records.isEmpty) return Text(context.l10n.dtNoWeights);
           return Column(
             children: [
               for (final record in records.reversed)
-                _Field(formatDate(record.recordDate), '${trimDecimal(record.weightKg)} kg'),
+                _Field(formatDateL10n(context.l10n.localeName, record.recordDate), context.l10n.dtKgValue(trimDecimal(record.weightKg))),
             ],
           );
         },
@@ -326,19 +361,19 @@ class _HealthCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final records = ref.watch(healthRecordsProvider(animal.id));
     return _Section(
-      title: 'Health & vet records',
+      title: context.l10n.dtHealthVet,
       action: animal.isActive
           ? TextButton.icon(
               onPressed: () => showDialog<bool>(context: context, builder: (_) => AddHealthRecordDialog(animalId: animal.id)),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add'),
+              label: Text(context.l10n.commonAdd),
             )
           : null,
       child: records.when(
         loading: () => const LinearProgressIndicator(),
-        error: (error, _) => Text(apiErrorMessage(error, 'Could not load health records.')),
+        error: (error, _) => Text(apiErrorMessage(error, context.l10n.dtHealthFailedLoad)),
         data: (list) {
-          if (list.isEmpty) return const Text('No health records yet.');
+          if (list.isEmpty) return Text(context.l10n.dtNoHealth);
           return Column(
             children: [
               for (final r in list)
@@ -346,12 +381,12 @@ class _HealthCard extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   leading: const Icon(Icons.medical_services_outlined),
-                  title: Text('${humanizeEnum(r.type)} · ${formatDate(r.recordDate)}'),
+                  title: Text('${healthTypeLabel(context.l10n, r.type)} · ${formatDateL10n(context.l10n.localeName, r.recordDate)}'),
                   subtitle: Text([
                     r.description,
                     if (r.medication != null) '${r.medication}${r.dosage != null ? ' (${r.dosage})' : ''}',
-                    if (r.veterinarian != null) 'Vet: ${r.veterinarian}',
-                    if (r.nextDueDate != null) 'Next due ${formatDate(r.nextDueDate!)} (${dueLabel(r.nextDueDate!, now)})',
+                    if (r.veterinarian != null) context.l10n.dtVet(r.veterinarian!),
+                    if (r.nextDueDate != null) context.l10n.dtNextDue(formatDateL10n(context.l10n.localeName, r.nextDueDate!), dueLabelL10n(context.l10n, r.nextDueDate!, now)),
                   ].join('\n')),
                 ),
             ],

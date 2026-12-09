@@ -39,7 +39,7 @@ const owner = await login('owner@tangentsmart.test');
 const admin = await login('admin@tangentsmart.test');
 const staff = await login('staff@tangentsmart.test');
 const intruder = await login('intruder@tangentsmart.test');
-const ws = (await api('GET', '/workspaces', owner)).body.find((w) => w.name === 'Obaid Goat Farm');
+const ws = (await api('GET', '/workspaces', owner)).body.find((w) => w.name === 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 const invite = await api('POST', `${W}/members`, owner, { email: 'staff@tangentsmart.test', role: 'STAFF' });
 check('setup: staff test user is a STAFF member', [201, 409].includes(invite.status), invite.body);

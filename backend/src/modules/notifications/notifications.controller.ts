@@ -30,6 +30,7 @@ export class NotificationsController {
       unreadOnly: query.unread === 'true',
       limit: Number.isNaN(limit) ? undefined : limit,
       workspaceId: query.workspaceId,
+      category: query.category,
     });
   }
 

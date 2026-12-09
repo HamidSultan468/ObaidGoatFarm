@@ -237,15 +237,17 @@ Every error body is `{ statusCode, code, message, correlationId, details? }`. `d
 
 | Method | Path | Who | Notes |
 |---|---|---|---|
-| GET | `/notifications?unread=true&workspaceId=&limit=` | self | the user's own inbox (+ platform announcements) |
+| GET | `/notifications?unread=true&workspaceId=&limit=` | self | the user's own inbox (+ platform announcements). Each row has `title`/`body` (English fallback) and, for system messages, `templateKey` + `templateParams` — the app writes the text in the viewer's language from those (D066) |
 | GET | `/notifications/unread-count?workspaceId=` | self | `{count}` |
 | POST | `/notifications/:id/read` · `/notifications/read-all?workspaceId=` | self | |
 | GET / PUT | `/notifications/preferences` | self | per-category `inApp`/`email`, `timeZone`, `quietHoursStart/End` (minutes after midnight, both or neither) |
 | GET / PUT | `/workspaces/:id/notification-rules` | OWNER/ADMIN | `{rules: [{category, isEnabled, recipientRoles}]}` |
 | POST | `/workspaces/:id/notification-rules/run` | OWNER/ADMIN | evaluate now → `{created, deliveries}` |
 | POST | `/workspaces/:id/notifications/send` | OWNER/ADMIN | `{title, body, severity?, roles?, userIds?}` (members only) |
-| GET | `/workspaces/:id/notifications/deliveries` | OWNER/ADMIN | email delivery log |
+| GET | `/workspaces/:id/notifications/deliveries` | OWNER/ADMIN | email delivery log (each row's `notification` carries `title`, `body`, `templateKey`, `templateParams`) |
 | POST | `/admin/notifications/send` | SUPER_ADMIN_OWNER + MFA | platform announcement (`userIds` optional) |
+
+**Notification templates** (`templateKey` → `templateParams`; dates are ISO days, enums raw server values, `amount` a decimal string): `health_due`/`health_overdue` `{type, animal, description, date}` · `kidding_soon`/`kidding_overdue` `{dam, date}` · `lease_soon`/`lease_ended` `{parcel, date}` · `task_overdue` `{task, assignee, date}` · `delivery_late` `{contact, date}` · `approval_pending` `{entryType, memo}` · `task_assigned` `{task, date, priority}` · `task_done` `{assignee, task}` · `contact_added` `{kind: customer|supplier, name}` · `payment_received` `{name, amount}` · `backup_restored` `{workspace, date}`. Announcements typed by an admin have no template and are shown as written. A new key must be added to `notification_texts.dart` with its Urdu text (a contract test checks this).
 
 ## Backup (Phase 10) — implemented
 
@@ -282,6 +284,8 @@ Every error body is `{ statusCode, code, message, correlationId, details? }`. `d
 | GET / PUT / DELETE | `/workspaces/:id/whatsapp/config` | OWNER/ADMIN | `{phoneNumberId, displayPhone?, accessToken, appSecret, isEnabled?}`; secrets never returned |
 | GET / DELETE | `/workspaces/:id/whatsapp/links` · `/links/:linkId` | OWNER/ADMIN | linked members |
 | GET | `/workspaces/:id/whatsapp/messages` | OWNER/ADMIN | inbound/outbound log |
+| GET | `/workspaces/:id/whatsapp/health` | OWNER/ADMIN | `{status: CONNECTED\|DEGRADED\|DISCONNECTED, checkedAt, checks: [{key, level: OK\|INFO\|WARN\|FAIL, detail?}]}` |
+| POST | `/workspaces/:id/whatsapp/command` | OWNER/ADMIN/MANAGER/ACCOUNTANT/STAFF | `{text}` → `{intent, topic?, language, status: ANSWERED\|DRAFT_CREATED\|BLOCKED\|FAILED\|HELP, reply, draftId?}`; same rules as a WhatsApp message |
 | GET / POST / DELETE | `/workspaces/:id/whatsapp/my-link` | OWNER/ADMIN/MANAGER/STAFF | `POST {phone}` → `{code, instructions}` |
 | GET | `/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=&hub.challenge=` | public | echoes the challenge for a known token |
 | POST | `/whatsapp/webhook` | public, HMAC-signed | 401 without a valid `X-Hub-Signature-256` |
@@ -309,3 +313,23 @@ Report ids: `financial-summary`, `balance-sheet`, `trial-balance`, `land`, `farm
 ## Not yet implemented
 
 Push notifications, cloud backup providers, voice notes, OCR beyond receipts, templates, and Phase 6 (security/QA hardening, production release). This file will be extended module-by-module as each is built — see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for current progress.
+
+## Completion pass additions (2026-12-03, D067)
+
+| Method | Path | Roles | Notes |
+|---|---|---|---|
+| DELETE | `/workspaces/:id/contacts/:contactId` | OWNER/ADMIN/MANAGER (`RECORD_MANAGERS`) | 200 when deleted; 409 if the contact has journal entries or invoices (deactivate instead); 404 otherwise unknown |
+| DELETE | `/workspaces/:id/animals/:animalId` | `RECORD_MANAGERS` | removes the animal and its own health / weight / milk records; 409 if it has journal entries, breeding records, offspring or documents |
+| GET | `/workspaces/:id/analytics/:report/export?format=csv\|xlsx\|pdf&lang=en\|ur` | as the report | `lang` (default `en`) selects the language, font and direction of the file |
+| GET | `/workspaces/:id/invoices/:invoiceId/pdf?lang=en\|ur` | members | Urdu invoices read right to left and use the bundled Naskh font |
+
+## Branding (2026-12-05, D070)
+
+| Method | Path | Roles | Notes |
+|---|---|---|---|
+| GET | `/workspaces/:id/branding` | members | `{ monogram, slots: { logo?: {updatedAt,sizeBytes}, hero?, goat?, crops? } }` |
+| GET | `/workspaces/:id/branding/:slot` | members | the picture bytes; 404 when the slot has no custom picture; 400 for an unknown slot |
+| POST | `/workspaces/:id/branding/:slot` | OWNER, ADMIN | multipart `file`; JPEG / PNG / WEBP, at most 1 MB (400 / 413) |
+| DELETE | `/workspaces/:id/branding/:slot` | OWNER, ADMIN | back to the default picture |
+| PUT | `/workspaces/:id/branding/monogram` | OWNER, ADMIN | `{ monogram }` up to 3 letters / digits; empty clears |
+

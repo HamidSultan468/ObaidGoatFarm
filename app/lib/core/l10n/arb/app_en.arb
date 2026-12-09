@@ -1,9 +1,7 @@
 {
   "@@locale": "en",
-
-  "appTitle": "Tangent Smart Manager",
-  "appTagline": "Manage · Track · Grow",
-
+  "appTitle": "Chawli Smart Farms",
+  "appTagline": "Grow · Manage · Earn More",
   "loginEmailLabel": "Email",
   "loginPasswordLabel": "Password",
   "loginButton": "Log in",
@@ -12,48 +10,3085 @@
   "loginPasswordRequired": "Password is required",
   "loginShowPassword": "Show password",
   "loginHidePassword": "Hide password",
-
   "mfaPrompt": "Enter the 6-digit code from your authenticator app",
   "mfaVerifyButton": "Verify",
   "mfaBackToLogin": "Back to login",
-
   "navDashboard": "Dashboard",
   "navHouseholdAccounts": "Household Accounts",
   "navMyRecords": "My Records",
   "navGoatFarm": "Goat Farm",
+  "navCrops": "Agriculture",
   "navLandRecords": "Land Records",
   "navInventory": "Inventory",
+  "navMilkRecords": "Milk Records",
   "navContacts": "Customers & Suppliers",
   "navAccounts": "Bank & Accounts",
+  "navInvoices": "Invoices",
   "navReports": "Reports & Analytics",
+  "navSavedReports": "Saved Reports",
   "navAiAssistant": "AI Assistant",
   "navNotifications": "Notifications",
+  "navCalculator": "Calculator",
   "navStaff": "Staff",
   "navSettings": "Settings",
   "navAdminConsole": "Admin Console",
-
+  "navHelp": "Help & Support",
+  "navAbout": "About",
   "searchHint": "Search anything...",
+  "searchNoResults": "No matches for “{query}”",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResultsHint": "Try a different word or spelling.",
   "openMenu": "Open menu",
   "logOut": "Log out",
-
   "dashboardTitle": "Dashboard",
   "settingsTitle": "Settings",
   "settingsAccountSection": "Account",
   "settingsSecuritySection": "Multi-factor authentication",
   "settingsSessionsSection": "Active sessions",
-
   "notBuiltYet": "This module is not built yet.",
-
   "createWorkspaceTitle": "Create your workspace",
   "createWorkspaceSubtitle": "A workspace holds your accounts, farm, and land records. You can invite others to it later.",
   "createWorkspaceNameLabel": "Workspace name",
   "createWorkspaceButton": "Create workspace",
-
   "cancel": "Cancel",
   "save": "Save",
   "confirm": "Confirm",
   "enable": "Enable",
   "disable": "Disable",
   "revoke": "Revoke",
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "appSubtitle": "Goat & Agriculture Manager",
+  "roleOwner": "Owner",
+  "roleAdmin": "Admin",
+  "roleManager": "Manager",
+  "roleAccountant": "Accountant",
+  "roleStaff": "Staff",
+  "roleViewer": "Viewer",
+  "roleSuperAdmin": "Super Admin",
+  "searchWorkspaceSuffix": "workspace",
+  "renameWorkspace": "Rename workspace",
+  "nameLabel": "Name",
+  "couldNotRenameWorkspace": "Could not rename the workspace.",
+  "switchWorkspace": "Switch workspace",
+  "syncOffline": "No connection right now. These will send automatically once you are back online.",
+  "syncOfflinePending": "Offline · {count} pending",
+  "@syncOfflinePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNeedAttention": "{count} need attention",
+  "@syncNeedAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "Syncing {count}…",
+  "@syncSyncing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPendingTitle": "Pending sync",
+  "syncNow": "Sync now",
+  "syncNoConnection": "No connection right now. These will send automatically once you are back online.",
+  "syncNothingPending": "Nothing pending — everything is synced.",
+  "syncRetryNow": "Retry now",
+  "syncDiscard": "Discard",
+  "testModeBanner": "TEST MODE — login skipped. Never ship this build for real use.",
+  "confidentialFooter": "{name} · CONFIDENTIAL · INTERNAL USE ONLY",
+  "@confidentialFooter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bottomHome": "Home",
+  "bottomGoats": "Goats",
+  "quickActions": "Quick Actions",
+  "timeJustNow": "just now",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAll": "View All",
+  "open": "Open",
+  "viewDetails": "View Details",
+  "done": "Done",
+  "close": "Close",
+  "unknown": "Unknown",
+  "kpiTotalGoats": "Total Goats",
+  "kpiHealthy": "Healthy: {count}",
+  "@kpiHealthy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiNeedsAttention": "Attention: {count}",
+  "@kpiNeedsAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiGrowing": "Growing",
+  "kpiTotalIncome": "Total Income",
+  "kpiTotalExpenses": "Total Expenses",
+  "footerRights": "{name} © {year}. All rights reserved.",
+  "@footerRights": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "footerTagline": "Secure • Reliable • Professional",
+  "summaryHouseholdNet": "{amount} net",
+  "@summaryHouseholdNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLandManagement": "Land Management",
+  "summaryPlots": "{count, plural, =1{1 plot} other{{count} plots}}",
+  "@summaryPlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryMilkRecord": "Milk Record",
+  "summaryLitersPerDay": "{value} L/Day",
+  "@summaryLitersPerDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryOpen": "Open",
+  "summaryGrowing": "{count} growing",
+  "@summaryGrowing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qaNewIncome": "New Income",
+  "qaNewExpense": "New Expense",
+  "qaAddGoat": "Add Goat",
+  "qaAddCrop": "Add Crop",
+  "qaScanDocument": "Scan Document",
+  "qaInviteMember": "Invite Member",
+  "qaBackupNow": "Backup Now",
+  "backupCompleted": "Backup completed.",
+  "couldNotBackUp": "Could not back up right now.",
+  "couldNotLoadNotifications": "Could not load notifications.",
+  "noUnreadNotifications": "No unread notifications.",
+  "couldNotLoadMilkRecords": "Could not load milk records.",
+  "noMilkRecords30d": "No milk records yet in the last 30 days.",
+  "litersValue": "{value} L",
+  "@litersValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "milkAvgPerDay": "Avg / day",
+  "milkTotal30d": "Total (30d)",
+  "topExpensesTitle": "Top Expenses",
+  "couldNotLoadExpenses": "Could not load expenses.",
+  "noExpensesPeriod": "No expenses recorded this period.",
+  "couldNotLoadFarmData": "Could not load farm data.",
+  "gfStatTotal": "Total",
+  "gfStatHealthy": "Healthy",
+  "gfStatAttention": "Attention",
+  "gfStatBirths": "Births (Month)",
+  "gfNothingDue": "Nothing due in the next 30 days.",
+  "gfKiddingTask": "Kidding · {dam}",
+  "@gfKiddingTask": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      }
+    }
+  },
+  "wTitle": "Weather Forecast",
+  "wSetFarmLocation": "Set farm location",
+  "wCityCountry": "City, country",
+  "wLocationHint": "e.g. Lahore, Pakistan",
+  "wSetLocation": "Set location",
+  "wCouldNotSet": "Could not set that location.",
+  "wCouldNotLoad": "Could not load the weather.",
+  "wNoLocation": "No location set yet.",
+  "wHumidity": "{condition} · {percent}% humidity",
+  "@wHumidity": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "wTaglineStorm": "Severe weather — secure the herd and shelter",
+  "wTaglineRain": "Rain expected — plan indoor work",
+  "wTaglineHot": "Very hot — ensure shade and water for the herd",
+  "wTaglineGood": "Good weather for farming",
+  "wxClear": "Clear",
+  "wxMostlyClear": "Mostly clear",
+  "wxPartlyCloudy": "Partly cloudy",
+  "wxOvercast": "Overcast",
+  "wxFog": "Fog",
+  "wxLightDrizzle": "Light drizzle",
+  "wxDrizzle": "Drizzle",
+  "wxDenseDrizzle": "Dense drizzle",
+  "wxLightRain": "Light rain",
+  "wxRain": "Rain",
+  "wxHeavyRain": "Heavy rain",
+  "wxLightSnow": "Light snow",
+  "wxSnow": "Snow",
+  "wxHeavySnow": "Heavy snow",
+  "wxRainShowers": "Rain showers",
+  "wxViolentShowers": "Violent showers",
+  "wxThunderstorm": "Thunderstorm",
+  "wxThunderstormHail": "Thunderstorm with hail",
+  "wxUnknown": "Unknown",
+  "financialOverviewTitle": "Financial Overview",
+  "periodThisMonth": "This month",
+  "periodLast3Months": "Last 3 months",
+  "periodThisYear": "This year",
+  "couldNotLoadFinancialReport": "Could not load the financial report.",
+  "noActivityPeriod": "No activity in this period yet.",
+  "legendIncome": "Income",
+  "legendExpenses": "Expenses",
+  "legendProfit": "Profit",
+  "tipsTitle": "Tips",
+  "tipBiggestExpense": "Biggest expense",
+  "tipBiggestExpenseDetail": "{name} is your largest expense category this period.",
+  "@tipBiggestExpenseDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tipBiggestIncome": "Biggest income source",
+  "tipBiggestIncomeDetail": "{name} is your largest income source this period.",
+  "@tipBiggestIncomeDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tipExpensesUp": "Expenses increased",
+  "tipExpensesUpDetail": "Expenses increased {percent}% vs last month.",
+  "@tipExpensesUpDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tipExpensesDown": "Expenses decreased",
+  "tipExpensesDownDetail": "Expenses decreased {percent}% vs last month.",
+  "@tipExpensesDownDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tipIncomeUp": "Income increased",
+  "tipIncomeUpDetail": "Income increased {percent}% vs last month.",
+  "@tipIncomeUpDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tipIncomeDown": "Income decreased",
+  "tipIncomeDownDetail": "Income decreased {percent}% vs last month.",
+  "@tipIncomeDownDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLoadCrops": "Could not load crops.",
+  "noCropsGrowing": "No crops growing right now.",
+  "agricultureGrowingCount": "{count} crop(s) growing",
+  "@agricultureGrowingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitSquareFoot": "sq ft",
+  "unitSquareMeter": "sq m",
+  "unitMarla": "Marla",
+  "unitKanal": "Kanal",
+  "unitAcre": "Acre",
+  "unitHectare": "Hectare",
+  "couldNotLoadInventory": "Could not load inventory.",
+  "allStockHealthy": "All stock levels are healthy.",
+  "lowStockItemLow": "{name} low",
+  "@lowStockItemLow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStockSubtitle": "{quantity} {unit} left (threshold {threshold} {unit})",
+  "@lowStockSubtitle": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "csNotificationsTitle": "Customers & Suppliers Notifications",
+  "noContactActivity": "No new customer/supplier activity.",
+  "staffNotificationsTitle": "Staff Notifications",
+  "couldNotLoadTasks": "Could not load tasks.",
+  "noOpenTasks": "No open tasks.",
+  "staffDueStatus": "Due {date} · {status}",
+  "@staffDueStatus": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStatusPending": "Pending",
+  "taskStatusInProgress": "In progress",
+  "taskStatusDone": "Done",
+  "taskPriorityLow": "Low",
+  "taskPriorityMedium": "Medium",
+  "taskPriorityHigh": "High",
+  "recentTransactionsTitle": "Recent Transactions",
+  "couldNotLoadTransactions": "Could not load transactions.",
+  "noTransactionsYet": "No transactions recorded yet.",
+  "colDate": "Date",
+  "colDescription": "Description",
+  "colAmount": "Amount",
+  "etManual": "Manual",
+  "etIncome": "Income",
+  "etExpense": "Expense",
+  "etTransfer": "Transfer",
+  "etInvoice": "Invoice",
+  "etPaymentReceived": "Payment received",
+  "etPaymentMade": "Payment made",
+  "etOpeningBalance": "Opening balance",
+  "etRecurring": "Recurring",
+  "topBusinessesTitle": "Top 3 Businesses — Latest International Updates",
+  "topBusinessesShortTitle": "Top 3 Businesses",
+  "couldNotLoadTips": "Could not load tips.",
+  "noTipsYet": "No tips added yet.",
+  "readMore": "Read More",
+  "catDairyFarm": "Dairy Farm",
+  "layoutEditing": "Editing layout — drag widgets to rearrange",
+  "layoutHideShow": "Hide / Show",
+  "layoutReset": "Reset Layout",
+  "layoutSetDefault": "Set as Default",
+  "layoutSavedDefault": "Saved as the default layout for everyone.",
+  "layoutHideShowTitle": "Hide / Show Widgets",
+  "couldNotLoadLayout": "Could not load your dashboard layout.",
+  "couldNotLoadWidgets": "Could not load widgets.",
+  "layoutResize": "Resize",
+  "layoutHide": "Hide",
+  "layoutOptions": "{title} options",
+  "@layoutOptions": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeSmall": "Small",
+  "sizeMedium": "Medium",
+  "sizeLarge": "Large",
+  "sizeFullWidth": "Full width",
+  "calcError": "Error",
+  "gfRecordMating": "Record mating",
+  "gfAddAnimal": "Add animal",
+  "gfChooseSection": "Choose a section",
+  "gfSectionHerd": "Herd",
+  "gfSectionBreeding": "Breeding",
+  "gfSectionVaccinations": "Vaccinations",
+  "gfSectionTreatments": "Treatments",
+  "gfSectionKidding": "Kidding Records",
+  "gfSectionDeworming": "Deworming",
+  "gfSectionVetVisits": "Veterinary Visits",
+  "gfSectionMedications": "Medications",
+  "gfSectionKids": "Kids",
+  "gfSectionNotes": "Important Notes",
+  "gfNoVaccinations": "No vaccinations recorded yet.",
+  "gfNoTreatments": "No treatments recorded yet.",
+  "gfNoDeworming": "No deworming records yet.",
+  "gfNoVetVisits": "No veterinary visits recorded yet.",
+  "gfNoMedications": "No medications recorded yet.",
+  "gfCouldNotLoadRecords": "Could not load records.",
+  "gfAddRecord": "Add record",
+  "gfVet": "Vet: {name}",
+  "@gfVet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gfNextDue": "Next due {date} ({due})",
+  "@gfNextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "gfKiddedSummary": "Kidded {date} · {alive} alive of {born}",
+  "@gfKiddedSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "alive": {
+        "type": "int"
+      },
+      "born": {
+        "type": "int"
+      }
+    }
+  },
+  "gfNoKiddings": "No kiddings recorded yet. Record a mating from the header above, then record the kidding once it happens.",
+  "gfCouldNotLoadKidding": "Could not load kidding records.",
+  "gfNoKids": "No kids (under 6 months) on the farm right now.",
+  "gfCouldNotLoadHerd": "Could not load the herd.",
+  "gfNoNotes": "No important notes yet. Add one from an animal profile.",
+  "gfCouldNotLoadNotes": "Could not load notes.",
+  "gfActiveAnimals": "Active animals",
+  "gfFemalesMales": "{f} F · {m} M",
+  "@gfFemalesMales": {
+    "placeholders": {
+      "f": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "gfNeedAttention": "Need attention",
+  "gfHealthyCount": "{count} healthy",
+  "@gfHealthyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gfPregnant": "Pregnant",
+  "gfDueIn30": "{count} due in 30 days",
+  "@gfDueIn30": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gfHealthTasks": "Health tasks",
+  "gfOverdueCount": "{count} overdue",
+  "@gfOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gfCouldNotLoadOverview": "Could not load the farm overview.",
+  "gfSearchHint": "Search tag, name, breed",
+  "gfFilterActive": "Active",
+  "gfFilterSold": "Sold",
+  "gfFilterDeceased": "Deceased",
+  "gfFilterAll": "All",
+  "gfNoAnimalsYet": "No animals yet. Add your first animal.",
+  "gfNoAnimalsMatch": "No animals match.",
+  "gfCouldNotLoadAnimals": "Could not load animals.",
+  "kgValue": "{value} kg",
+  "@kgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gfNoMatings": "No mating records yet.",
+  "gfCouldNotLoadBreeding": "Could not load breeding records.",
+  "gfBreedingTitle": "{dam} · {status}",
+  "@gfBreedingTitle": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "gfMatedSummary": "Mated {date} with {sire} · due {date2}{due}",
+  "@gfMatedSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "sire": {
+        "type": "String"
+      },
+      "date2": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "gfUpdate": "Update",
+  "gfConfirmPregnant": "Confirm pregnant",
+  "gfNotPregnant": "Not pregnant",
+  "gfRecordKidding": "Record kidding",
+  "gfAborted": "Aborted",
+  "gfCouldNotUpdateRecord": "Could not update the record.",
+  "hrCheckup": "Checkup",
+  "hrIllness": "Illness",
+  "hrTreatment": "Treatment",
+  "hrVaccination": "Vaccination",
+  "hrDeworming": "Deworming",
+  "hrMedication": "Medication",
+  "hrInjury": "Injury",
+  "hrOther": "Other",
+  "sexMale": "Male",
+  "sexFemale": "Female",
+  "hsHealthy": "Healthy",
+  "hsSick": "Sick",
+  "hsUnderTreatment": "Under treatment",
+  "hsQuarantined": "Quarantined",
+  "asActive": "Active",
+  "asSold": "Sold",
+  "asDeceased": "Deceased",
+  "bsMated": "Mated",
+  "bsPregnant": "Pregnant",
+  "bsNotPregnant": "Not pregnant",
+  "bsKidded": "Kidded",
+  "bsAborted": "Aborted",
+  "dueToday": "today",
+  "dueTomorrow": "tomorrow",
+  "dueOverdue1": "1 day overdue",
+  "dueInDays": "in {count} days",
+  "@dueInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueOverdueDays": "{count} days overdue",
+  "@dueOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageDays": "{count}d",
+  "@ageDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMonths": "{count}m",
+  "@ageMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageYears": "{count}y",
+  "@ageYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageYearsMonths": "{years}y {months}m",
+  "@ageYearsMonths": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "acctCash": "Cash",
+  "acctBank": "Bank Account",
+  "acctReceivable": "Accounts Receivable",
+  "acctPayable": "Accounts Payable",
+  "acctOwnersEquity": "Owner's Equity",
+  "acctSalesIncome": "Sales Income",
+  "acctGeneralExpense": "General Expense",
+  "calcClear": "C",
+  "bellUnread": "{count} unread notifications",
+  "@bellUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllRead": "Mark all read",
+  "allCaughtUp": "You are all caught up.",
+  "ntHealthDueTitle": "{type} due: {animal}",
+  "@ntHealthDueTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "animal": {
+        "type": "String"
+      }
+    }
+  },
+  "ntHealthDueBody": "{description} — due {date}.",
+  "@ntHealthDueBody": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ntHealthOverdueTitle": "{type} overdue: {animal}",
+  "@ntHealthOverdueTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "animal": {
+        "type": "String"
+      }
+    }
+  },
+  "ntKiddingSoonTitle": "Kidding expected soon: {dam}",
+  "@ntKiddingSoonTitle": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      }
+    }
+  },
+  "ntKiddingOverdueTitle": "Kidding overdue: {dam}",
+  "@ntKiddingOverdueTitle": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      }
+    }
+  },
+  "ntKiddingBody": "Expected kidding date {date}.",
+  "@ntKiddingBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ntLeaseSoonTitle": "Lease ending soon: {parcel}",
+  "@ntLeaseSoonTitle": {
+    "placeholders": {
+      "parcel": {
+        "type": "String"
+      }
+    }
+  },
+  "ntLeaseEndedTitle": "Lease ended: {parcel}",
+  "@ntLeaseEndedTitle": {
+    "placeholders": {
+      "parcel": {
+        "type": "String"
+      }
+    }
+  },
+  "ntLeaseBody": "Lease end date {date}. Renew it or mark the land \"lease ended\".",
+  "@ntLeaseBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ntTaskOverdueTitle": "Task overdue: {task}",
+  "@ntTaskOverdueTitle": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "ntTaskOverdueBody": "Assigned to {assignee}, was due {date}.",
+  "@ntTaskOverdueBody": {
+    "placeholders": {
+      "assignee": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ntDeliveryLateTitle": "Delivery late: {contact}",
+  "@ntDeliveryLateTitle": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "ntDeliveryLateBody": "Expected {date}.",
+  "@ntDeliveryLateBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ntApprovalTitle": "Transaction awaiting approval",
+  "ntApprovalBody": "{what} needs an owner or admin to approve or reject it.",
+  "@ntApprovalBody": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "ntTaskAssignedTitle": "New task assigned: {task}",
+  "@ntTaskAssignedTitle": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "ntTaskAssignedBody": "Due {date} — {priority} priority.",
+  "@ntTaskAssignedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "ntTaskDoneTitle": "Task done by {assignee}",
+  "@ntTaskDoneTitle": {
+    "placeholders": {
+      "assignee": {
+        "type": "String"
+      }
+    }
+  },
+  "ntContactAddedCustomerTitle": "New customer added: {name}",
+  "@ntContactAddedCustomerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ntContactAddedCustomerBody": "Customer \"{name}\" was added to the directory.",
+  "@ntContactAddedCustomerBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ntContactAddedSupplierTitle": "New supplier added: {name}",
+  "@ntContactAddedSupplierTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ntContactAddedSupplierBody": "Supplier \"{name}\" was added to the directory.",
+  "@ntContactAddedSupplierBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ntPaymentReceivedTitle": "Payment received from {name}",
+  "@ntPaymentReceivedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ntPaymentReceivedBody": "{amount} received.",
+  "@ntPaymentReceivedBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ntBackupRestoredTitle": "Backup restored",
+  "ntBackupRestoredBody": "\"{workspace}\" was created from the backup of {date}. Your original workspace was not changed.",
+  "@ntBackupRestoredBody": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "evAsset": "Asset",
+  "evLiability": "Liability",
+  "evEquity": "Equity",
+  "evCash": "Cash",
+  "evBank": "Bank",
+  "evReceivable": "Receivable",
+  "evPayable": "Payable",
+  "evGeneral": "General",
+  "evCustomer": "Customer",
+  "evSupplier": "Supplier",
+  "evBoth": "Customer & supplier",
+  "evDelivered": "Delivered",
+  "evPosted": "Posted",
+  "evPendingApproval": "Awaiting approval",
+  "evRejected": "Rejected",
+  "evDraft": "Draft",
+  "evIssued": "Issued",
+  "evPaid": "Paid",
+  "evDaily": "Daily",
+  "evWeekly": "Weekly",
+  "evMonthly": "Monthly",
+  "evYearly": "Yearly",
+  "evBornOnFarm": "Born on farm",
+  "evPurchased": "Purchased",
+  "evGifted": "Gifted",
+  "evNatural": "Natural",
+  "evArtificialInsemination": "Artificial insemination",
+  "evSpeciesGoat": "Goat",
+  "evOwned": "Owned",
+  "evLeasedIn": "Leased in",
+  "evLeasedOut": "Leased out",
+  "evRentedOut": "Rented out",
+  "evLeaseEnded": "Lease ended",
+  "evAnimal": "Animal",
+  "evLand": "Land",
+  "evTransaction": "Transaction",
+  "evContact": "Contact",
+  "evHousehold": "Household",
+  "evPlanted": "Planted",
+  "evHarvested": "Harvested",
+  "evFailed": "Failed",
+  "evSent": "Sent",
+  "evSkipped": "Skipped",
+  "evPending": "Pending",
+  "evScheduled": "Scheduled",
+  "evRunning": "Running",
+  "evCompleted": "Completed",
+  "evAiText": "From typed text",
+  "evAiReceipt": "From a receipt photo",
+  "evWhatsapp": "From WhatsApp",
+  "evAnimalHealth": "Animal health",
+  "evAnimalWeight": "Animal weight",
+  "evApproved": "Approved",
+  "evInbound": "Inbound",
+  "evOutbound": "Outbound",
+  "evReceived": "Received",
+  "evProcessed": "Processed",
+  "evIgnored": "Ignored",
+  "evUser": "User",
+  "ncFarmHealth": "Animal health reminders",
+  "ncFarmBreeding": "Kidding reminders",
+  "ncLandLease": "Lease reminders",
+  "ncApprovals": "Transactions awaiting approval",
+  "ncDrafts": "Drafts to review",
+  "ncBackup": "Backup results",
+  "ncAnnouncement": "Announcements",
+  "ncStaffTask": "Staff task updates",
+  "ncContactActivity": "Customer and supplier activity",
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonAdd": "Add",
+  "commonUpdate": "Update",
+  "commonClose": "Close",
+  "commonOk": "OK",
+  "commonYes": "Yes",
+  "commonNo": "No",
+  "commonSearch": "Search",
+  "commonFilter": "Filter",
+  "commonExport": "Export",
+  "commonPrint": "Print",
+  "commonRetry": "Retry",
+  "commonConfirm": "Confirm",
+  "commonBack": "Back",
+  "commonNext": "Next",
+  "commonDone": "Done",
+  "commonSend": "Send",
+  "commonRemove": "Remove",
+  "commonDownload": "Download",
+  "commonLoading": "Loading…",
+  "commonClear": "Clear",
+  "commonNotSet": "Not set",
+  "commonNone": "None",
+  "commonAll": "All",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "commonThisWeek": "This week",
+  "commonThisMonth": "This month",
+  "commonThisYear": "This year",
+  "commonNoData": "No data found.",
+  "commonUnknown": "Unknown",
+  "commonTotal": "Total",
+  "commonNet": "Net",
+  "commonStatus": "Status",
+  "commonDate": "Date",
+  "commonNotes": "Notes",
+  "commonName": "Name",
+  "commonAmount": "Amount",
+  "commonActions": "Actions",
+  "commonDetails": "Details",
+  "commonDescription": "Description",
+  "commonType": "Type",
+  "commonTags": "Tag",
+  "commonEmail": "Email",
+  "commonPhone": "Phone",
+  "commonAddress": "Address",
+  "couldNotSave": "Could not save. Please try again.",
+  "errNoConnection": "Could not reach the server. Check your connection.",
+  "errBadRequest": "Please check the values you entered.",
+  "errUnauthorized": "Please log in again.",
+  "errForbidden": "You do not have permission to do this.",
+  "errNotFound": "This record was not found.",
+  "errConflict": "This clashes with an existing record, for example the same tag or code is already in use.",
+  "errPrecondition": "Someone else changed this record. Reload it and try again.",
+  "errTooMany": "Too many attempts. Please wait a moment and try again.",
+  "errServer": "Something went wrong on the server. Please try again.",
+  "errRejected": "The server rejected this.",
+  "errOutboxRetry": "Could not reach the server. Will retry automatically.",
+  "nsTitle": "Notifications",
+  "nsTabInbox": "Inbox",
+  "nsTabRules": "Automatic rules",
+  "nsTabDelivery": "Delivery log",
+  "nsSendButton": "Send notification",
+  "nsUnread": "Unread",
+  "nsMarkAllRead": "Mark all read",
+  "nsCouldNotLoad": "Could not load notifications.",
+  "nsNoUnread": "No unread notifications.",
+  "nsNoneYet": "No notifications yet.",
+  "nsRulesSaved": "Rules saved.",
+  "nsCouldNotSaveRules": "Could not save the rules.",
+  "nsNoNewReminders": "No new reminders.",
+  "nsSentReminders": "Sent {count} new reminder(s).",
+  "@nsSentReminders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nsCouldNotRun": "Could not run the rules.",
+  "nsCouldNotLoadRules": "Could not load the rules.",
+  "nsRulesHelp": "Reminders are checked every 10 minutes. Each person gets a reminder once; they choose email or in-app in Settings.",
+  "nsSaveRules": "Save rules",
+  "nsCheckNow": "Check now",
+  "nsCouldNotLoadLog": "Could not load the delivery log.",
+  "nsNoEmails": "No emails sent yet.",
+  "nsEmailTo": "Email to {recipient}",
+  "@nsEmailTo": {
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "nsAttempts": "{status} · {attempts} attempt(s) · {when}",
+  "@nsAttempts": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "attempts": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nsLastError": "Last error: {error}",
+  "@nsLastError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nsSendTitle": "Send notification",
+  "nsSendFallback": "Could not send the notification.",
+  "nsEnterTitleMessage": "Enter a title and a message.",
+  "nsChooseRole": "Choose at least one role.",
+  "nsSentTo": "Sent to {count} member(s).",
+  "@nsSentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nsFieldTitle": "Title *",
+  "nsFieldMessage": "Message *",
+  "nsImportance": "Importance",
+  "nsImpNormal": "Normal",
+  "nsImpImportant": "Important",
+  "nsImpUrgent": "Urgent",
+  "nsSendTo": "Send to",
+  "adAddTitle": "Add animal",
+  "adAddFallback": "Could not add the animal.",
+  "adTagInvalid": "Enter a tag number (letters, digits, - / .).",
+  "adTagField": "Tag number *",
+  "adSexField": "Sex *",
+  "adBreedField": "Breed (e.g. Beetal, Teddy)",
+  "adDobField": "Date of birth",
+  "adAcquiredBy": "Acquired by",
+  "adAcquisitionDate": "Acquisition date",
+  "adSire": "Sire (father)",
+  "adDam": "Dam (mother)",
+  "adColor": "Color / markings",
+  "adOwner": "Owner (if held for someone else)",
+  "adDiet": "Dietary restrictions",
+  "adEditTitle": "Edit {tag}",
+  "@adEditTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "adEditFallback": "Could not save the profile.",
+  "adConflict": "Someone else updated this animal just now. Reloaded the latest — please try again.",
+  "adTplCdt": "CDT Vaccination",
+  "adTplCdtDesc": "CDT (enterotoxemia/tetanus) vaccination",
+  "adTplCdtMed": "CDT vaccine",
+  "adTplDeworm": "Deworming",
+  "adTplDewormDesc": "Routine deworming",
+  "adTplDewormMed": "Dewormer",
+  "adTplCheckup": "Routine Checkup",
+  "adTplCheckupDesc": "Routine health checkup",
+  "adTplHoof": "Hoof Trimming",
+  "adTplHoofDesc": "Hoof trimming",
+  "adHealthTitle": "Add health record",
+  "adHealthFallback": "Could not save the health record.",
+  "adSelectAnimal": "Select an animal.",
+  "adEnterDescription": "Enter a description.",
+  "adNextDueBefore": "Next due date cannot be before the record date.",
+  "adHealthSummary": "Health record: {type}",
+  "@adHealthSummary": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "adQueued": "No connection — saved and will post automatically once you are back online.",
+  "adAnimalField": "Animal *",
+  "adQuickTemplates": "Quick templates",
+  "adDescriptionField": "Description *",
+  "adMedicineField": "Medicine / vaccine",
+  "adDosageField": "Dosage",
+  "adVetField": "Veterinarian",
+  "adNextDueField": "Next due (follow-up / booster)",
+  "adWeightTitle": "Record weight",
+  "adWeightFallback": "Could not save the weight.",
+  "adWeightInvalid": "Enter a weight in kg, e.g. 32.5",
+  "adWeightSummary": "Weight: {value} kg",
+  "@adWeightSummary": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "adWeightField": "Weight (kg) *",
+  "adKg": "kg",
+  "adExitTitle": "Mark {tag} as sold or deceased",
+  "@adExitTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "adExitFallback": "Could not update the animal.",
+  "adExitWarning": "This cannot be undone. The animal's full history is kept. Record the sale money separately as income.",
+  "adReasonField": "Reason / buyer (optional)",
+  "brRecordMating": "Record mating",
+  "brMatingFallback": "Could not save the mating record.",
+  "brChooseDam": "Choose the doe (dam).",
+  "brNotBoth": "Choose a buck from the farm or type an outside sire, not both.",
+  "brDamField": "Doe (dam) *",
+  "brSireField": "Buck (sire) from this farm",
+  "brOutsideSire": "…or outside sire / AI straw",
+  "brMethod": "Method",
+  "brMatingDate": "Mating date",
+  "brExpectedKidding": "Expected kidding: {date} (150 days)",
+  "@brExpectedKidding": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brMoreKids": "More live kids listed than born.",
+  "brTagEveryKid": "Give every kid a tag number.",
+  "brTagsDifferent": "Kid tag numbers must be different.",
+  "brRecordKidding": "Record kidding · {dam}",
+  "@brRecordKidding": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      }
+    }
+  },
+  "brKiddingFallback": "Could not record the kidding.",
+  "brKiddingDate": "Kidding date",
+  "brTotalKids": "Total kids born (incl. stillborn)",
+  "brLiveKids": "Live kids to register",
+  "brKidTag": "Kid {n} tag *",
+  "@brKidTag": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "brAddKid": "Add kid",
+  "brComplications": "Complications (optional)",
+  "dtBackToHerd": "Back to herd",
+  "dtCouldNotLoad": "Could not load this animal.",
+  "dtHealthFailed": "Could not update health status.",
+  "dtEditProfile": "Edit profile",
+  "dtActions": "Actions",
+  "dtMarkExit": "Mark sold / deceased",
+  "dtChangeHealth": "Change health status",
+  "dtProfile": "Profile",
+  "dtTagNumber": "Tag number",
+  "dtSpeciesBreed": "Species / breed",
+  "dtBorn": "Born",
+  "dtAcquired": "Acquired",
+  "dtColor": "Color",
+  "dtOwner": "Owner",
+  "dtSire": "Sire",
+  "dtDam": "Dam",
+  "dtDiet": "Diet",
+  "dtExit": "Exit",
+  "dtOffspring": "Offspring ({n})",
+  "@dtOffspring": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dtFinances": "Finances",
+  "dtFinancesFailed": "Could not load finances.",
+  "dtIncome": "Income",
+  "dtExpenses": "Expenses",
+  "dtFinanceNote": "From income and expenses tagged with this animal in Bank & Accounts.",
+  "dtWeight": "Weight",
+  "dtRecord": "Record",
+  "dtWeightsFailed": "Could not load weights.",
+  "dtNoWeights": "No weights recorded.",
+  "dtKgValue": "{value} kg",
+  "@dtKgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dtHealthVet": "Health & vet records",
+  "dtHealthFailedLoad": "Could not load health records.",
+  "dtNoHealth": "No health records yet.",
+  "dtVet": "Vet: {name}",
+  "@dtVet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dtNextDue": "Next due {date} ({when})",
+  "@dtNextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lnTitle": "Land Records",
+  "lnAdd": "Add land",
+  "lnAllLandSummary": "All land: income {income} · expenses {expense} · net {net}",
+  "@lnAllLandSummary": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "lnFilterActive": "Active",
+  "lnFilterLeaseEnded": "Lease ended",
+  "lnFilterSold": "Sold",
+  "lnCouldNotLoad": "Could not load land records.",
+  "lnEmpty": "No land recorded yet. Add your first field or plot.",
+  "lnNoMatch": "No land matches.",
+  "lnNetValue": "Net {value}",
+  "@lnNetValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lnAreaAcre": "{n} acre",
+  "@lnAreaAcre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lnAreaKanal": "{n} kanal",
+  "@lnAreaKanal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lnAreaMarla": "{n} marla",
+  "@lnAreaMarla": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lnAreaSqFt": "{n} sq ft",
+  "@lnAreaSqFt": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "lnNameRequired": "Enter a name for this land.",
+  "lnAreaInvalid": "Enter the area, e.g. 12 or 2.5",
+  "lnLeaseEndBefore": "Lease end cannot be before lease start.",
+  "lnAddFallback": "Could not add the land record.",
+  "lnNameField": "Name *  (e.g. North field)",
+  "lnAreaField": "Area *",
+  "lnUnitField": "Unit",
+  "lnUnitHint": "1 kanal = 20 marla · 1 acre = 8 kanal · 1 marla = 272.25 sq ft",
+  "lnLocationField": "Location (village / tehsil / district)",
+  "lnSurveyField": "Khasra / survey number",
+  "lnTenureField": "Tenure",
+  "lnOwnerField": "Owner name (as on record)",
+  "lnUseField": "Land use (e.g. wheat, fodder, orchard)",
+  "lnLandlord": "Landlord (contact)",
+  "lnTenant": "Tenant (contact)",
+  "lnLeaseStart": "Lease start",
+  "lnLeaseEnd": "Lease end",
+  "lnLeaseTerms": "Lease terms (rent, payment schedule)",
+  "lnEditTitle": "Edit {name}",
+  "@lnEditTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lnEditFallback": "Could not save the land record.",
+  "lnConflict": "Someone else updated this land record just now. Reloaded the latest — please try again.",
+  "lnLandlordCurrent": "Landlord (currently: {name})",
+  "@lnLandlordCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lnTenantCurrent": "Tenant (currently: {name})",
+  "@lnTenantCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lnNoneName": "none",
+  "lnLeaveUnchanged": "Leave unchanged",
+  "lnStatusFailed": "Could not update the status.",
+  "lnDetailFailed": "Could not load this land record.",
+  "lnBackToLand": "Back to land",
+  "lnChangeStatus": "Change status",
+  "lnMarkStatus": "Mark as {status}",
+  "@lnMarkStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "lnDetails": "Details",
+  "lnLocation": "Location",
+  "lnSurveyShort": "Khasra / survey no.",
+  "lnOwner": "Owner",
+  "lnLandUse": "Land use",
+  "lnAcquired": "Acquired",
+  "lnLeasePeriod": "Lease period",
+  "lnLeaseTermsShort": "Lease terms",
+  "lnLocationOnMap": "Location on map",
+  "lnNoPin": "No location pin set yet.",
+  "lnChangeLocation": "Change location",
+  "lnSetLocation": "Set location",
+  "lnArea": "Area",
+  "lnAsRecorded": "As recorded",
+  "lnBreakdown": "Breakdown",
+  "lnMarlaNote": "Marla = 272.25 sq ft (revenue standard).",
+  "lnFinances": "Finances",
+  "lnFinancesNote": "Crop sales, rent, labor, irrigation, fertilizer: record them in Bank & Accounts and choose this land.",
+  "lnSetLocationTitle": "Set location — {name}",
+  "@lnSetLocationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lnTapMapOrType": "Tap the map to drop a pin, or type a latitude/longitude below",
+  "lnTapMapShort": "Tap the map to drop a pin, or type coordinates below.",
+  "lnLatitude": "Latitude",
+  "lnLongitude": "Longitude",
+  "lnUseCoords": "Use these coordinates",
+  "dtLandlordShort": "Landlord",
+  "dtTenantShort": "Tenant",
+  "crTitle": "Agriculture",
+  "crAdd": "Add crop",
+  "crSubtitle": "Agriculture — planting through harvest, tied to your land parcels.",
+  "crLoadFailed": "Could not load crops.",
+  "crEmpty": "No crops yet.",
+  "crHarvestTitle": "Mark harvested — {name}",
+  "@crHarvestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crYieldQty": "Yield quantity",
+  "crYieldUnit": "Yield unit",
+  "crUpdateFailed": "Could not update this crop.",
+  "crDeleteFailed": "Could not delete this crop.",
+  "crYield": "Yield: {qty} {unit}",
+  "@crYield": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "crMarkHarvested": "Mark harvested",
+  "crNeedName": "Enter a crop name",
+  "crNeedArea": "Enter the planted area",
+  "crNameField": "Crop name (e.g. Wheat)",
+  "crAreaField": "Area",
+  "crParcelField": "Land parcel (optional)",
+  "ivTitle": "Inventory",
+  "ivAddItem": "Add item",
+  "ivSubtitle": "Feed, medicine, and supply stock — restock below the threshold to clear a Low Stock alert.",
+  "ivAllCategories": "All categories",
+  "ivLoadFailed": "Could not load inventory.",
+  "ivEmpty": "No inventory items yet.",
+  "ivUpdateTitle": "Update quantity — {name}",
+  "@ivUpdateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ivQuantityUnit": "Quantity ({unit})",
+  "@ivQuantityUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ivUpdateFailed": "Could not update the quantity.",
+  "ivDeleteFailed": "Could not delete this item.",
+  "ivRowSubtitle": "{category} · {qty} {unit} (threshold {threshold} {unit})",
+  "@ivRowSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "ivAddTitle": "Add inventory item",
+  "ivNeedName": "Enter a name",
+  "ivNeedCategory": "Enter a category",
+  "ivNeedQuantity": "Enter a quantity",
+  "ivNeedUnit": "Enter a unit",
+  "ivCategoryField": "Category",
+  "ivPresetFeed": "Feed",
+  "ivPresetMedicine": "Medicine",
+  "ivPresetSupplies": "Supplies",
+  "ivPresetEquipment": "Equipment",
+  "ivQuantityField": "Quantity",
+  "ivUnitField": "Unit (e.g. kg, bags)",
+  "ivThresholdField": "Low stock threshold",
+  "mkTitle": "Milk Records",
+  "mkAdd": "Add record",
+  "mkSubtitle": "Per-animal dairy log — date, quantity in liters.",
+  "mkTotal30": "Total (30d)",
+  "mkAvgDay": "Average / day",
+  "mkRecords": "Records",
+  "mkLiters": "{v} L",
+  "@mkLiters": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "mkAllAnimals": "All animals",
+  "mkLoadFailed": "Could not load milk records.",
+  "mkEmpty": "No milk records yet.",
+  "mkDeleteFailed": "Could not delete this record.",
+  "mkRowTitle": "{qty} L — {animal}",
+  "@mkRowTitle": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "animal": {
+        "type": "String"
+      }
+    }
+  },
+  "mkAddTitle": "Add milk record",
+  "mkNeedAnimal": "Select an animal",
+  "mkNeedQty": "Enter the quantity in liters",
+  "mkHerdFailed": "Could not load the herd.",
+  "mkAnimalField": "Animal",
+  "mkQtyField": "Quantity (liters)",
+  "mkNotesOptional": "Notes (optional)",
+  "acTitle": "Bank & Accounts",
+  "acAddAccount": "Add account",
+  "acTabAccounts": "Accounts",
+  "acTabBudgets": "Budgets",
+  "acTabRecurring": "Recurring",
+  "acLoadFailed": "Could not load accounts.",
+  "acRecordTx": "Record a transaction",
+  "acRecordIncome": "Record income",
+  "acRecordExpense": "Record expense",
+  "acTransfer": "Transfer between accounts",
+  "acNoAccounts": "No accounts yet.",
+  "acSystemAccount": "System account",
+  "acCreateFailed": "Could not create the account.",
+  "acCodeField": "Code (e.g. 1050)",
+  "acTypeField": "Type",
+  "acCreate": "Create",
+  "acStatement": "Statement",
+  "acReconFailed": "Could not update reconciliation.",
+  "acStatementFailed": "Could not load statement.",
+  "acNoActivity": "No activity on this account yet.",
+  "acReconciledOf": "{done} of {total} reconciled",
+  "@acReconciledOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "acBalance": "Bal: {value}",
+  "@acBalance": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "acAddBudget": "Add budget",
+  "acBudgetsFailed": "Could not load budgets.",
+  "acNoBudgets": "No budgets yet. Set a spending/income limit per account and period.",
+  "acBudgeted": "{amount} budgeted",
+  "@acBudgeted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acProgressFailed": "Could not load progress.",
+  "acSpentSoFar": "{amount} spent so far",
+  "@acSpentSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acSpentPct": "{amount} spent ({pct}%) · {remaining} remaining",
+  "@acSpentPct": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "acAllRequired": "All fields are required.",
+  "acPeriodOrder": "The period end must be on or after the start.",
+  "acBudgetCreateFailed": "Could not create the budget.",
+  "acAccountField": "Account",
+  "acBudgetAmount": "Budgeted amount",
+  "acPeriodStart": "Period start",
+  "acPeriodEnd": "Period end",
+  "acFillRequired": "Fill in all required fields.",
+  "acSummaryIncome": "Income",
+  "acSummaryExpense": "Expense",
+  "acSummaryTransfer": "Transfer",
+  "acPost": "Post",
+  "acReceivedInto": "Received into",
+  "acPaidFrom": "Paid from",
+  "acTransferFrom": "Transfer from",
+  "acTransferTo": "Transfer to",
+  "acCategory": "Category",
+  "acMemoOptional": "Memo (optional)",
+  "acAnimalOptional": "Animal (optional)",
+  "acLandOptional": "Land (optional)",
+  "acAddTemplate": "Add template",
+  "acTemplatesFailed": "Could not load recurring templates.",
+  "acNoTemplates": "No recurring templates yet — e.g. monthly rent, a recurring salary.",
+  "acPostedAmount": "Posted {amount}.",
+  "@acPostedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acRunFailed": "Could not run this template.",
+  "acUpdateTemplateFailed": "Could not update this template.",
+  "acFreqNext": "{freq} · next run {date}",
+  "@acFreqNext": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acRunNow": "Run now",
+  "acTwoDifferent": "The two accounts must be different.",
+  "acTemplateCreateFailed": "Could not create the template.",
+  "acAddTemplateTitle": "Add recurring template",
+  "acTemplateName": "Name (e.g. \"Monthly rent\")",
+  "acFromAccount": "From account",
+  "acToAccount": "To account",
+  "acFrequency": "Frequency",
+  "acNextRunDate": "Next run date",
+  "inTitle": "Invoices",
+  "inNew": "New invoice",
+  "inSubtitle": "Itemized invoices, linked to the same real ledger as the rest of Finance.",
+  "inLoadFailed": "Could not load invoices.",
+  "inEmpty": "No invoices yet.",
+  "inPdfFailed": "Could not download the PDF.",
+  "inPickIncome": "Issue invoice — pick the income account",
+  "inIssueFailed": "Could not issue this invoice.",
+  "inPickCash": "Mark paid — which account received it?",
+  "inPaidFailed": "Could not mark this invoice paid.",
+  "inDeleteFailed": "Could not delete this invoice.",
+  "inRowTitle": "{number} — {total}",
+  "@inRowTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "inNoCustomer": "No customer",
+  "inDownloadPdf": "Download PDF",
+  "inIssue": "Issue",
+  "inDeleteDraft": "Delete draft",
+  "inMarkPaid": "Mark paid",
+  "inCreateIssue": "Create & issue",
+  "inSaveDraft": "Save as draft",
+  "inFillRows": "Fill in every item row (description, quantity, unit price)",
+  "inPickIncomeNow": "Pick an income account to issue now",
+  "inCustomerOptional": "Customer (optional)",
+  "inIssueDate": "Issue date",
+  "inDueDate": "Due date (optional)",
+  "inItems": "Items",
+  "inQty": "Qty",
+  "inPrice": "Price",
+  "inAddItem": "Add item",
+  "inIssueNow": "Issue now (posts to the ledger immediately)",
+  "inIssueNowOff": "Off = saved as a draft you can issue later",
+  "inIncomeAccount": "Income account",
+  "ctTitle": "Customers & Suppliers",
+  "ctAdd": "Add contact",
+  "ctLoadFailed": "Could not load contacts.",
+  "ctEmpty": "No customers or suppliers yet.",
+  "ctDetailFailed": "Could not load this contact.",
+  "ctNotFound": "Contact not found.",
+  "ctBackToList": "Back to Customers & Suppliers",
+  "ctActive": "Active",
+  "ctInactive": "Inactive",
+  "ctDeliveryTracking": "Delivery tracking",
+  "ctDeliveriesFailed": "Could not load deliveries.",
+  "ctNoDeliveries": "No deliveries tracked yet.",
+  "ctDeliveryTitle": "Ordered {order} · Expected {expected}",
+  "@ctDeliveryTitle": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "ctLate": "Late",
+  "ctDeliveryUpdateFailed": "Could not update the delivery.",
+  "ctMarkDelivered": "Mark delivered",
+  "ctAddDelivery": "Add delivery",
+  "ctOrderDate": "Order date",
+  "ctExpectedDate": "Expected delivery date",
+  "ctAddFailed": "Could not add the contact.",
+  "ctEmailOptional": "Email (optional)",
+  "ctPhoneOptional": "Phone (optional)",
+  "rpSummary": "Summary",
+  "rpMonthlyTrend": "Monthly trend",
+  "rpIncomeByCategory": "Income by category",
+  "rpExpensesByCategory": "Expenses by category",
+  "rpAssets": "Assets",
+  "rpLiabilities": "Liabilities",
+  "rpEquity": "Equity",
+  "rpCheck": "Check",
+  "rpTrialBalance": "Trial balance",
+  "rpHerdMovement": "Herd movement",
+  "rpKidding": "Kidding",
+  "rpHealthEvents": "Health events",
+  "rpProfitByAnimal": "Profit by animal",
+  "rpWeightGainFirstAndLastWeighingInThePerio": "Weight gain (first and last weighing in the period)",
+  "rpByParcel": "By parcel",
+  "rpByCategory": "By category",
+  "rpActivity": "Activity",
+  "rpRecordedActionsByMember": "Recorded actions by member",
+  "rpReport": "Report",
+  "rpMetric": "Metric",
+  "rpAmount": "Amount",
+  "rpMonth": "Month",
+  "rpIncome": "Income",
+  "rpExpenses": "Expenses",
+  "rpNet": "Net",
+  "rpCode": "Code",
+  "rpAccount": "Account",
+  "rpBalance": "Balance",
+  "rpLine": "Line",
+  "rpType": "Type",
+  "rpDebit": "Debit",
+  "rpCredit": "Credit",
+  "rpValue": "Value",
+  "rpRecords": "Records",
+  "rpTag": "Tag",
+  "rpName": "Name",
+  "rpStatus": "Status",
+  "rpBreed": "Breed",
+  "rpSex": "Sex",
+  "rpFirst": "First",
+  "rpKg": "kg",
+  "rpLast": "Last",
+  "rpGainKg": "Gain kg",
+  "rpDays": "Days",
+  "rpGDay": "g/day",
+  "rpLand": "Land",
+  "rpTenure": "Tenure",
+  "rpKanal": "Kanal",
+  "rpCategory": "Category",
+  "rpWhenUTC": "When (UTC)",
+  "rpUser": "User",
+  "rpAction": "Action",
+  "rpArea": "Area",
+  "rpRecord": "Record",
+  "rpIP": "IP",
+  "rpCount": "Count",
+  "rpMember": "Member",
+  "rpActions": "Actions",
+  "rpTotalIncome": "Total income",
+  "rpTotalExpenses": "Total expenses",
+  "rpNetProfit": "Net profit",
+  "rpCashAndBankMoneyIn": "Cash and bank: money in",
+  "rpCashAndBankMoneyOut": "Cash and bank: money out",
+  "rpCashAndBankNetChange": "Cash and bank: net change",
+  "rpTotalAssets": "Total assets",
+  "rpTotalLiabilities": "Total liabilities",
+  "rpTotalEquity": "Total equity",
+  "rpCurrentEarningsIncomeExpensesNotYetClose": "Current earnings (income - expenses, not yet closed)",
+  "rpDifferenceMustBe000": "Difference (must be 0.00)",
+  "rpAnimalsOnTheFarmNow": "Animals on the farm now",
+  "rpBornOnTheFarmPeriod": "Born on the farm (period)",
+  "rpPurchasedPeriod": "Purchased (period)",
+  "rpSoldPeriod": "Sold (period)",
+  "rpDiedPeriod": "Died (period)",
+  "rpMortalityDeathsHerdNowAnimalsThatLeftInT": "Mortality % (deaths / herd now + animals that left in the period)",
+  "rpKiddingsRecorded": "Kiddings recorded",
+  "rpKidsBornInclStillborn": "Kids born (incl. stillborn)",
+  "rpKidsAliveAtBirth": "Kids alive at birth",
+  "rpKidSurvival": "Kid survival",
+  "rpAverageLitterSize": "Average litter size",
+  "rpTotal": "Total",
+  "rpLedger": "Ledger",
+  "rpDrafts": "Drafts",
+  "rpBackups": "Backups",
+  "rpNotifications": "Notifications",
+  "rpDocuments": "Documents",
+  "rpAI": "AI",
+  "rpWhatsApp": "WhatsApp",
+  "rpEntriesPosted": "Entries posted",
+  "rpReversals": "Reversals",
+  "rpRejectedEntries": "Rejected entries",
+  "rpAwaitingApprovalNow": "Awaiting approval now",
+  "rpCreatedAndStillPending": "Created and still pending",
+  "rpApproved": "Approved",
+  "rpRejected": "Rejected",
+  "rpCompleted": "Completed",
+  "rpFailed": "Failed",
+  "rpCreated": "Created",
+  "rpEmailsSent": "Emails sent",
+  "rpEmailsFailed": "Emails failed",
+  "rpUploaded": "Uploaded",
+  "rpRequestsSucceeded": "Requests succeeded",
+  "rpRequestsFailed": "Requests failed",
+  "rpMessagesProcessed": "Messages processed",
+  "rpMessagesIgnoredFailed": "Messages ignored / failed",
+  "rpScreenTitle": "Reports & Analytics",
+  "rpListFailed": "Could not load the report list.",
+  "rpNoneAvailable": "No reports are available for your role yet.",
+  "rpExportFailed": "Could not export the report.",
+  "rpReportField": "Report",
+  "rpAsOf": "As of",
+  "rpFrom": "From",
+  "rpTo": "To",
+  "rpFormatExcel": "Excel",
+  "rpSaveThis": "Save this report",
+  "rpLoadFailed": "Could not load this report.",
+  "rpNoDataPeriod": "No data for this period.",
+  "rpSaved": "Report saved.",
+  "rpSaveFailed": "Could not save this report.",
+  "rpPeriodAsOf": "As of {date}",
+  "@rpPeriodAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAuditTitle": "Actions matching \"{action}\"",
+  "@rpAuditTitle": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAuditLatest": "{title} (latest 2000)",
+  "@rpAuditLatest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rnFinancialSummary": "Financial Summary",
+  "rnBalanceSheet": "Balance Sheet",
+  "rnTrialBalance": "Trial Balance",
+  "rnLandIncomeExpenses": "Land Income & Expenses",
+  "rnFarmPerformance": "Farm Performance",
+  "rnAnimalGrowth": "Animal Growth",
+  "rnAuditLog": "Audit Log",
+  "rnOperations": "Operations",
+  "srTitle": "Saved Reports",
+  "srSubtitle": "Save a report from the Reports screen — reopening one re-runs it with today's real figures.",
+  "srLoadFailed": "Could not load saved reports.",
+  "srEmpty": "No saved reports yet — open Reports & Analytics, set up a report, then tap \"Save this report\".",
+  "srSubtitleRow": "{report} · Saved {date}",
+  "@srSubtitleRow": {
+    "placeholders": {
+      "report": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "srOpen": "Open",
+  "srDeleteFailed": "Could not delete this saved report.",
+  "hhTitle": "Household Accounts",
+  "hhSubtitle": "Family money — separate from the farm's own books.",
+  "hhExpense": "Expense",
+  "hhIncome": "Income",
+  "hhSummaryFailed": "Could not load the summary.",
+  "hhIncomeDays": "Income ({days}d)",
+  "@hhIncomeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hhExpensesDays": "Expenses ({days}d)",
+  "@hhExpensesDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hhRecent": "Recent entries",
+  "hhEntriesFailed": "Could not load entries.",
+  "hhEmpty": "No household entries yet — record income or an expense above.",
+  "hhReverseTitle": "Reverse this entry?",
+  "hhReverseBody": "Posted entries are never edited or deleted — this records an equal, opposite entry to cancel it out.",
+  "hhReverse": "Reverse",
+  "hhReverseFailed": "Could not reverse this entry.",
+  "hhReversed": "Reversed",
+  "hhRecordIncome": "Record household income",
+  "hhRecordExpense": "Record household expense",
+  "hhPickCash": "Select a cash/bank account",
+  "hhPickIncomeCat": "Select an income category",
+  "hhPickExpenseCat": "Select an expense category",
+  "hhEnterAmount": "Enter the amount",
+  "hhAccountsFailed": "Could not load household accounts.",
+  "hhCashBank": "Cash / Bank account",
+  "hhIncomeCat": "Income category",
+  "hhExpenseCat": "Expense category",
+  "stTitle": "Staff",
+  "stTabMembers": "Members",
+  "stTabTasks": "Tasks",
+  "stMembersHelp": "Everyone with access to \"{name}\", and the role each one holds.",
+  "@stMembersHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stInvite": "Invite member",
+  "stLoadFailed": "Could not load staff.",
+  "stFilterOverdue": "Overdue",
+  "stSearchHint": "Search by staff name or task title",
+  "stAssignTask": "Assign task",
+  "stTasksFailed": "Could not load tasks.",
+  "stNoTasks": "No tasks match.",
+  "stDueLine": "{name} · Due {date}",
+  "@stDueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stRoleChangeFailed": "Could not change this member's role.",
+  "stRemoveTitle": "Remove this member?",
+  "stRemoveBody": "{name} will lose access to this workspace. Their past activity stays on record.",
+  "@stRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stRemoveFailed": "Could not remove this member.",
+  "stJoined": "Joined {date}",
+  "@stJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stLastActive": "Last active {date}",
+  "@stLastActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stChangeRole": "Change role",
+  "stRemoveFromWs": "Remove from workspace",
+  "stInviteTitle": "Invite a member",
+  "stRoleField": "Role",
+  "stInviteFailed": "Could not send the invite.",
+  "stInviteSend": "Invite",
+  "stEditTask": "Edit task",
+  "stAssignATask": "Assign a task",
+  "stAssign": "Assign",
+  "stNeedTitle": "Enter a task title",
+  "stNeedAssignee": "Choose who this is assigned to",
+  "stTaskTitle": "Task title",
+  "stAssignTo": "Assign to",
+  "stPriority": "Priority",
+  "stModule": "Related module",
+  "stDueDate": "Due date",
+  "stDueTime": "Due time",
+  "stUpdateFailed": "Could not update the task.",
+  "stDeleteTitle": "Delete this task?",
+  "stDeleteFailed": "Could not delete the task.",
+  "stAssignedTo": "Assigned to",
+  "stAssignedBy": "Assigned by",
+  "stModuleShort": "Module",
+  "stDue": "Due",
+  "stMarkStatus": "Mark {status}",
+  "@stMarkStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "dcTitle": "My Records",
+  "dcVoiceNote": "Voice note",
+  "dcScanDocument": "Scan document",
+  "dcUploadDocument": "Upload document",
+  "dcSubtitle": "Photos and documents from every module, encrypted at rest. Attach files to an animal or land record from its page.",
+  "dcSearchHint": "Search title or file name",
+  "dcAllModules": "All modules",
+  "dcModuleGeneral": "General",
+  "dcModuleTransactions": "Transactions",
+  "dcModuleContacts": "Contacts",
+  "dcLoadFailed": "Could not load documents.",
+  "dcNoDocuments": "No documents found.",
+  "dcTooBig": "Files may be at most 10 MB.",
+  "dcUploaded": "Uploaded {name}",
+  "@dcUploaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dcUploadFailed": "Could not upload the file.",
+  "dcOpenFailed": "Could not open the document.",
+  "dcDeleteTitle": "Delete document?",
+  "dcDeleteBody": "\"{title}\" will be permanently deleted.",
+  "@dcDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dcDeleteFailed": "Could not delete the document.",
+  "dcTextIn": "Text in \"{title}\"",
+  "@dcTextIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dcTextExtracted": "text extracted",
+  "dcActions": "Document actions",
+  "dcView": "View",
+  "dcViewText": "View extracted text",
+  "dcPhotosDocs": "Photos & documents",
+  "dcScanShort": "Scan",
+  "dcUploadShort": "Upload",
+  "dcNoneYet": "No photos or documents yet. JPEG, PNG, WEBP or PDF up to 10 MB.",
+  "dcScanTitle": "Scan a document",
+  "dcTakePhoto": "Take a photo",
+  "dcChoosePhoto": "Choose a photo",
+  "dcOcrFailed": "Could not read text from this photo automatically — you can still type it below.",
+  "dcScannedName": "Scanned document",
+  "dcSaveScanned": "Save scanned document",
+  "dcTitleField": "Title",
+  "dcNoOcr": "On-device text recognition needs the Android or iOS app on this platform — type the text below by hand if you would like it saved and searchable.",
+  "dcTextOnPhoto": "Text on this photo (optional, editable)",
+  "dcVoiceDefault": "Voice note",
+  "dcSaveVoice": "Save voice note",
+  "dcVoiceNeedText": "Record or type the note first.",
+  "dcNoteField": "Note",
+  "dcNoteHint": "Tap the mic and speak, or type here",
+  "dcVoiceCouldNotStart": "Could not start voice input: {reason} Please type the note instead.",
+  "@dcVoiceCouldNotStart": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dcListening": "Listening…",
+  "vcUnavailable": "Speech recognition is not available on this device.",
+  "vcCouldNotListen": "Could not start listening.",
+  "vcStop": "Stop listening",
+  "vcSpeak": "Speak instead of typing",
+  "fsBytes": "{n} B",
+  "@fsBytes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fsKb": "{n} KB",
+  "@fsKb": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fsMb": "{n} MB",
+  "@fsMb": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "seName": "Name",
+  "sePlatformRole": "Platform role",
+  "seChangePassword": "Change password",
+  "seChangeEmail": "Change email",
+  "seEnterCurrentPw": "Enter your current password",
+  "seNewPwShort": "New password must be at least 12 characters long",
+  "seCurrentPw": "Current password",
+  "seNewPw": "New password (12+ characters)",
+  "seValidEmail": "Enter a valid email",
+  "seCurrentEmail": "Current: {email}",
+  "@seCurrentEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "seNewEmail": "New email",
+  "seAppearance": "Appearance",
+  "seAppearanceHelp": "Choose how the app looks.",
+  "seDayNight": "Day / Night",
+  "seDayNightHelp": "\"Auto\" follows your device's own light/dark setting. Pick Day or Night to override it in this app only.",
+  "seAuto": "Auto",
+  "seDay": "Day",
+  "seNight": "Night",
+  "thModernBlue": "Modern Blue",
+  "thProfessional": "Professional",
+  "thLuxury": "Luxury Black & Gold",
+  "seLanguage": "Language",
+  "seSessionsFailed": "Could not load sessions.",
+  "seNoSessions": "No active sessions.",
+  "seUnknownDevice": "Unknown device",
+  "seSignedIn": "Signed in {when}",
+  "@seSignedIn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "seReminders": "Reminders",
+  "seRemindersHelp": "Local notifications on this device for vaccine and breeding due dates, low stock, and a daily feeding reminder. Free — no account needed. They are refreshed each time you open the app, so keep the app updated to stay current.",
+  "seRemindersOn": "Reminders on this device",
+  "seFeedingReminder": "Daily feeding reminder",
+  "seScheduling": "Scheduling reminders…",
+  "seScheduleFailed": "Could not schedule reminders on this device.",
+  "seScheduled": "Reminders are scheduled.",
+  "seTestSent": "Sent — check your notifications.",
+  "seTestFailed": "Could not send a notification. Check this device/browser allows notifications for this app.",
+  "seSendTest": "Send a test notification",
+  "seMfaEnabled": "Enabled",
+  "seMfaNotEnabled": "Not enabled on your account",
+  "seMfaDisableTitle": "Disable MFA",
+  "seMfaEnterCode": "Enter your current 6-digit code to confirm.",
+  "seMfaInvalid": "Invalid code",
+  "seMfaDisable": "Disable",
+  "seMfaScan": "Scan this with your authenticator app (Google Authenticator, Authy, etc.), or enter the key manually.",
+  "seMfaConfirmField": "Enter the 6-digit code to confirm",
+  "seNpSaveFailed": "Could not save your preferences.",
+  "seNpLoadFailed": "Could not load notification settings.",
+  "seNpEmailOk": "Choose where each kind of notification reaches you.",
+  "seNpEmailOff": "Email is not set up on this server yet (SMTP), so only in-app notifications are available.",
+  "seNpInApp": "In-app",
+  "seNpEmail": "Email",
+  "seQuietHours": "Quiet hours",
+  "seQuietOff": "Off. Emails can arrive at any time.",
+  "seQuietOn": "Emails wait from {start} to {end} ({zone}). In-app notifications still appear.",
+  "@seQuietOn": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "seQuietSet": "Set quiet hours",
+  "seQuietChange": "Change",
+  "seQuietTurnOff": "Turn off",
+  "seAiTitle": "AI assistant",
+  "seAiAddKey": "Add API key",
+  "seAiHelp": "Keys are stored encrypted and never shown again. If one provider fails, the next is tried. AI only prepares drafts; people approve them.",
+  "seAiLoadFailed": "Could not load AI settings.",
+  "seAiNotSet": "Not set up. Manual entry works without AI.",
+  "seAiKeyHint": "{model} · key …{hint}",
+  "@seAiKeyHint": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "seAiUsage": "This month: {requests} request(s), {failures} failed, {tokens} tokens",
+  "@seAiUsage": {
+    "placeholders": {
+      "requests": {
+        "type": "int"
+      },
+      "failures": {
+        "type": "int"
+      },
+      "tokens": {
+        "type": "int"
+      }
+    }
+  },
+  "seAiLimit": "Limit {n}/month",
+  "@seAiLimit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seAiTestOk": "✓ Connection works",
+  "seAiTestFail": "Connection failed",
+  "seAiTestFailDetail": "Failed: {message}",
+  "@seAiTestFailDetail": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "seAiRemoved": "API key removed.",
+  "seAiTest": "Test connection",
+  "seAiAddTitle": "Add Anthropic API key",
+  "seAiSaveFallback": "Could not save the API key.",
+  "seAiPasteKey": "Paste the full API key.",
+  "seAiLimitInvalid": "The monthly limit must be a whole number above 0.",
+  "seAiKeyField": "API key",
+  "seAiModel": "Model",
+  "seAiOrder": "Order (1 is tried first)",
+  "seAiMonthlyLimit": "Monthly request limit (optional)",
+  "seSomethingWrong": "Something went wrong.",
+  "seTipsTitle": "Top 3 Businesses tips",
+  "seTipsAdd": "Add tip",
+  "seTipsHelp": "Shown on the dashboard — the newest active tip per category.",
+  "seTipsFailed": "Could not load tips.",
+  "seTipsEmpty": "No tips yet.",
+  "seTipDeleteTitle": "Delete this tip?",
+  "seTipDeleteFailed": "Could not delete the tip.",
+  "seTipUpdateFailed": "Could not update the tip.",
+  "seTipRow": "{category} · {state}",
+  "@seTipRow": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "seTipAddTitle": "Add a tip",
+  "seTipNeedTitle": "Enter a title",
+  "seTipNeedBody": "Enter a short tip",
+  "seTipBodyField": "Tip (2-3 lines)",
+  "seTipImageUrl": "Image URL (optional)",
+  "seTipReadMore": "Read More URL (optional)",
+  "seBkRestoredTitle": "Backup restored",
+  "seBkRestoredBody": "\"{name}\" was created. Your current workspace was not changed.\n\nOpen the restored workspace now?",
+  "@seBkRestoredBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seBkStay": "Stay here",
+  "seBkOpen": "Open it",
+  "seBkValid": "Backup is valid",
+  "seBkInvalid": "Backup failed verification",
+  "seBkValidBody": "The file is intact, unmodified, and every transaction balances. It can be restored.",
+  "seBkInvalidBody": "The file did not pass the integrity check.",
+  "seBkShareSubject": "Chawli Smart Farms backup — {day}",
+  "@seBkShareSubject": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seBkShareText": "Farm data backup from {day}. Save it somewhere safe — Google Drive, OneDrive, WhatsApp, or email it to yourself.",
+  "@seBkShareText": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seBkRestoreTitle": "Restore this backup?",
+  "seBkRestoreBody": "The backup is verified first, then restored into a NEW workspace. Your current workspace stays exactly as it is.",
+  "seBkRestore": "Restore",
+  "seBkDeleteTitle": "Delete this backup?",
+  "seBkDeleteBody": "The backup file will be permanently deleted.",
+  "seBkDeleted": "Backup deleted.",
+  "seBkTitle": "Backup & restore",
+  "seBkHelp": "Encrypted backups of all records and documents in this workspace, stored on this server.",
+  "seBkManual": "Manual Cloud Backup: there is no direct Google Drive/OneDrive login yet — download or share the backup file yourself, straight to Drive, WhatsApp or email.",
+  "seBkStatusFailed": "Could not load backup status.",
+  "seBkNone": "No backup yet.",
+  "seBkLast": "Last successful backup: {when} · {count} backup(s), {size}",
+  "@seBkLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "seBkLatestFailed": "Latest backup failed.",
+  "seBkLatestFailedDetail": "Latest backup failed: {error}",
+  "@seBkLatestFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "seBkAuto": "Automatic daily backup (02:00)",
+  "seBkKeeps": "Keeps the last {n} automatic backups. Manual backups are kept until you delete them.",
+  "@seBkKeeps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seBkKeepCount": "Automatic backups to keep: ",
+  "seBkDone": "Backup completed.",
+  "seBkNow": "Back up now",
+  "seBkShareLatest": "Download / share latest backup",
+  "seBkFromFile": "Restore from file",
+  "seBkListFailed": "Could not load backups.",
+  "seBkListEmpty": "No backups yet.",
+  "seBkActions": "Backup actions",
+  "seBkVerify": "Verify",
+  "seBkShare": "Share (Drive, WhatsApp, email…)",
+  "seBkRestoreNew": "Restore to a new workspace",
+  "evManual": "Manual",
+  "evAutomatic": "Automatic",
+  "seWaLogTitle": "WhatsApp message log",
+  "seWaNoMessages": "No messages yet.",
+  "seWaError": "Error: {error}",
+  "@seWaError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "seWaLoadFailed": "Could not load WhatsApp settings.",
+  "seWaHelp": "Send what happened from WhatsApp; it becomes a draft here that someone approves. Uses the official WhatsApp Business Cloud API.",
+  "seWaNotConnected": "Not connected yet.",
+  "seWaBusinessNumber": "Business number: {number} · {state}",
+  "@seWaBusinessNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "seWaOn": "on",
+  "seWaOff": "off",
+  "seWaWebhook": "Webhook URL (public HTTPS address of this server)",
+  "seWaVerifyToken": "Verify token",
+  "seWaUpdateConn": "Update connection",
+  "seWaConnect": "Connect WhatsApp Business",
+  "seWaMessageLog": "Message log",
+  "seWaMyPhone": "My phone",
+  "seWaNeedAdmin": "An owner or admin needs to connect WhatsApp first.",
+  "seWaLinked": "Linked: {phone}",
+  "@seWaLinked": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "seWaUnlink": "Unlink",
+  "seWaMyNumber": "My WhatsApp number",
+  "seWaGetCode": "Get link code",
+  "seWaCode": "Code: {code}",
+  "@seWaCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "seWaInstructions": "Send this code in a WhatsApp message to the business number from your phone.",
+  "seWaSentIt": "I sent it, check again",
+  "seCopy": "Copy",
+  "seWaConnTitle": "WhatsApp Business connection",
+  "seWaConnFallback": "Could not save the connection.",
+  "seWaNeedPhoneId": "Enter the numeric Phone number ID from Meta.",
+  "seWaNeedToken": "Paste the access token.",
+  "seWaNeedSecret": "Paste the app secret.",
+  "seWaConnHelp": "From Meta for Developers → your app → WhatsApp → API Setup. Token and secret are stored encrypted.",
+  "seWaPhoneId": "Phone number ID",
+  "seWaBusinessPhone": "Business phone (shown to members)",
+  "seWaToken": "Permanent access token",
+  "seWaSecret": "App secret",
+  "seWaEnabled": "Enabled",
+  "aiTitle": "AI Assistant",
+  "aiSubtitle": "Write in English, Urdu or Roman Urdu. The assistant prepares a draft; you check it and approve. Nothing is saved without your approval.",
+  "aiFailed": "The assistant could not create a draft.",
+  "aiHint": "e.g. \"Sold 2 goats for 90,000, cash received\" or \"Sultan weighs 42 kg\"",
+  "aiVoiceFailed": "Could not start voice input: {reason} Please type instead.",
+  "@aiVoiceFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "aiCreateDraft": "Create draft",
+  "aiReadReceipt": "Read a receipt",
+  "aiTabReview": "To review",
+  "aiTabApproved": "Approved",
+  "aiTabRejected": "Rejected",
+  "aiDraftsFailed": "Could not load drafts.",
+  "aiNoDrafts": "No drafts waiting for review.",
+  "aiNothing": "Nothing here yet.",
+  "drApproved": "Approved and saved.",
+  "drApproveFailed": "Could not approve this draft.",
+  "drRejectFailed": "Could not reject this draft.",
+  "drOptional": "{label} (optional)",
+  "@drOptional": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "drChoose": "Choose…",
+  "drSourceWhatsapp": "WhatsApp {phone}",
+  "@drSourceWhatsapp": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "drSourceWhatsappPlain": "WhatsApp",
+  "drSourceReceipt": "Receipt",
+  "drSourceTyped": "Typed",
+  "drSourceLine": "{source} · {when}",
+  "@drSourceLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "drCheckValues": "Check the values below carefully before approving.",
+  "drAmountLine": "Amount {value}",
+  "@drAmountLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "drRejected": "Rejected: {reason}",
+  "@drRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "drRejectedPlain": "Rejected",
+  "drReceivedInto": "Received into",
+  "drPaidFrom": "Paid from",
+  "drCategory": "Category",
+  "drAnimal": "Animal",
+  "drLand": "Land",
+  "drMemo": "Memo",
+  "drType": "Type",
+  "drDescription": "Description",
+  "drMedicine": "Medicine",
+  "drNextDue": "Next due",
+  "drWeightKg": "Weight (kg)",
+  "drApprove": "Approve & save",
+  "drReject": "Reject",
+  "drSummaryMoney": "{kind} {amount}",
+  "@drSummaryMoney": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "hpTitle": "Help & Support",
+  "hpSubtitle": "A quick guide to the app's modules.",
+  "hpT1": "Recording income & expenses",
+  "hpB1": "Use the Quick Actions tile or Bank & Accounts screen to record a transaction. The app posts a correct double-entry journal entry for you automatically.",
+  "hpT2": "Managing your herd",
+  "hpB2": "Add animals, health records, and breeding events from the Goats screen. The dashboard shows what is due in the next 30 days.",
+  "hpT3": "Agriculture & land",
+  "hpB3": "Track crops from planting to harvest on the Agriculture screen, and manage parcels, tenure, and leases under Land Records.",
+  "hpT4": "Backups",
+  "hpB4": "Go to Settings to take a manual backup, restore from one, or review automatic daily backups.",
+  "hpT5": "AI Assistant & WhatsApp",
+  "hpB5": "Send a text or receipt photo to the AI Assistant, or message your linked WhatsApp number, to get a draft record for you to review and approve.",
+  "abTitle": "About",
+  "abTagline": "Goat & Agriculture Manager",
+  "abVersion": "Version",
+  "abPlatform": "Platform",
+  "abPlatformValue": "Web, Windows, Android, iOS",
+  "abModules": "Modules",
+  "abModulesValue": "Finance, Goat Farm, Agriculture, Land, Inventory, Milk Records, Staff, Reports, WhatsApp, AI Assistant, Backup",
+  "amTitle": "Admin Console",
+  "amSubtitle": "Platform-wide administration. Changing status or roles requires the Super Admin Owner role with MFA enabled.",
+  "amTabWorkspaces": "Workspaces",
+  "amTabUsers": "Users",
+  "amTabLogs": "System Logs",
+  "amWsFailed": "Could not load workspaces.",
+  "amNoWs": "No workspaces exist yet.",
+  "amRoleCount": "{count} {role}",
+  "@amRoleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "amWsLine1": "{slug} · {count} member(s){roles}",
+  "@amWsLine1": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "amWsOwner": "Owner: {name}",
+  "@amWsOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amWsLine3": "Created {date} · {animals} animal(s) · {parcels} parcel(s) · {transactions} transaction(s)",
+  "@amWsLine3": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "animals": {
+        "type": "int"
+      },
+      "parcels": {
+        "type": "int"
+      },
+      "transactions": {
+        "type": "int"
+      }
+    }
+  },
+  "amFeatureFlags": "Feature flags",
+  "amUsersFailed": "Could not load users.",
+  "amNoWorkspaces": "No workspaces",
+  "amUserLine1": "{email} · {role}{mfa} · {lang}",
+  "@amUserLine1": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      },
+      "mfa": {
+        "type": "String"
+      },
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "amMfaOn": " · MFA on",
+  "amLangEn": "English",
+  "amLangUr": "Urdu",
+  "amJoined": "Joined {date}",
+  "@amJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amLastLogin": " · Last login {date}",
+  "@amLastLogin": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amNeverLogged": " · Never logged in",
+  "amResetCodeTip": "Generate password reset code",
+  "amOwnerLocked": "The owner account cannot be modified here",
+  "amFilterHint": "Filter by action",
+  "amApplyFilter": "Apply filter",
+  "amRefresh": "Refresh",
+  "amLogsFailed": "Could not load the system log.",
+  "amNoLogs": "No log entries match.",
+  "amPlatformLevel": "platform-level",
+  "amSystem": "system",
+  "amResetTitle": "Password reset code",
+  "amResetBody": "Read this code out to {email} (phone, WhatsApp, etc.):",
+  "@amResetBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "amExpires": "Expires at {time} (1 hour from now).",
+  "@amExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "amFlagsTitle": "Feature flags — {name}",
+  "@amFlagsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amFlagsFailed": "Could not load flags.",
+  "amActionFailed": "Action failed.",
+  "amFlagCrops": "Agriculture",
+  "fpEnterEmail": "Enter your email",
+  "fpFailed": "Could not process that right now.",
+  "fpEnterCode": "Enter the 6-digit code",
+  "fpPwShort": "Password must be at least 12 characters long",
+  "fpDone": "Password reset. You can log in with your new password now.",
+  "fpInvalid": "That code is invalid or has expired.",
+  "fpTitle": "Reset your password",
+  "fpBack": "Back to login",
+  "fpIntro": "Enter your account email. If this app has email set up, you will receive a code. If not, ask your workspace admin or Super Admin for a code.",
+  "fpRequest": "Request a reset code",
+  "fpRequested": "A 6-digit code was requested for {email}.",
+  "@fpRequested": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "fpCodeField": "6-digit code",
+  "fpReset": "Reset password",
+  "fpDifferentEmail": "Use a different email",
+  "loginForgot": "Forgot password?",
+  "wsMinChars": "Enter at least 2 characters",
+  "rmChannel": "Farm reminders",
+  "rmChannelDesc": "Vaccine, breeding and stock reminders",
+  "rmTestTitle": "Reminders are on",
+  "rmTestBody": "You will get reminders like this for vaccines, breeding and low stock.",
+  "rmHealthDue": "Due: {type}",
+  "@rmHealthDue": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "rmHealthOverdue": "Overdue: {type}",
+  "@rmHealthOverdue": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "rmKiddingTitle": "Expected kidding",
+  "rmKiddingBody": "{dam} is due to kid",
+  "@rmKiddingBody": {
+    "placeholders": {
+      "dam": {
+        "type": "String"
+      }
+    }
+  },
+  "rmLowTitle": "Running low: {name}",
+  "@rmLowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rmLowBody": "Only {qty} {unit} left (below {threshold} {unit})",
+  "@rmLowBody": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "rmFeedTitle": "Feeding time",
+  "rmFeedBody": "Time to feed the animals.",
+  "apPhotoFailed": "Could not set the photo.",
+  "authTestMfa": "The test account requires a verification code.",
+  "wsLoadFailed": "Could not load workspaces. Check your connection and try again.",
+  "timeAm": "AM",
+  "timePm": "PM",
+  "memoReversal": "Reversal",
+  "memoReversalOf": "Reversal of: {memo}",
+  "@memoReversalOf": {
+    "placeholders": {
+      "memo": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceAndroid": "Android device",
+  "deviceIos": "iPhone/iPad",
+  "deviceWindows": "Windows PC",
+  "deviceMac": "Mac",
+  "deviceLinux": "Linux PC",
+  "deviceWeb": "Web browser",
+  "deviceOther": "Device",
+  "acctHhCash": "Household Cash",
+  "acctHhBank": "Household Bank Account",
+  "acctSalary": "Salary",
+  "acctHhOtherIncome": "Other Household Income",
+  "acctGroceries": "Groceries",
+  "acctUtilities": "Utilities",
+  "acctMedical": "Medical",
+  "acctEducation": "Education",
+  "acctTransport": "Transport",
+  "acctHhOtherExpense": "Other Household Expense",
+  "rpFormatCsv": "CSV",
+  "rpFormatPdf": "PDF",
+  "aiModelOpus": "Claude Opus 5.5 (most capable)",
+  "aiModelSonnet": "Claude Sonnet 5.5 (faster, lower cost)",
+  "aiModelHaiku": "Claude Haiku 5.5 (fastest, lowest cost)",
+  "searchGroupMenu": "Menu",
+  "ctDeleteTitle": "Delete this contact?",
+  "ctDeleteBody": "{name} will be removed from your customers and suppliers. Past transactions and invoices stay on record.",
+  "@ctDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctDeleteFailed": "Could not delete this contact.",
+  "ctDeleted": "Contact deleted.",
+  "ctHasHistory": "This contact has transactions or invoices, so it cannot be deleted. Mark it inactive instead.",
+  "adDeleteTitle": "Delete this animal?",
+  "adDeleteBody": "{tag} will be removed together with its health, weight and milk records. This cannot be undone.",
+  "@adDeleteBody": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "adDeleted": "Animal deleted.",
+  "adDeleteFailed": "Could not delete this animal.",
+  "adHasHistory": "This animal has transactions, breeding records, offspring or documents, so it cannot be deleted. Mark it sold or deceased instead.",
+  "seFonts": "Fonts",
+  "seFontsHelp": "Make the text of the whole app smaller or larger. The change is saved on this device.",
+  "seFontSize": "Text size",
+  "seFontSmall": "Small",
+  "seFontNormal": "Normal",
+  "seFontLarge": "Large",
+  "seFontXLarge": "Extra large",
+  "seFontSample": "Sample: Total Goats 24 · Active accounts 3",
+  "seFontReset": "Back to normal",
+  "ncTabTasks": "Tasks",
+  "ncTabCustomers": "Customers",
+  "ncAllCaughtUp": "You are all caught up.",
+  "seBranding": "Logo & pictures",
+  "seBrandingHelp": "Change the logo and the pictures shown in the app. No coding needed: choose a picture and it appears everywhere.",
+  "brSlotLogo": "Logo (side menu)",
+  "brSlotHero": "Dashboard banner",
+  "brSlotGoat": "Goats card picture",
+  "brSlotCrops": "Agriculture card picture",
+  "brChoose": "Choose picture",
+  "brReplace": "Change picture",
+  "brRemove": "Remove",
+  "brUsingDefault": "Using the default picture",
+  "brUsingCustom": "Custom picture",
+  "brMonogram": "Monogram",
+  "brMonogramHelp": "Up to 3 letters shown instead of the logo until you upload a logo picture.",
+  "brMonogramSave": "Save monogram",
+  "brSaved": "Saved.",
+  "brRemoved": "Picture removed.",
+  "brUploadFailed": "Could not save this picture.",
+  "brTooLarge": "This picture is too large even after shrinking. Choose a smaller one.",
+  "brBadImage": "This file is not a picture the app can read. Use JPG, PNG or WEBP.",
+  "brOwnerOnly": "Only the owner or an admin can change the logo and pictures.",
+  "dbCustomize": "Customize",
+  "dbCustomizeHint": "Drag the cards to rearrange them, resize or hide any card.",
+  "dbGoodDay": "Today at your farm",
+  "dbKpiTitle": "Key figures",
+  "dbChartEmpty": "No income or expenses yet. The chart appears after your first transaction.",
+  "dbArrange": "Arrange",
+  "dbArrangeDone": "Done",
+  "seMenu": "Menu",
+  "seMenuHelp": "Drag the handle to change the order of the menu and use the switch to hide a page. Dashboard and Settings always stay.",
+  "seMenuReset": "Restore default menu",
+  "seAccent": "Accent colour",
+  "seAccentHelp": "Pick the colour used for buttons, highlights and the active menu item.",
+  "seAccentDefault": "Default",
+  "seTabWorkspace": "Workspace",
+  "seTabSecurity": "Security",
+  "chwTabGoat": "Goat Farm",
+  "chwTabAgri": "Agriculture",
+  "chwTabDomestic": "Domestic Management",
+  "chwTabStaff": "Staff",
+  "chwTabCalc": "Calculator",
+  "chwTabWhatsapp": "WhatsApp",
+  "chwLogin": "Login",
+  "chwLogout": "Logout",
+  "chwSignedIn": "You are signed in",
+  "chwSearch": "Search",
+  "chwNotifHeading": "Notifications",
+  "chwNotif1Title": "Goat Farm",
+  "chwNotif1Body": "2 new vaccinations",
+  "chwNotif2Title": "Agriculture",
+  "chwNotif2Body": "Crop spray scheduled tomorrow",
+  "chwNotif3Title": "Staff",
+  "chwNotif3Body": "Leave request pending",
+  "chwNotif4Title": "Important",
+  "chwNotif4Body": "Feed stock low",
+  "chwBankHeading": "Bank Management",
+  "chwBankSummary": "Bank Accounts Summary",
+  "chwTotalBalance": "Total Balance",
+  "chwViewDetails": "View Details",
+  "chwWeather": "Weather",
+  "chwWeatherLine1": "28°C • Partly Cloudy",
+  "chwWeatherLine2": "Humidity 62%",
+  "chwTips": "Tips",
+  "chwTipsLine1": "Winter fodder care",
+  "chwTipsLine2": "Feed more dry hay",
+  "chwShortcut": "Shortcut",
+  "chwShortcutLine1": "Add Expense",
+  "chwShortcutLine2": "Quick entry",
+  "chwNavHome": "Home",
+  "chwNavFarm": "Farm",
+  "chwNavAi": "AI",
+  "chwNavBank": "Bank",
+  "chwNavAlerts": "Alerts",
+  "chwNavSettings": "Settings",
+  "chwTestMode": "Test Mode - Offline Preview",
+  "chwWhatsappEmpty": "No chats yet",
+  "chwNavConnectAi": "Connect AI",
+  "navScanner": "Scanner",
+  "scSubtitle": "Scan papers, receipts and photos and save them in the right folder.",
+  "scScanDocument": "Scan document",
+  "scFromGallery": "From gallery",
+  "scReadQr": "Read QR / barcode",
+  "scPages": "Pages: {count}",
+  "@scPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scFolder": "Save to folder",
+  "scFolderGeneral": "General documents",
+  "scFolderAnimal": "Goat",
+  "scFolderLand": "Land",
+  "scPickAnimal": "Choose goat",
+  "scPickLand": "Choose land",
+  "scNoAnimals": "No goats yet. Add one in Goat Farm first.",
+  "scNoLand": "No land yet. Add a parcel in Land first.",
+  "scChooseRecord": "Choose which record to save under.",
+  "scTextFound": "Text found (editable)",
+  "scReadingText": "Reading text…",
+  "scSave": "Save",
+  "scSaving": "Saving page {current} of {total}…",
+  "@scSaving": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scSaved": "Saved {count} page(s) to {folder}.",
+  "@scSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "scOpenFolder": "Open folder",
+  "scDiscard": "Discard",
+  "scPermissionDenied": "Camera access was denied. Allow camera for Chawli Smart Farms in the phone's Settings, then try again.",
+  "scUnavailable": "Scanning is not available on this device.",
+  "scFailed": "Scanning failed: {reason}",
+  "@scFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "scNoCodes": "No QR code or barcode found in this photo.",
+  "scCodesFound": "Codes found",
+  "scOpenLink": "Open link",
+  "scCopy": "Copy",
+  "scCopied": "Copied",
+  "scEmptyHint": "Nothing scanned yet. Tap Scan document to start.",
+  "waConnection": "Connection",
+  "waTestConnection": "Test connection",
+  "waChecking": "Checking…",
+  "waStatusConnected": "Connected",
+  "waStatusDegraded": "Partly working",
+  "waStatusDisconnected": "Not connected",
+  "waCheckedAt": "Checked at {time}",
+  "@waCheckedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waCheckConfig": "WhatsApp Business details",
+  "waCheckEnabled": "Turned on",
+  "waCheckGraph": "WhatsApp server and access token",
+  "waCheckWebhook": "Incoming messages (webhook)",
+  "waCheckReplies": "Replies sent",
+  "waCheckAi": "AI for drafts",
+  "waCheckMyLink": "Your phone linked",
+  "waCheckVoice": "Voice notes",
+  "waOwnerOnly": "Only the owner or an admin can check the connection.",
+  "waOpenSettings": "Open WhatsApp settings",
+  "waControlTitle": "Control by voice or text",
+  "waControlHint": "Ask a question or say what happened, exactly as you would on WhatsApp. Screens open by voice too, e.g. \"goat farm kholo\" or \"scan karo\".",
+  "waCommandField": "Type or speak a command",
+  "waSend": "Send",
+  "waYouSaid": "You said",
+  "waUnderstoodAs": "Understood as",
+  "waIntentQuery": "Question",
+  "waIntentRecord": "New record (draft)",
+  "waIntentBlocked": "Blocked for safety",
+  "waIntentHelp": "Help",
+  "waIntentLink": "Link",
+  "waIntentOpen": "Open screen",
+  "waResultAnswered": "Answered",
+  "waResultDraft": "Draft waiting for approval",
+  "waResultBlocked": "Not done",
+  "waResultFailed": "Failed",
+  "waResultOpened": "Opened",
+  "waReviewDrafts": "Review drafts",
+  "waTry": "Try:"
 }

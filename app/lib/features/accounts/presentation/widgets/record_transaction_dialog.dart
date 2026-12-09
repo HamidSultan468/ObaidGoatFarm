@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
+import '../../../../core/api/api_error.dart';
 import '../../../../core/farm/farm_controller.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/land/land.dart';
 import '../../../../core/offline/outbox_controller.dart';
 import '../../../../core/offline/outbox_models.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 enum TransactionKind { income, expense, transfer }
 
@@ -36,15 +39,15 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
   }
 
   String get _title => switch (widget.kind) {
-    TransactionKind.income => 'Record income',
-    TransactionKind.expense => 'Record expense',
-    TransactionKind.transfer => 'Transfer between accounts',
+    TransactionKind.income => context.l10n.acRecordIncome,
+    TransactionKind.expense => context.l10n.acRecordExpense,
+    TransactionKind.transfer => context.l10n.acTransfer,
   };
 
   Future<void> _submit() async {
     final amount = _amountController.text.trim();
     if (amount.isEmpty || _primaryAccountId == null || _secondaryAccountId == null) {
-      setState(() => _errorMessage = 'Fill in all required fields.');
+      setState(() => _errorMessage = context.l10n.acFillRequired);
       return;
     }
 
@@ -66,7 +69,7 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
           'animalId': _animalId,
           'landParcelId': _landParcelId,
         },
-        'Income',
+        context.l10n.acSummaryIncome,
       ),
       TransactionKind.expense => (
         OutboxKind.expense,
@@ -78,12 +81,12 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
           'animalId': _animalId,
           'landParcelId': _landParcelId,
         },
-        'Expense',
+        context.l10n.acSummaryExpense,
       ),
       TransactionKind.transfer => (
         OutboxKind.transfer,
         {'fromAccountId': _primaryAccountId, 'toAccountId': _secondaryAccountId, 'amount': amount, 'memo': memo.isEmpty ? null : memo},
-        'Transfer',
+        context.l10n.acSummaryTransfer,
       ),
     };
 
@@ -102,7 +105,7 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
         // not this dialog pretending the lists already reflect it.
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No connection — saved and will post automatically once you\'re back online.')),
+          SnackBar(content: Text(context.l10n.adQueued)),
         );
       case OutboxSubmitRejected(:final message):
         setState(() {
@@ -120,16 +123,16 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
       title: Text(_title),
       content: accountsAsync.when(
         loading: () => const SizedBox(height: 80, child: Center(child: CircularProgressIndicator())),
-        error: (error, _) => Text('Could not load accounts: $error'),
+        error: (error, _) => Text(apiErrorMessage(error, context.l10n.acLoadFailed)),
         data: (accounts) => _buildForm(accounts),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
         FilledButton(
           onPressed: _isSubmitting ? null : _submit,
           child: _isSubmitting
               ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Post'),
+              : Text(context.l10n.acPost),
         ),
       ],
     );
@@ -156,14 +159,14 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
             TextField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Amount'),
+              decoration: InputDecoration(labelText: context.l10n.commonAmount),
             ),
             const SizedBox(height: 12),
             _accountDropdown(
               label: switch (widget.kind) {
-                TransactionKind.income => 'Received into',
-                TransactionKind.expense => 'Paid from',
-                TransactionKind.transfer => 'Transfer from',
+                TransactionKind.income => context.l10n.acReceivedInto,
+                TransactionKind.expense => context.l10n.acPaidFrom,
+                TransactionKind.transfer => context.l10n.acTransferFrom,
               },
               value: _primaryAccountId,
               accounts: cashAndBank,
@@ -171,7 +174,7 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
             ),
             const SizedBox(height: 12),
             _accountDropdown(
-              label: widget.kind == TransactionKind.transfer ? 'Transfer to' : 'Category',
+              label: widget.kind == TransactionKind.transfer ? context.l10n.acTransferTo : context.l10n.acCategory,
               value: _secondaryAccountId,
               accounts: widget.kind == TransactionKind.transfer ? transferTargets : categoryAccounts,
               onChanged: (value) => setState(() => _secondaryAccountId = value),
@@ -185,7 +188,7 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
             const SizedBox(height: 12),
             TextField(
               controller: _memoController,
-              decoration: const InputDecoration(labelText: 'Memo (optional)'),
+              decoration: InputDecoration(labelText: context.l10n.acMemoOptional),
             ),
           ],
         ),
@@ -201,9 +204,9 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
     return DropdownButtonFormField<String?>(
       initialValue: _animalId,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Animal (optional)'),
+      decoration: InputDecoration(labelText: context.l10n.acAnimalOptional),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('None')),
+        DropdownMenuItem<String?>(value: null, child: Text(context.l10n.commonNone)),
         for (final animal in animals)
           DropdownMenuItem<String?>(
             value: animal.id,
@@ -220,9 +223,9 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
     return DropdownButtonFormField<String?>(
       initialValue: _landParcelId,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Land (optional)'),
+      decoration: InputDecoration(labelText: context.l10n.acLandOptional),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('None')),
+        DropdownMenuItem<String?>(value: null, child: Text(context.l10n.commonNone)),
         for (final parcel in parcels)
           DropdownMenuItem<String?>(
             value: parcel.id,
@@ -249,7 +252,7 @@ class _RecordTransactionDialogState extends ConsumerState<RecordTransactionDialo
           .map(
             (a) => DropdownMenuItem(
               value: a.id,
-              child: Text('${a.code} · ${a.name}', overflow: TextOverflow.ellipsis),
+              child: Text('${a.code} · ${accountNameLabel(context.l10n, a.name)}', overflow: TextOverflow.ellipsis),
             ),
           )
           .toList(),

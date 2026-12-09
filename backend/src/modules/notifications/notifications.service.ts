@@ -9,13 +9,17 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { isValidTimeZone } from './delivery-timing.util.js';
 import { MailerService } from './mailer.service.js';
 import { CATEGORY_DEFAULTS } from './notification-rules.config.js';
+import type { NotificationTemplate } from './notification-templates.js';
 
 export interface NotificationPayload {
   workspaceId?: string | null;
   category: NotificationCategory;
   severity?: NotificationSeverity;
+  /** English fallback text (emails, rows without a template). */
   title: string;
   body: string;
+  /** Machine-readable form of the same message, translated by the app — see notification-templates.ts. */
+  template?: NotificationTemplate;
   link?: string;
   /** Same key + same user = created only once (rule reminders). */
   dedupeKey?: string;
@@ -61,6 +65,8 @@ export class NotificationsService {
             severity: payload.severity ?? 'INFO',
             title: payload.title,
             body: payload.body,
+            templateKey: payload.template?.key,
+            templateParams: payload.template?.params,
             link: payload.link,
             dedupeKey: payload.dedupeKey,
             createdByUserId: payload.createdByUserId,
@@ -93,11 +99,12 @@ export class NotificationsService {
 
   // --- Inbox (always scoped to the requesting user) -------------------------
 
-  async list(userId: string, options: { unreadOnly?: boolean; limit?: number; workspaceId?: string }) {
+  async list(userId: string, options: { unreadOnly?: boolean; limit?: number; workspaceId?: string; category?: NotificationCategory }) {
     return this.prisma.notification.findMany({
       where: {
         userId,
         ...(options.unreadOnly ? { readAt: null } : {}),
+        ...(options.category ? { category: options.category } : {}),
         // A workspace's notifications plus platform-wide ones.
         ...(options.workspaceId ? { OR: [{ workspaceId: options.workspaceId }, { workspaceId: null }] } : {}),
       },
@@ -108,6 +115,8 @@ export class NotificationsService {
         severity: true,
         title: true,
         body: true,
+        templateKey: true,
+        templateParams: true,
         link: true,
         readAt: true,
         createdAt: true,
@@ -318,7 +327,7 @@ export class NotificationsService {
         nextAttemptAt: true,
         sentAt: true,
         createdAt: true,
-        notification: { select: { title: true, category: true, user: { select: { email: true } } } },
+        notification: { select: { title: true, body: true, templateKey: true, templateParams: true, category: true, user: { select: { email: true } } } },
       },
       orderBy: { createdAt: 'desc' },
       take: 200,

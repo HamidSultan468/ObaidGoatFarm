@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accounting/accounting_controller.dart';
 import '../../../core/accounting/accounting_models.dart';
 import '../../../core/accounting/money_format.dart';
+import '../../../core/api/api_error.dart';
+import '../../../core/l10n/domain_labels.dart';
 import 'widgets/account_statement_sheet.dart';
 import 'widgets/budgets_tab.dart';
 import 'widgets/create_account_dialog.dart';
 import 'widgets/record_transaction_dialog.dart';
 import 'widgets/recurring_templates_tab.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -19,27 +23,31 @@ class AccountsScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        // Transparent so the shell's leather texture shows behind the tabs.
+        backgroundColor: Colors.transparent,
         body: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Text(context.l10n.acTitle, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: Text('Bank & Accounts', style: Theme.of(context).textTheme.headlineSmall),
-                  ),
+                  const _RecordMenu(),
                   OutlinedButton.icon(
                     onPressed: () => showDialog<void>(context: context, builder: (_) => const CreateAccountDialog()),
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('Add account'),
+                    label: Text(context.l10n.acAddAccount),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              const TabBar(
+              TabBar(
                 isScrollable: true,
-                tabs: [Tab(text: 'Accounts'), Tab(text: 'Budgets'), Tab(text: 'Recurring')],
+                tabs: [Tab(text: context.l10n.acTabAccounts), Tab(text: context.l10n.acTabBudgets), Tab(text: context.l10n.acTabRecurring)],
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -47,7 +55,7 @@ class AccountsScreen extends ConsumerWidget {
                   children: [
                     accountsAsync.when(
                       loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (error, _) => Center(child: Text('Could not load accounts: $error')),
+                      error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.acLoadFailed), onRetry: () => ref.invalidate(accountsControllerProvider), busy: accountsAsync.isLoading),
                       data: (accounts) => _AccountsList(accounts: accounts),
                     ),
                     const BudgetsTab(),
@@ -58,24 +66,40 @@ class AccountsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        floatingActionButton: PopupMenuButton<String>(
-          icon: const Icon(Icons.add_circle_rounded, size: 48),
-          tooltip: 'Record a transaction',
-          onSelected: (value) {
-            switch (value) {
-              case 'income':
-                showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.income));
-              case 'expense':
-                showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.expense));
-              case 'transfer':
-                showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.transfer));
-            }
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'income', child: Text('Record income')),
-            PopupMenuItem(value: 'expense', child: Text('Record expense')),
-            PopupMenuItem(value: 'transfer', child: Text('Transfer between accounts')),
-          ],
+      ),
+    );
+  }
+}
+
+/// "Record transaction" lives in the header (not a floating button) so it can
+/// never cover an account row or its balance.
+class _RecordMenu extends StatelessWidget {
+  const _RecordMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: context.l10n.acRecordTx,
+      onSelected: (value) {
+        switch (value) {
+          case 'income':
+            showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.income));
+          case 'expense':
+            showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.expense));
+          case 'transfer':
+            showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.transfer));
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(value: 'income', child: Text(context.l10n.acRecordIncome)),
+        PopupMenuItem(value: 'expense', child: Text(context.l10n.acRecordExpense)),
+        PopupMenuItem(value: 'transfer', child: Text(context.l10n.acTransfer)),
+      ],
+      child: IgnorePointer(
+        child: FilledButton.icon(
+          onPressed: () {},
+          icon: const Icon(Icons.add_rounded),
+          label: Text(context.l10n.acRecordTx),
         ),
       ),
     );
@@ -89,7 +113,7 @@ class _AccountsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (accounts.isEmpty) {
-      return const Center(child: Text('No accounts yet.'));
+      return Center(child: Text(context.l10n.acNoAccounts));
     }
 
     final byType = <String, List<Account>>{};
@@ -97,7 +121,9 @@ class _AccountsList extends StatelessWidget {
       byType.putIfAbsent(account.type, () => []).add(account);
     }
 
+    // Bottom space so the floating "+" never covers the last account.
     return ListView(
+      padding: const EdgeInsets.only(bottom: 96),
       children: byType.entries.map((entry) {
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
@@ -106,7 +132,7 @@ class _AccountsList extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(entry.key, style: Theme.of(context).textTheme.labelLarge),
+                child: Text(enumLabel(context.l10n, entry.key), style: Theme.of(context).textTheme.labelLarge),
               ),
               ...entry.value.map(
                 (account) => _AccountTile(account: account),
@@ -131,12 +157,12 @@ class _AccountTile extends ConsumerWidget {
       builder: (context, snapshot) {
         return ListTile(
           leading: Icon(_iconFor(account.kind)),
-          title: Text('${account.code} · ${account.name}'),
-          subtitle: account.isSystemAccount ? const Text('System account') : null,
+          title: Text('${account.code} · ${accountNameLabel(context.l10n, account.name)}'),
+          subtitle: account.isSystemAccount ? Text(context.l10n.acSystemAccount) : null,
           trailing: snapshot.connectionState == ConnectionState.waiting
               ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(
-                  snapshot.data != null ? formatMoney(naturalBalance(snapshot.data!, account.type)) : '—',
+                  snapshot.data != null ? formatCurrency(naturalBalance(snapshot.data!, account.type)) : '—',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
           onTap: () => showModalBottomSheet<void>(

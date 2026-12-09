@@ -8,6 +8,7 @@ import '../../../../core/land/land.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../../goat_farm/presentation/widgets/animal_dialogs.dart' show enumDropdown;
+import '../../../../core/l10n/l10n_context.dart';
 
 final _areaPattern = RegExp(r'^\d{1,12}(\.\d{1,4})?$');
 
@@ -44,11 +45,11 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
 
   String? _optional(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
-  String? _validate() {
-    if (_name.text.trim().isEmpty) return 'Enter a name for this land.';
+  String? _validate(BuildContext context) {
+    if (_name.text.trim().isEmpty) return context.l10n.lnNameRequired;
     final area = _area.text.trim();
-    if (!_areaPattern.hasMatch(area) || RegExp(r'^0+(\.0+)?$').hasMatch(area)) return 'Enter the area, e.g. 12 or 2.5';
-    if (_leaseStart != null && _leaseEnd != null && _leaseEnd!.isBefore(_leaseStart!)) return 'Lease end cannot be before lease start.';
+    if (!_areaPattern.hasMatch(area) || RegExp(r'^0+(\.0+)?$').hasMatch(area)) return context.l10n.lnAreaInvalid;
+    if (_leaseStart != null && _leaseEnd != null && _leaseEnd!.isBefore(_leaseStart!)) return context.l10n.lnLeaseEndBefore;
     return null;
   }
 
@@ -57,10 +58,10 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
     final contacts = ref.watch(contactsControllerProvider).value ?? const [];
     final leased = _tenure != 'OWNED';
     return FormDialog(
-      title: 'Add land',
-      submitLabel: 'Add',
-      fallbackError: 'Could not add the land record.',
-      validate: _validate,
+      title: context.l10n.lnAdd,
+      submitLabel: context.l10n.commonAdd,
+      fallbackError: context.l10n.lnAddFallback,
+      validate: () => _validate(context),
       onSubmit: () async {
         await ref.read(landRepositoryProvider).create(requireWorkspaceIdFromWidget(ref), {
           'name': _name.text.trim(),
@@ -83,7 +84,7 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
         invalidateLand(ref);
       },
       children: [
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name *  (e.g. North field)')),
+        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.lnNameField)),
         Row(
           children: [
             Expanded(
@@ -91,26 +92,27 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
               child: TextField(
                 controller: _area,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Area *'),
+                decoration: InputDecoration(labelText: context.l10n.lnAreaField),
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(flex: 2, child: enumDropdown(label: 'Unit', value: _unit, values: areaUnits, onChanged: (v) => setState(() => _unit = v))),
+            Expanded(flex: 2, child: enumDropdown(context: context, label: context.l10n.lnUnitField, value: _unit, values: areaUnits, onChanged: (v) => setState(() => _unit = v))),
           ],
         ),
-        Text('1 kanal = 20 marla · 1 acre = 8 kanal · 1 marla = 272.25 sq ft', style: Theme.of(context).textTheme.bodySmall),
-        TextField(controller: _location, decoration: const InputDecoration(labelText: 'Location (village / tehsil / district)')),
-        TextField(controller: _survey, decoration: const InputDecoration(labelText: 'Khasra / survey number')),
+        Text(context.l10n.lnUnitHint, style: Theme.of(context).textTheme.bodySmall),
+        TextField(controller: _location, decoration: InputDecoration(labelText: context.l10n.lnLocationField)),
+        TextField(controller: _survey, decoration: InputDecoration(labelText: context.l10n.lnSurveyField)),
         enumDropdown(
-          label: 'Tenure',
+          context: context,
+          label: context.l10n.lnTenureField,
           value: _tenure,
           values: const ['OWNED', 'LEASED_IN', 'LEASED_OUT', 'RENTED_OUT'],
           onChanged: (v) => setState(() => _tenure = v),
         ),
-        TextField(controller: _owner, decoration: const InputDecoration(labelText: 'Owner name (as on record)')),
-        TextField(controller: _use, decoration: const InputDecoration(labelText: 'Land use (e.g. wheat, fodder, orchard)')),
+        TextField(controller: _owner, decoration: InputDecoration(labelText: context.l10n.lnOwnerField)),
+        TextField(controller: _use, decoration: InputDecoration(labelText: context.l10n.lnUseField)),
         DateField(
-          label: 'Acquisition date',
+          label: context.l10n.adAcquisitionDate,
           value: _acquired,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _acquired = d),
@@ -120,18 +122,18 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
           DropdownButtonFormField<String?>(
             initialValue: _contactId,
             isExpanded: true,
-            decoration: InputDecoration(labelText: _tenure == 'LEASED_IN' ? 'Landlord (contact)' : 'Tenant (contact)'),
+            decoration: InputDecoration(labelText: _tenure == 'LEASED_IN' ? context.l10n.lnLandlord : context.l10n.lnTenant),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('None')),
+              DropdownMenuItem<String?>(value: null, child: Text(context.l10n.commonNone)),
               for (final c in contacts) DropdownMenuItem<String?>(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
             ],
             onChanged: (v) => setState(() => _contactId = v),
           ),
-          DateField(label: 'Lease start', value: _leaseStart, onChanged: (d) => setState(() => _leaseStart = d), onCleared: () => setState(() => _leaseStart = null)),
-          DateField(label: 'Lease end', value: _leaseEnd, onChanged: (d) => setState(() => _leaseEnd = d), onCleared: () => setState(() => _leaseEnd = null)),
-          TextField(controller: _leaseTerms, maxLines: 2, decoration: const InputDecoration(labelText: 'Lease terms (rent, payment schedule)')),
+          DateField(label: context.l10n.lnLeaseStart, value: _leaseStart, onChanged: (d) => setState(() => _leaseStart = d), onCleared: () => setState(() => _leaseStart = null)),
+          DateField(label: context.l10n.lnLeaseEnd, value: _leaseEnd, onChanged: (d) => setState(() => _leaseEnd = d), onCleared: () => setState(() => _leaseEnd = null)),
+          TextField(controller: _leaseTerms, maxLines: 2, decoration: InputDecoration(labelText: context.l10n.lnLeaseTerms)),
         ],
-        TextField(controller: _notes, maxLines: 2, decoration: const InputDecoration(labelText: 'Notes')),
+        TextField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: context.l10n.commonNotes)),
       ],
     );
   }
@@ -140,7 +142,7 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
 /// Edits every parcel field the detail screen doesn't already expose a
 /// dedicated control for (lifecycle status has its own menu). The
 /// counterparty contact can't be pre-selected (the parcel only carries its
-/// resolved name, not an id) — it defaults to "None" and is only sent (and
+/// resolved name, not an id) — it defaults to context.l10n.commonNone and is only sent (and
 /// so only changed) if the user explicitly picks one; leaving it alone
 /// omits the field, so the current counterparty is preserved, never
 /// silently cleared. Uses `If-Match` (DECISIONS.md D038) like the status menu.
@@ -178,22 +180,23 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
 
   String? _optional(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
-  String? _validate() {
-    if (_name.text.trim().isEmpty) return 'Enter a name for this land.';
+  String? _validate(BuildContext context) {
+    if (_name.text.trim().isEmpty) return context.l10n.lnNameRequired;
     final area = _area.text.trim();
-    if (!_areaPattern.hasMatch(area) || RegExp(r'^0+(\.0+)?$').hasMatch(area)) return 'Enter the area, e.g. 12 or 2.5';
-    if (_leaseStart != null && _leaseEnd != null && _leaseEnd!.isBefore(_leaseStart!)) return 'Lease end cannot be before lease start.';
+    if (!_areaPattern.hasMatch(area) || RegExp(r'^0+(\.0+)?$').hasMatch(area)) return context.l10n.lnAreaInvalid;
+    if (_leaseStart != null && _leaseEnd != null && _leaseEnd!.isBefore(_leaseStart!)) return context.l10n.lnLeaseEndBefore;
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final contacts = ref.watch(contactsControllerProvider).value ?? const [];
     final leased = _tenure != 'OWNED';
     return FormDialog(
-      title: 'Edit ${widget.parcel.name}',
-      fallbackError: 'Could not save the land record.',
-      validate: _validate,
+      title: l10n.lnEditTitle(widget.parcel.name),
+      fallbackError: l10n.lnEditFallback,
+      validate: () => _validate(context),
       onSubmit: () async {
         try {
           await ref.read(landRepositoryProvider).update(
@@ -223,13 +226,13 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
         } on DioException catch (error) {
           invalidateLand(ref, parcelId: widget.parcel.id);
           if (error.response?.statusCode == 412) {
-            throw const AppMessageException('Someone else updated this land record just now. Reloaded the latest — please try again.');
+            throw AppMessageException(l10n.lnConflict);
           }
           rethrow;
         }
       },
       children: [
-        TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name *  (e.g. North field)')),
+        TextField(controller: _name, decoration: InputDecoration(labelText: l10n.lnNameField)),
         Row(
           children: [
             Expanded(
@@ -237,25 +240,26 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
               child: TextField(
                 controller: _area,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Area *'),
+                decoration: InputDecoration(labelText: l10n.lnAreaField),
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(flex: 2, child: enumDropdown(label: 'Unit', value: _unit, values: areaUnits, onChanged: (v) => setState(() => _unit = v))),
+            Expanded(flex: 2, child: enumDropdown(context: context, label: l10n.lnUnitField, value: _unit, values: areaUnits, onChanged: (v) => setState(() => _unit = v))),
           ],
         ),
-        TextField(controller: _location, decoration: const InputDecoration(labelText: 'Location (village / tehsil / district)')),
-        TextField(controller: _survey, decoration: const InputDecoration(labelText: 'Khasra / survey number')),
+        TextField(controller: _location, decoration: InputDecoration(labelText: l10n.lnLocationField)),
+        TextField(controller: _survey, decoration: InputDecoration(labelText: l10n.lnSurveyField)),
         enumDropdown(
-          label: 'Tenure',
+          context: context,
+          label: l10n.lnTenureField,
           value: _tenure,
           values: const ['OWNED', 'LEASED_IN', 'LEASED_OUT', 'RENTED_OUT'],
           onChanged: (v) => setState(() => _tenure = v),
         ),
-        TextField(controller: _owner, decoration: const InputDecoration(labelText: 'Owner name (as on record)')),
-        TextField(controller: _use, decoration: const InputDecoration(labelText: 'Land use (e.g. wheat, fodder, orchard)')),
+        TextField(controller: _owner, decoration: InputDecoration(labelText: l10n.lnOwnerField)),
+        TextField(controller: _use, decoration: InputDecoration(labelText: l10n.lnUseField)),
         DateField(
-          label: 'Acquisition date',
+          label: l10n.adAcquisitionDate,
           value: _acquired,
           lastDate: DateTime.now(),
           onChanged: (d) => setState(() => _acquired = d),
@@ -265,18 +269,18 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
           DropdownButtonFormField<String?>(
             initialValue: _contactId,
             isExpanded: true,
-            decoration: InputDecoration(labelText: '${_tenure == 'LEASED_IN' ? 'Landlord' : 'Tenant'} (currently: ${widget.parcel.counterpartyName ?? 'none'})'),
+            decoration: InputDecoration(labelText: (_tenure == 'LEASED_IN' ? l10n.lnLandlordCurrent : l10n.lnTenantCurrent)(widget.parcel.counterpartyName ?? l10n.lnNoneName)),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Leave unchanged')),
+              DropdownMenuItem<String?>(value: null, child: Text(l10n.lnLeaveUnchanged)),
               for (final c in contacts) DropdownMenuItem<String?>(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
             ],
             onChanged: (v) => setState(() => _contactId = v),
           ),
-          DateField(label: 'Lease start', value: _leaseStart, onChanged: (d) => setState(() => _leaseStart = d), onCleared: () => setState(() => _leaseStart = null)),
-          DateField(label: 'Lease end', value: _leaseEnd, onChanged: (d) => setState(() => _leaseEnd = d), onCleared: () => setState(() => _leaseEnd = null)),
-          TextField(controller: _leaseTerms, maxLines: 2, decoration: const InputDecoration(labelText: 'Lease terms (rent, payment schedule)')),
+          DateField(label: l10n.lnLeaseStart, value: _leaseStart, onChanged: (d) => setState(() => _leaseStart = d), onCleared: () => setState(() => _leaseStart = null)),
+          DateField(label: l10n.lnLeaseEnd, value: _leaseEnd, onChanged: (d) => setState(() => _leaseEnd = d), onCleared: () => setState(() => _leaseEnd = null)),
+          TextField(controller: _leaseTerms, maxLines: 2, decoration: InputDecoration(labelText: l10n.lnLeaseTerms)),
         ],
-        TextField(controller: _notes, maxLines: 2, decoration: const InputDecoration(labelText: 'Notes')),
+        TextField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: l10n.commonNotes)),
       ],
     );
   }

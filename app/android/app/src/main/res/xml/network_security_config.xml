@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext (plain HTTP) is only ever allowed to localhost, for connecting to a
+  developer's own local backend during testing (e.g. via `adb reverse`, which
+  makes 127.0.0.1 on the phone reach the dev machine's backend over USB).
+  Everything else — including the real production API — must use HTTPS,
+  per the base config below.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- TEST BUILD ONLY: developer PC on the local Wi-Fi. Remove before any release. -->
+        <domain includeSubdomains="false">10.78.74.185</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

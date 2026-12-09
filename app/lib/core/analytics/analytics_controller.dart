@@ -52,6 +52,19 @@ class ReportSelectionController extends Notifier<ReportSelection> {
   void setFrom(DateTime? value) => state = state.copyWith(from: value, clearFrom: value == null);
   void setTo(DateTime? value) => state = state.copyWith(to: value, clearTo: value == null);
   void setAsOf(DateTime? value) => state = state.copyWith(asOf: value, clearAsOf: value == null);
+
+  /// Restores a full selection (report + dates) from a Saved Report's
+  /// `reportType`/`params` — reopening a saved report re-runs the exact
+  /// same query, never a stored snapshot of its figures.
+  void loadSelection(String report, Map<String, dynamic> params) {
+    DateTime? parseDate(String? value) => value == null ? null : DateTime.tryParse(value);
+    state = ReportSelection(
+      report: report,
+      from: parseDate(params['from'] as String?),
+      to: parseDate(params['to'] as String?),
+      asOf: parseDate(params['asOf'] as String?),
+    );
+  }
 }
 
 final reportResultProvider = FutureProvider<ReportResult>((ref) {
@@ -80,7 +93,7 @@ final dashboardTrendPeriodProvider = NotifierProvider<DashboardTrendPeriodContro
 
 class DashboardTrendPeriodController extends Notifier<DashboardTrendPeriod> {
   @override
-  DashboardTrendPeriod build() => DashboardTrendPeriod.thisMonth;
+  DashboardTrendPeriod build() => DashboardTrendPeriod.last3Months;
 
   void select(DashboardTrendPeriod period) => state = period;
 }

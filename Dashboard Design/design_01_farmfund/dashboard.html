@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAWLI SMART FARMS - Dashboard (3D)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A1A12;
+    --card-hi: #1C3026;
+    --card-mid: #111F18;
+    --card-lo: #09120D;
+    --gold: #D9B45B;
+    --gold-hi: #F3D585;
+    --gold-lo: #B08A2E;
+    --amber: #E8B84A;
+    --cream: #EFDDA8;
+    --text: #F2E9D0;
+    --text-muted: #C9BC95;
+    --radius: 14px;
+  }
+  html, body { background: var(--bg); }
+  body { font-family: 'Poppins', sans-serif; color: var(--text); margin: 0; }
+
+  /* Dark green-black textured background (#0A1A12 base + plaster noise) */
+  .frame {
+    width: 390px; max-width: 100%;
+    min-height: 844px;
+    margin: 0 auto;
+    position: relative;
+    background-color: var(--bg);
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .75  0 0 0 0 .6  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='c'><feTurbulence type='turbulence' baseFrequency='.012' numOctaves='5' seed='7'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .7  0 0 0 0 .55  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>"),
+      radial-gradient(circle at 50% 0%, rgba(217,180,91,0.07), transparent 55%),
+      radial-gradient(circle at 50% 100%, rgba(0,0,0,0.45), transparent 60%);
+    padding-bottom: 92px;
+    box-shadow: 0 0 0 1px rgba(217,180,91,0.18), 0 20px 60px rgba(0,0,0,0.7);
+  }
+
+  /* PURE 3D surface: gold border, deep shadow, glossy top highlight */
+  .d3 {
+    position: relative;
+    background: linear-gradient(180deg, var(--card-hi) 0%, var(--card-mid) 42%, var(--card-lo) 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
+    box-shadow:
+      0 8px 18px rgba(0,0,0,0.75),
+      0 0 0 1px rgba(0,0,0,0.6),
+      inset 0 1.5px 0 rgba(255,232,160,0.42),
+      inset 0 -3px 4px rgba(0,0,0,0.55),
+      inset 0 0 14px rgba(217,180,91,0.06);
+    transform: translateY(-1px);
+  }
+  .d3::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 46%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .d3 > * { position: relative; }
+  .d3-gold {
+    background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 48%, var(--gold-lo) 100%);
+    color: #0b0b0b;
+    border-color: #F7DE96;
+    box-shadow:
+      0 8px 18px rgba(0,0,0,0.75),
+      0 0 0 1px rgba(0,0,0,0.55),
+      inset 0 2px 0 rgba(255,255,255,0.7),
+      inset 0 -3px 3px rgba(90,60,0,0.5);
+  }
+  .d3-gold::before { background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0)); }
+  .ico { filter: drop-shadow(0 2px 1px rgba(0,0,0,0.85)) drop-shadow(0 -1px 0 rgba(255,235,170,0.5)); color: var(--gold-hi); }
+  .ico-dark { filter: drop-shadow(0 1px 0 rgba(255,255,255,0.55)); color: #1a1405; }
+  .gold-text { color: var(--gold); text-shadow: 0 2px 2px rgba(0,0,0,0.8), 0 -1px 0 rgba(255,235,170,0.28); }
+  .cream-text { color: var(--cream); text-shadow: 0 1px 1px rgba(0,0,0,0.8); }
+  .gold-line { height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  /* 3D spinning coin logo (real logo.png) */
+  .coin-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; perspective: 340px; }
+  .coin-wrap::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.6), transparent 70%); }
+  .coin { position: relative; width: 64px; height: 64px; transform-style: preserve-3d; animation: coin-spin 6s linear infinite; }
+  .coin-face, .coin-edge { position: absolute; inset: 0; border-radius: 50%; }
+  .coin-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; object-fit: cover; width: 64px; height: 64px;
+    box-shadow: 0 0 0 2px var(--gold), inset 0 1px 0 rgba(255,236,170,0.5); }
+  .coin-front { transform: translateZ(3px); }
+  .coin-back { transform: rotateY(180deg) translateZ(3px); }
+  .coin-edge { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi), var(--gold-lo)); }
+  @keyframes coin-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-goat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8C6 7 4.6 5 5 2.5M16 8c2-1 3.4-3 3-5.5"/><path d="M8 8h8l1.2 5-2.2 3v3l-3 2-3-2v-3l-2.2-3z"/><circle cx="10" cy="12" r=".6" fill="currentColor"/><circle cx="14" cy="12" r=".6" fill="currentColor"/><path d="M10.5 17h3"/></symbol>
+    <symbol id="i-wheat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9c-2.2-1-3-3-3-5 2.2 0 3 2 3 5zM12 9c2.2-1 3-3 3-5-2.2 0-3 2-3 5z"/><path d="M12 15c-2.2-1-3.2-3-3.2-5M12 15c2.2-1 3.2-3 3.2-5"/><path d="M12 20c-2-.8-3-2.6-3-4.4M12 20c2-.8 3-2.6 3-4.4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c2 .8 3 2.8 3 5.7"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="4" rx="1"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3z"/><path d="M9 8c0 3 3 6 6 6l1-2-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-cloudsun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 2v1.2M2 8h1.2M3.8 3.8l.9.9M12.2 3.8l-.9.9"/><path d="M8 20h9.5a3.5 3.5 0 000-7 4.5 4.5 0 00-8.6 1A3 3 0 008 20z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<main class="frame">
+
+  <!-- Status bar -->
+  <div class="flex items-center justify-between px-5 pt-2.5 pb-0.5 text-[12px] font-semibold" style="color:var(--text)">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5">
+      <svg width="16" height="11" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 6.5a14 14 0 0120 0"/><path d="M6 11a8.5 8.5 0 0112 0"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="24" height="11" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".6"/></svg>
+    </span>
+  </div>
+
+  <!-- HEADER (order locked): logo | title | Login | Search -->
+  <header class="flex items-center gap-1.5 px-4 pt-2">
+    <div class="coin-wrap" role="img" aria-label="Chawli Smart Farms logo">
+      <div class="coin">
+        <span class="coin-edge" style="transform:translateZ(-3px)"></span><span class="coin-edge" style="transform:translateZ(-1.5px)"></span><span class="coin-edge" style="transform:translateZ(0px)"></span><span class="coin-edge" style="transform:translateZ(1.5px)"></span><span class="coin-edge" style="transform:translateZ(3px)"></span>
+        <img class="coin-face coin-front" src="logo.png" alt="">
+        <img class="coin-face coin-back" src="logo.png" alt="">
+      </div>
+    </div>
+    <h1 class="gold-text flex-1 font-extrabold uppercase leading-[1.08] text-[19px] tracking-wide pl-1">Chawli<br>Smart Farms</h1>
+    <button class="d3 d3-gold self-start mt-1 flex items-center gap-1 font-bold text-[12px] px-2.5 h-[28px]" style="border-radius:9999px">
+      <svg width="15" height="15" class="ico-dark"><use href="#i-user"/></svg>Login
+    </button>
+    <button class="d3 flex items-center justify-center shrink-0" style="width:40px;height:40px;border-radius:10px" aria-label="Search">
+      <svg width="22" height="22" class="ico"><use href="#i-search"/></svg>
+    </button>
+  </header>
+
+  <!-- TOP TABS: 2 rows x 3, icon top, name bottom, 6px row gap -->
+  <nav class="grid grid-cols-3 gap-x-[10px] gap-y-[6px] px-4 mt-4" aria-label="Sections">
+    <button class="d3 d3-gold h-[84px] flex flex-col items-center justify-center gap-1 text-[13px] font-bold leading-tight">
+      <svg width="32" height="32" class="ico-dark"><use href="#i-goat"/></svg>Goat Farm</button>
+    <button class="d3 h-[84px] flex flex-col items-center justify-center gap-1 text-[13px] font-semibold leading-tight cream-text">
+      <svg width="32" height="32" class="ico"><use href="#i-wheat"/></svg>Agriculture</button>
+    <button class="d3 h-[84px] flex flex-col items-center justify-center gap-1 text-[12.5px] font-semibold leading-tight text-center cream-text">
+      <svg width="32" height="32" class="ico"><use href="#i-home"/></svg>Domestic<br>Management</button>
+    <button class="d3 h-[84px] flex flex-col items-center justify-center gap-1 text-[13px] font-semibold leading-tight cream-text">
+      <svg width="32" height="32" class="ico"><use href="#i-people"/></svg>Staff</button>
+    <button class="d3 h-[84px] flex flex-col items-center justify-center gap-1 text-[13px] font-semibold leading-tight cream-text">
+      <svg width="32" height="32" class="ico"><use href="#i-calc"/></svg>Calculator</button>
+    <button class="d3 h-[84px] flex flex-col items-center justify-center gap-1 text-[13px] font-semibold leading-tight cream-text">
+      <svg width="32" height="32" class="ico"><use href="#i-wa"/></svg>WhatsApp</button>
+  </nav>
+
+  <!-- NOTIFICATIONS: heading = bell icon + "Notifications" only -->
+  <section class="px-4 mt-4" aria-labelledby="notif-h">
+    <div class="d3 p-2.5">
+      <h2 id="notif-h" class="gold-text flex items-center gap-2 font-bold text-[15px] mb-2 pl-1">
+        <svg width="24" height="24" class="ico"><use href="#i-bell"/></svg>Notifications
+      </h2>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="d3 px-3 py-2"><div class="cream-text font-semibold text-[14px]">Goat Farm</div><div class="text-[10.5px] leading-snug mt-0.5" style="color:var(--text)">2 new vaccinations</div></div>
+        <div class="d3 px-3 py-2"><div class="cream-text font-semibold text-[14px]">Agriculture</div><div class="text-[10.5px] leading-snug mt-0.5" style="color:var(--text)">Crop spray scheduled tomorrow</div></div>
+        <div class="d3 px-3 py-2"><div class="cream-text font-semibold text-[14px]">Staff</div><div class="text-[10.5px] leading-snug mt-0.5" style="color:var(--text)">Leave request pending</div></div>
+        <div class="d3 px-3 py-2"><div class="cream-text font-semibold text-[14px]">Important</div><div class="text-[10.5px] leading-snug mt-0.5" style="color:var(--text)">Feed stock low</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANK MANAGEMENT -->
+  <section class="px-4 mt-3" aria-labelledby="bank-h">
+    <div class="d3 p-3">
+      <h2 id="bank-h" class="gold-text flex items-center gap-2 font-extrabold text-[16px] leading-tight pl-1">
+        <svg width="26" height="26" class="ico"><use href="#i-bank"/></svg>Bank Management
+      </h2>
+      <p class="text-[11px] font-medium mt-0.5 pl-10" style="color:var(--text-muted)">Bank Accounts Summary</p>
+      <div class="mt-2 space-y-1.5 px-1">
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-[15px] cream-text"><svg width="22" height="22" class="ico"><use href="#i-chip"/></svg>HDFC .... 1234</span>
+          <span class="font-bold text-[17px] cream-text">₹48,240</span></div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-[15px] cream-text"><svg width="22" height="22" class="ico"><use href="#i-pin"/></svg>SBI .... 8976</span>
+          <span class="font-bold text-[17px] cream-text">₹12,500</span></div>
+      </div>
+      <div class="gold-line my-2"></div>
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px]" style="color:var(--text-muted)">Total Balance</span>
+          <span class="d3 d3-gold inline-flex items-center font-extrabold text-[14px] px-3 h-[28px]" style="border-radius:9999px">₹60,740</span>
+        </div>
+        <button class="d3 d3-gold flex items-center gap-1 font-bold text-[12px] px-3 h-[28px]" style="border-radius:9999px">View Details
+          <svg width="14" height="14" class="ico-dark"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM 3 CARDS: one row -->
+  <section class="px-4 mt-3 grid grid-cols-3 gap-[10px]" aria-label="Weather, tips and shortcut">
+    <div class="d3 px-2 py-2.5 min-h-[104px] text-center flex flex-col items-center">
+      <svg width="32" height="32" class="ico"><use href="#i-cloudsun"/></svg>
+      <div class="gold-text font-bold text-[14px] mt-0.5">Weather</div>
+      <div class="text-[10px] leading-snug" style="color:var(--text)">28°C • Partly Cloudy</div>
+      <div class="text-[10px] leading-snug" style="color:var(--text)">Humidity 62%</div>
+    </div>
+    <div class="d3 px-2 py-2.5 min-h-[104px] text-center flex flex-col items-center">
+      <svg width="32" height="32" class="ico"><use href="#i-bulb"/></svg>
+      <div class="gold-text font-bold text-[14px] mt-0.5">Tips</div>
+      <div class="text-[10px] leading-snug" style="color:var(--text)">Winter fodder care</div>
+      <div class="text-[10px] leading-snug" style="color:var(--text)">Feed more dry hay</div>
+    </div>
+    <div class="d3 px-2 py-2.5 min-h-[104px] text-center flex flex-col items-center">
+      <svg width="32" height="32" class="ico"><use href="#i-bolt"/></svg>
+      <div class="gold-text font-bold text-[14px] mt-0.5">Shortcut</div>
+      <div class="text-[10px] leading-snug" style="color:var(--text)">Add Expense</div>
+      <div class="text-[10px] leading-snug flex items-center justify-center gap-1" style="color:var(--text)">Quick entry
+        <svg width="10" height="10" style="color:var(--gold-hi)"><use href="#i-arrow"/></svg></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION: fixed, EXACTLY 6 tabs -->
+  <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[390px] max-w-full z-50 grid grid-cols-6 gap-1 px-1.5 pt-1.5 pb-2"
+       style="background:linear-gradient(180deg,#1C3326,#0C1912);border-top:2px solid var(--gold);border-radius:18px 18px 0 0;box-shadow:0 -8px 20px rgba(0,0,0,0.65), inset 0 1.5px 0 rgba(255,232,160,0.45)"
+       aria-label="Main navigation">
+    <a class="d3 d3-gold flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-bold" style="border-radius:12px">
+      <svg width="22" height="22" class="ico-dark"><use href="#i-home"/></svg>Home</a>
+    <a class="flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-medium cream-text">
+      <svg width="22" height="22" class="ico"><use href="#i-goat"/></svg>Farm</a>
+    <a class="flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-medium cream-text">
+      <svg width="22" height="22" class="ico"><use href="#i-sparkle"/></svg>AI</a>
+    <a class="flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-medium cream-text">
+      <svg width="22" height="22" class="ico"><use href="#i-bank"/></svg>Bank</a>
+    <a class="flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-medium cream-text">
+      <svg width="22" height="22" class="ico"><use href="#i-bell"/></svg>Alerts</a>
+    <a class="flex flex-col items-center justify-center gap-0.5 h-[52px] text-[12px] font-medium cream-text">
+      <svg width="22" height="22" class="ico"><use href="#i-gear"/></svg>Settings</a>
+  </nav>
+
+</main>
+</body>
+</html>

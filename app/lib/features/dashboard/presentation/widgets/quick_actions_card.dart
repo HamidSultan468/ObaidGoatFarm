@@ -1,19 +1,25 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_error.dart';
+import '../../../../core/api/secure_storage_provider.dart';
 import '../../../../core/backup/backup.dart';
-import '../../../../core/workspace/workspace_controller.dart';
+import '../../../../core/l10n/l10n_context.dart';
 import '../../../accounts/presentation/widgets/record_transaction_dialog.dart';
+import '../../../crops/presentation/crops_screen.dart';
+import '../../../goat_farm/presentation/widgets/animal_dialogs.dart';
+import '../../../staff/presentation/widgets/invite_member_dialog.dart';
+import '../../../../core/theme/chawli_theme.dart';
+import '../../../../core/widgets/chawli_3d.dart';
 
-/// Quick-action tiles on the dashboard. Every tile is backed by a real,
-/// already-built feature — the reference mockup also shows a calculator
-/// and a voice-command tile, neither of which exists anywhere in this app
-/// (no calculator feature, voice notes are explicitly not built — see
-/// AI_AUTOMATION.md), so they are deliberately left out rather than added
-/// as non-functional buttons.
+/// Quick-action tiles on the dashboard (and behind the phone bar's "+").
+/// Every tile is backed by a real, already-built feature — the reference
+/// mockup's voice-command tile is not built anywhere in this app (see
+/// AI_AUTOMATION.md), so it is deliberately left out rather than added as a
+/// non-functional button.
+const _orderKey = 'quick_actions_order';
+
 class QuickActionsCard extends ConsumerStatefulWidget {
   const QuickActionsCard({super.key, required this.workspaceId});
 
@@ -25,16 +31,35 @@ class QuickActionsCard extends ConsumerStatefulWidget {
 
 class _QuickActionsCardState extends ConsumerState<QuickActionsCard> {
   bool _backingUp = false;
+  bool _arranging = false;
+  List<String> _order = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(secureStorageProvider).read(_orderKey).then((saved) {
+      if (mounted && saved != null) setState(() => _order = saved.split(',').where((e) => e.isNotEmpty).toList());
+    });
+  }
+
+  void _move(String draggedId, String targetId, List<String> currentIds) {
+    if (draggedId == targetId) return;
+    final ids = [...currentIds]..remove(draggedId);
+    ids.insert(ids.indexOf(targetId), draggedId);
+    setState(() => _order = ids);
+    ref.read(secureStorageProvider).write(_orderKey, ids.join(','));
+  }
 
   Future<void> _backUpNow() async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _backingUp = true);
     try {
       await ref.read(backupRepositoryProvider).create(widget.workspaceId);
       refreshBackups(ref);
-      messenger.showSnackBar(const SnackBar(content: Text('Backup completed.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.backupCompleted)));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not back up right now.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.couldNotBackUp))));
     } finally {
       if (mounted) setState(() => _backingUp = false);
     }
@@ -42,40 +67,57 @@ class _QuickActionsCardState extends ConsumerState<QuickActionsCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tiles = [
       _QuickAction(
+        id: 'income',
         icon: Icons.arrow_downward_rounded,
-        color: const Color(0xFF22A559),
-        label: 'New Income',
+        label: l10n.qaNewIncome,
         onTap: () => showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.income)),
       ),
       _QuickAction(
+        id: 'expense',
         icon: Icons.arrow_upward_rounded,
-        color: const Color(0xFFE5484D),
-        label: 'New Expense',
+        label: l10n.qaNewExpense,
         onTap: () => showDialog<void>(context: context, builder: (_) => const RecordTransactionDialog(kind: TransactionKind.expense)),
       ),
       _QuickAction(
+        id: 'goat',
+        icon: Icons.pets_rounded,
+        label: l10n.qaAddGoat,
+        onTap: () => showDialog<void>(context: context, builder: (_) => const AddAnimalDialog()),
+      ),
+      _QuickAction(
+        id: 'crop',
+        icon: Icons.grass_rounded,
+        label: l10n.qaAddCrop,
+        onTap: () => showDialog<void>(context: context, builder: (_) => const AddCropDialog()),
+      ),
+      _QuickAction(
+        id: 'scan',
         icon: Icons.document_scanner_rounded,
-        color: const Color(0xFF8B5CF6),
-        label: 'Scan Receipt',
+        label: l10n.qaScanDocument,
         onTap: () => context.go('/ai-assistant'),
       ),
-      _QuickAction(icon: Icons.insights_rounded, color: const Color(0xFF3B82F6), label: 'Reports', onTap: () => context.go('/reports')),
+      _QuickAction(id: 'calc', icon: Icons.calculate_rounded, label: l10n.navCalculator, onTap: () => context.go('/calculator')),
+      _QuickAction(id: 'reports', icon: Icons.insights_rounded, label: l10n.navReports, onTap: () => context.go('/reports')),
       _QuickAction(
+        id: 'invite',
         icon: Icons.person_add_alt_rounded,
-        color: const Color(0xFFF59E0B),
-        label: 'Invite Member',
-        onTap: () => _showInviteDialog(context, ref),
+        label: l10n.qaInviteMember,
+        onTap: () => showInviteMemberDialog(context, ref, widget.workspaceId),
       ),
       _QuickAction(
+        id: 'backup',
         icon: Icons.cloud_upload_rounded,
-        color: const Color(0xFF2F6FED),
-        label: 'Backup Now',
+        label: l10n.qaBackupNow,
         onTap: _backingUp ? null : _backUpNow,
         busy: _backingUp,
       ),
     ];
+
+    final byId = {for (final t in tiles) t.id: t};
+    final orderedIds = [..._order.where(byId.containsKey), ...byId.keys.where((id) => !_order.contains(id))];
 
     return Card(
       child: Padding(
@@ -85,90 +127,48 @@ class _QuickActionsCardState extends ConsumerState<QuickActionsCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.bolt_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
+                const Chawli3DIcon(Icons.bolt_rounded, size: 22),
                 const SizedBox(width: 10),
-                Text('Quick Actions', style: Theme.of(context).textTheme.titleMedium),
+                Expanded(child: Text(l10n.quickActions, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: ChawliColors.goldHi, fontWeight: FontWeight.w700))),
+                TextButton.icon(
+                  onPressed: () => setState(() => _arranging = !_arranging),
+                  icon: Icon(_arranging ? Icons.check_rounded : Icons.open_with_rounded, size: 18),
+                  label: Text(_arranging ? l10n.dbArrangeDone : l10n.dbArrange),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 3,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.05,
-              children: tiles,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showInviteDialog(BuildContext context, WidgetRef ref) async {
-    final emailController = TextEditingController();
-    var role = 'STAFF';
-    String? errorMessage;
-    var isSubmitting = false;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
-          title: const Text('Invite a member'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (errorMessage != null) ...[
-                Text(errorMessage!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error)),
-                const SizedBox(height: 8),
-              ],
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: role,
-                decoration: const InputDecoration(labelText: 'Role'),
-                items: const [
-                  DropdownMenuItem(value: 'ADMIN', child: Text('Admin')),
-                  DropdownMenuItem(value: 'MANAGER', child: Text('Manager')),
-                  DropdownMenuItem(value: 'STAFF', child: Text('Staff')),
-                  DropdownMenuItem(value: 'VIEWER', child: Text('Viewer')),
-                ],
-                onChanged: (value) => setState(() => role = value ?? role),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: isSubmitting
-                  ? null
-                  : () async {
-                      setState(() => isSubmitting = true);
-                      try {
-                        await ref
-                            .read(workspaceRepositoryProvider)
-                            .inviteMember(workspaceId: widget.workspaceId, email: emailController.text.trim(), role: role);
-                        if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-                      } on DioException catch (error) {
-                        final data = error.response?.data;
-                        setState(() {
-                          isSubmitting = false;
-                          errorMessage = data is Map && data['message'] is String
-                              ? data['message'] as String
-                              : 'Could not send the invite.';
-                        });
-                      }
-                    },
-              child: isSubmitting
-                  ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Invite'),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, box) {
+                final columns = box.maxWidth < 300 ? 2 : 3;
+                final width = (box.maxWidth - 12 * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final id in orderedIds)
+                      SizedBox(
+                        width: width,
+                        height: _tileHeight,
+                        child: _arranging
+                            ? DragTarget<String>(
+                                onWillAcceptWithDetails: (d) => d.data != id,
+                                onAcceptWithDetails: (d) => _move(d.data, id, orderedIds),
+                                builder: (context, candidates, _) => Draggable<String>(
+                                  data: id,
+                                  feedback: Material(color: Colors.transparent, child: SizedBox(width: width, height: _tileHeight, child: Opacity(opacity: 0.85, child: byId[id]!.asTile(context, arranging: true)))),
+                                  childWhenDragging: Opacity(opacity: 0.3, child: byId[id]!.asTile(context, arranging: true)),
+                                  child: DecoratedBox(
+                                    decoration: candidates.isEmpty ? const BoxDecoration() : BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2)),
+                                    child: byId[id]!.asTile(context, arranging: true),
+                                  ),
+                                ),
+                              )
+                            : byId[id]!.asTile(context),
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -177,41 +177,44 @@ class _QuickActionsCardState extends ConsumerState<QuickActionsCard> {
   }
 }
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.color, required this.label, required this.onTap, this.busy = false});
+/// Room for a 26px icon and a two-line label (also in Urdu, which needs
+/// taller lines).
+const double _tileHeight = 104;
 
+/// One tile. Neutral surface; only the icon carries the action's colour.
+class _QuickAction {
+  const _QuickAction({required this.id, required this.icon, required this.label, required this.onTap, this.busy = false});
+
+  final String id;
   final IconData icon;
-  final Color color;
   final String label;
   final VoidCallback? onTap;
   final bool busy;
 
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              busy
-                  ? SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: color))
-                  : Icon(icon, color: color, size: 22),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
-              ),
-            ],
-          ),
+  Widget asTile(BuildContext context, {bool arranging = false}) {
+    // Raised leather tile with a gold rim and a 3D gold icon, the same
+    // surface as the dashboard's module tiles.
+    return Chawli3D(
+      radius: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      onTap: arranging || onTap == null ? null : onTap,
+      semanticLabel: label,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            busy
+                ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                : Chawli3DIcon(arranging ? Icons.drag_indicator_rounded : icon, size: 26),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ChawliColors.cream, height: 1.25),
+            ),
+          ],
         ),
       ),
     );

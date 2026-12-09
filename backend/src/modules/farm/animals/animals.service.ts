@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, PreconditionFailedException } from '@nestjs/common';
 import { versionMatches } from '../../../common/idempotency/idempotency.util.js';
-import { Prisma, type AnimalSex } from '@prisma/client';
+import { Prisma, type AnimalSex, type HealthRecordType } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { computeProfitability } from '../../accounting/reports/tagged-profitability.util.js';
 import type { CreateAnimalDto, ListAnimalsQueryDto, RecordExitDto, UpdateAnimalDto } from './dto/animal.dto.js';
@@ -131,6 +131,15 @@ export class AnimalsService {
     });
   }
 
+  /** Every health record across the whole workspace (not just one animal), optionally filtered by type — backs the Vaccinations/Treatments/Deworming/etc. farm-wide views. */
+  async listAllHealthRecords(workspaceId: string, type?: HealthRecordType) {
+    return this.prisma.animalHealthRecord.findMany({
+      where: { workspaceId, ...(type ? { type } : {}) },
+      include: { animal: { select: PARENT_SELECT } },
+      orderBy: { recordDate: 'desc' },
+    });
+  }
+
   async addHealthRecord(workspaceId: string, animalId: string, userId: string, dto: CreateHealthRecordDto) {
     await this.requireAnimal(workspaceId, animalId);
     const recordDate = new Date(dto.recordDate);
@@ -152,6 +161,31 @@ export class AnimalsService {
         createdByUserId: userId,
       },
     });
+  }
+
+  /**
+   * Removes an animal that was entered by mistake. An animal that has money
+   * recorded against it (posted entries are immutable), breeding history,
+   * offspring or documents cannot be deleted — mark it sold / deceased instead,
+   * which keeps its full history. Its own health, weight and milk records go with it.
+   */
+  async remove(workspaceId: string, animalId: string) {
+    await this.requireAnimal(workspaceId, animalId);
+    const [journal, breedings, offspring, attachments] = await Promise.all([
+      this.prisma.journalEntry.count({ where: { animalId } }),
+      this.prisma.breedingRecord.count({ where: { OR: [{ damId: animalId }, { sireId: animalId }] } }),
+      this.prisma.animal.count({ where: { OR: [{ damId: animalId }, { sireId: animalId }] } }),
+      this.prisma.attachment.count({ where: { workspaceId, module: 'ANIMAL', recordId: animalId } }),
+    ]);
+    if (journal + breedings + offspring + attachments > 0) {
+      throw new ConflictException('This animal has transactions, breeding records, offspring or documents, so it cannot be deleted. Mark it sold or deceased instead.');
+    }
+    await this.prisma.$transaction([
+      this.prisma.animalHealthRecord.deleteMany({ where: { animalId } }),
+      this.prisma.animalWeightRecord.deleteMany({ where: { animalId } }),
+      this.prisma.milkRecord.deleteMany({ where: { animalId } }),
+      this.prisma.animal.delete({ where: { id: animalId } }),
+    ]);
   }
 
   async deleteHealthRecord(workspaceId: string, animalId: string, recordId: string) {

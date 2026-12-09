@@ -51,12 +51,24 @@ class ApiClient {
   late final Dio _dio;
   final TokenStorage _tokenStorage;
 
+  /// Called once when the server has genuinely rejected the stored session
+  /// (refresh token expired or revoked), so the app can sign in again / show login.
+  void Function()? onSessionExpired;
+
+  /// The refresh in flight, shared by every request that gets a 401 at the
+  /// same moment. Refresh tokens rotate: if two requests each refreshed with
+  /// the same token, the second would be treated as token reuse and the whole
+  /// session would be revoked.
+  Future<bool>? _refreshing;
+
   Dio get raw => _dio;
 
   bool _isAuthEndpoint(String path) =>
       path.contains('/auth/login') || path.contains('/auth/refresh') || path.contains('/auth/register');
 
-  Future<bool> _tryRefresh() async {
+  Future<bool> _tryRefresh() => _refreshing ??= _refreshOnce().whenComplete(() => _refreshing = null);
+
+  Future<bool> _refreshOnce() async {
     final refreshToken = await _tokenStorage.read(_refreshTokenKey);
     if (refreshToken == null) {
       return false;
@@ -69,8 +81,13 @@ class ApiClient {
         refreshToken: response.data['refreshToken'] as String,
       );
       return true;
-    } on DioException {
-      await clearTokens();
+    } on DioException catch (error) {
+      // Only a real answer from the server ends the session. A network
+      // failure (no response) keeps the tokens so the next request can retry.
+      if (error.response != null) {
+        await clearTokens();
+        onSessionExpired?.call();
+      }
       return false;
     }
   }

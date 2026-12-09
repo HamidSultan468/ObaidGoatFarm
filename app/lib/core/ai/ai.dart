@@ -2,12 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../accounting/accounting_controller.dart';
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// Claude models offered in settings (the server accepts any `claude-*` id).
 const aiModelChoices = {
   'claude-opus-5-5': 'Claude Opus 5.5 (most capable)',
   'claude-sonnet-5-5': 'Claude Sonnet 5.5 (faster, lower cost)',
   'claude-haiku-5-5': 'Claude Haiku 5.5 (fastest, lowest cost)',
+};
+
+/// A model's name and short description in the user's language.
+String aiModelLabel(AppLocalizations l, String id) => switch (id) {
+  'claude-opus-5-5' => l.aiModelOpus,
+  'claude-sonnet-5-5' => l.aiModelSonnet,
+  'claude-haiku-5-5' => l.aiModelHaiku,
+  _ => aiModelChoices[id] ?? id,
 };
 
 class RecordDraft {

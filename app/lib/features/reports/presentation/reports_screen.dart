@@ -6,12 +6,17 @@ import '../../../core/accounting/accounting_controller.dart' show requireWorkspa
 import '../../../core/analytics/analytics_controller.dart';
 import '../../../core/analytics/analytics_format.dart';
 import '../../../core/analytics/analytics_models.dart';
+import '../../../core/analytics/report_texts.dart';
+import '../../../core/l10n/active_locale.dart';
 import '../../../core/api/api_error.dart';
+import '../../../core/saved_reports/saved_reports.dart';
 import '../../../core/theme/app_brand_colors.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/monthly_trend_chart.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
-const _exportFormats = {'csv': 'CSV', 'xlsx': 'Excel', 'pdf': 'PDF'};
+const _exportFormats = ['csv', 'xlsx', 'pdf'];
 const _exportMimeTypes = {
   'csv': 'text/csv',
   'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -33,6 +38,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   String? _exportingFormat;
 
   Future<void> _export(String format) async {
+    final l10n = context.l10n;
     final selection = ref.read(reportSelectionProvider);
     final query = selection.toQuery();
     final messenger = ScaffoldMessenger.of(context);
@@ -44,7 +50,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       final stamp = DateTime.now().toIso8601String().substring(0, 10);
       await FilePicker.saveFile(fileName: '${selection.report}-$stamp.$format', bytes: bytes, mimeType: _exportMimeTypes[format]!);
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not export the report.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.rpExportFailed))));
     } finally {
       if (mounted) setState(() => _exportingFormat = null);
     }
@@ -71,15 +77,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Reports & Analytics', style: Theme.of(context).textTheme.headlineSmall),
+          Text(context.l10n.rpScreenTitle, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           Expanded(
             child: availableAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text('Could not load the report list: $error')),
+              error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.rpListFailed), onRetry: () => ref.invalidate(availableReportsProvider), busy: availableAsync.isLoading),
               data: (available) {
                 if (available.isEmpty) {
-                  return const Center(child: Text('No reports are available for your role yet.'));
+                  return Center(child: Text(context.l10n.rpNoneAvailable));
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,6 +118,9 @@ class _FilterBar extends ConsumerWidget {
     final showAsOf = reportsWithAsOf.contains(selection.report);
     final showRange = !showAsOf && !reportsWithNoDateParam.contains(selection.report);
 
+    return LayoutBuilder(builder: (context, constraints) {
+    // On a phone each field takes the full width instead of a fixed 200-260.
+    double fieldWidth(double wide) => constraints.maxWidth < 600 ? constraints.maxWidth : wide;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -120,14 +129,14 @@ class _FilterBar extends ConsumerWidget {
           runSpacing: 12,
           children: [
             SizedBox(
-              width: 260,
+              width: fieldWidth(260),
               child: DropdownButtonFormField<String>(
                 initialValue: selection.report,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Report'),
+                decoration: InputDecoration(labelText: context.l10n.rpReportField),
                 items: [
                   for (final id in available)
-                    DropdownMenuItem(value: id, child: Text(reportLabels[id] ?? id, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: id, child: Text(reportNameLabel(context.l10n, id), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) {
                   if (value != null) controller.selectReport(value);
@@ -135,15 +144,15 @@ class _FilterBar extends ConsumerWidget {
               ),
             ),
             if (showAsOf)
-              SizedBox(width: 200, child: DateField(label: 'As of', value: selection.asOf, onChanged: controller.setAsOf)),
+              SizedBox(width: fieldWidth(200), child: DateField(label: context.l10n.rpAsOf, value: selection.asOf, onChanged: controller.setAsOf)),
             if (showRange) ...[
               SizedBox(
-                width: 200,
-                child: DateField(label: 'From', value: selection.from, onChanged: controller.setFrom, onCleared: () => controller.setFrom(null)),
+                width: fieldWidth(200),
+                child: DateField(label: context.l10n.rpFrom, value: selection.from, onChanged: controller.setFrom, onCleared: () => controller.setFrom(null)),
               ),
               SizedBox(
-                width: 200,
-                child: DateField(label: 'To', value: selection.to, onChanged: controller.setTo, onCleared: () => controller.setTo(null)),
+                width: fieldWidth(200),
+                child: DateField(label: context.l10n.rpTo, value: selection.to, onChanged: controller.setTo, onCleared: () => controller.setTo(null)),
               ),
             ],
           ],
@@ -153,17 +162,27 @@ class _FilterBar extends ConsumerWidget {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            for (final entry in _exportFormats.entries)
+            for (final format in _exportFormats)
               OutlinedButton.icon(
-                onPressed: exportingFormat == null ? () => onExport(entry.key) : null,
+                onPressed: exportingFormat == null ? () => onExport(format) : null,
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: Text(entry.value),
+                label: Text(switch (format) {
+                  'xlsx' => context.l10n.rpFormatExcel,
+                  'csv' => context.l10n.rpFormatCsv,
+                  _ => context.l10n.rpFormatPdf,
+                }),
               ),
             if (exportingFormat != null) const Padding(padding: EdgeInsets.all(8), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+            OutlinedButton.icon(
+              onPressed: () => showDialog<void>(context: context, builder: (_) => _SaveReportDialog(selection: selection)),
+              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+              label: Text(context.l10n.rpSaveThis),
+            ),
           ],
         ),
       ],
     );
+    });
   }
 }
 
@@ -177,12 +196,12 @@ class _ReportBody extends ConsumerWidget {
 
     return resultAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text('Could not load this report: $error')),
+      error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.rpLoadFailed), onRetry: () => ref.invalidate(reportResultProvider), busy: resultAsync.isLoading),
       data: (result) {
         final trend = reportId == 'financial-summary' ? result.data['trend'] as List<dynamic>? : null;
         return ListView(
           children: [
-            Text(result.document.period, style: Theme.of(context).textTheme.bodyMedium),
+            Text(reportPeriodLabel(context.l10n, result.document.period), style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 16),
             if (trend != null && trend.isNotEmpty) ...[_TrendChart(trend: trend.cast<Map<String, dynamic>>()), const SizedBox(height: 16)],
             for (final section in result.document.sections) _ReportSectionCard(section: section),
@@ -206,24 +225,24 @@ class _ReportSectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(section.title, style: Theme.of(context).textTheme.titleMedium),
+            Text(reportText(context.l10n, section.title), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             if (section.rows.isEmpty && section.totals == null)
-              const Text('No data for this period.')
+              Text(context.l10n.rpNoDataPeriod)
             else
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
-                  columns: [for (final c in section.columns) DataColumn(label: Text(c.label), numeric: isNumericReportCell(c.type))],
+                  columns: [for (final c in section.columns) DataColumn(label: Text(reportText(context.l10n, c.label)), numeric: isNumericReportCell(c.type))],
                   rows: [
                     for (final row in section.rows)
-                      DataRow(cells: [for (final c in section.columns) DataCell(Text(formatReportCell(row[c.key], c.type)))]),
+                      DataRow(cells: [for (final c in section.columns) DataCell(Text(reportCellText(context.l10n, c.key, c.type, row[c.key], formatReportCell(row[c.key], c.type))))]),
                     if (section.totals != null)
                       DataRow(
                         color: WidgetStateProperty.all(Theme.of(context).colorScheme.surfaceContainerHighest),
                         cells: [
                           for (final c in section.columns)
-                            DataCell(Text(formatReportCell(section.totals![c.key], c.type), style: const TextStyle(fontWeight: FontWeight.w700))),
+                            DataCell(Text(reportCellText(context.l10n, c.key, c.type, section.totals![c.key], formatReportCell(section.totals![c.key], c.type)), style: const TextStyle(fontWeight: FontWeight.w700))),
                         ],
                       ),
                   ],
@@ -252,13 +271,13 @@ class _TrendChart extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('Monthly trend', style: Theme.of(context).textTheme.titleMedium),
+                Text(context.l10n.rpMonthlyTrend, style: Theme.of(context).textTheme.titleMedium),
                 const Spacer(),
-                TrendLegend(color: brand.income, label: 'Income'),
+                TrendLegend(color: brand.income, label: context.l10n.rpIncome),
                 const SizedBox(width: 12),
-                TrendLegend(color: brand.expense, label: 'Expenses'),
+                TrendLegend(color: brand.expense, label: context.l10n.rpExpenses),
                 const SizedBox(width: 12),
-                TrendLegend(color: brand.profit, label: 'Net'),
+                TrendLegend(color: brand.profit, label: context.l10n.rpNet),
               ],
             ),
             const SizedBox(height: 16),
@@ -266,6 +285,51 @@ class _TrendChart extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SaveReportDialog extends ConsumerStatefulWidget {
+  const _SaveReportDialog({required this.selection});
+  final ReportSelection selection;
+
+  @override
+  ConsumerState<_SaveReportDialog> createState() => _SaveReportDialogState();
+}
+
+class _SaveReportDialogState extends ConsumerState<_SaveReportDialog> {
+  late final _name = TextEditingController(text: reportNameLabel(currentL10n(), widget.selection.report));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final workspaceId = requireWorkspaceIdFromWidget(ref);
+    return AlertDialog(
+      title: Text(l10n.rpSaveThis),
+      content: TextField(controller: _name, autofocus: true, decoration: InputDecoration(labelText: l10n.commonName)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
+        FilledButton(
+          onPressed: () async {
+            final navigator = Navigator.of(context);
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              await ref.read(savedReportsRepositoryProvider).create(
+                workspaceId,
+                name: _name.text.trim().isEmpty ? reportNameLabel(l10n, widget.selection.report) : _name.text.trim(),
+                reportType: widget.selection.report,
+                params: widget.selection.toQuery(),
+              );
+              ref.invalidate(savedReportsProvider);
+              navigator.pop();
+              messenger.showSnackBar(SnackBar(content: Text(l10n.rpSaved)));
+            } catch (error) {
+              messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.rpSaveFailed))));
+            }
+          },
+          child: Text(l10n.commonSave),
+        ),
+      ],
     );
   }
 }

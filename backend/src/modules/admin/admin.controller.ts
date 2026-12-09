@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { AuditAction } from '../../common/decorators/audit-action.decorator.js';
 import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
 import { GlobalRoles } from '../../common/decorators/global-roles.decorator.js';
@@ -6,6 +6,7 @@ import { GlobalRolesGuard } from '../../common/guards/global-roles.guard.js';
 import { MfaRequiredGuard } from '../../common/guards/mfa-required.guard.js';
 import { AdminService } from './admin.service.js';
 import { UpdateActiveStatusDto } from './dto/update-active-status.dto.js';
+import { UpdateFeatureFlagDto } from './dto/update-feature-flag.dto.js';
 import { UpdateGlobalRoleDto } from './dto/update-global-role.dto.js';
 
 /**
@@ -61,6 +62,28 @@ export class AdminController {
     @CurrentUser() actingUser: AuthenticatedUser,
   ) {
     return this.adminService.setUserGlobalRole(userId, dto.globalRole as 'ADMIN' | 'USER', actingUser.userId);
+  }
+
+  /** Generates a fresh one-time password-reset code for this user, returned in plaintext once — for the admin to read out when there's no email service configured. */
+  @Post('users/:userId/password-reset-code')
+  @UseGuards(MfaRequiredGuard)
+  @GlobalRoles('SUPER_ADMIN_OWNER')
+  @AuditAction('admin.user.generatePasswordResetCode')
+  async generatePasswordResetCode(@Param('userId') userId: string) {
+    return this.adminService.generatePasswordResetCode(userId);
+  }
+
+  @Get('workspaces/:workspaceId/feature-flags')
+  async listFeatureFlags(@Param('workspaceId') workspaceId: string) {
+    return this.adminService.listFeatureFlags(workspaceId);
+  }
+
+  @Patch('workspaces/:workspaceId/feature-flags/:key')
+  @UseGuards(MfaRequiredGuard)
+  @GlobalRoles('SUPER_ADMIN_OWNER')
+  @AuditAction('admin.workspace.setFeatureFlag')
+  async setFeatureFlag(@Param('workspaceId') workspaceId: string, @Param('key') key: string, @Body() dto: UpdateFeatureFlagDto) {
+    return this.adminService.setFeatureFlag(workspaceId, key, dto.enabled);
   }
 
   /** Platform-wide system log (every workspace, not just the caller's own) — read access only, same role gate as the rest of this controller. */

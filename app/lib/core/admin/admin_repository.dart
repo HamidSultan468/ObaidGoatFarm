@@ -32,4 +32,18 @@ class AdminRepository {
     final response = await _apiClient.raw.get('/admin/logs', queryParameters: {'limit': 200, if (action != null && action.isNotEmpty) 'action': action});
     return (response.data as List).map((json) => SystemLogEntry.fromJson(json as Map<String, dynamic>)).toList();
   }
+
+  Future<PasswordResetCodeResult> generatePasswordResetCode(String userId) async {
+    final response = await _apiClient.raw.post('/admin/users/$userId/password-reset-code');
+    return PasswordResetCodeResult.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<List<FeatureFlag>> listFeatureFlags(String workspaceId) async {
+    final response = await _apiClient.raw.get('/admin/workspaces/$workspaceId/feature-flags');
+    return (response.data as List).map((json) => FeatureFlag.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> setFeatureFlag(String workspaceId, String key, bool enabled) async {
+    await _apiClient.raw.patch('/admin/workspaces/$workspaceId/feature-flags/$key', data: {'enabled': enabled});
+  }
 }

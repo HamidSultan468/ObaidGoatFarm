@@ -11,15 +11,25 @@ describe('sniffMimeType', () => {
     expect(sniffMimeType(Buffer.from('%PDF-1.7\n'))).toBe('application/pdf');
   });
 
-  it('rejects executables, HTML/SVG (script carriers) and empty files', () => {
-    expect(sniffMimeType(Buffer.from('MZ\x90\x00'))).toBeNull();
-    expect(sniffMimeType(Buffer.from('<html><script>'))).toBeNull();
-    expect(sniffMimeType(Buffer.from('<svg xmlns='))).toBeNull();
+  it('rejects binary garbage and empty files', () => {
+    expect(sniffMimeType(bytes(0x4d, 0x5a, 0x90, 0x00, 0xff, 0xfe, 0x01, 0x02))).toBeNull();
     expect(sniffMimeType(Buffer.alloc(0))).toBeNull();
   });
 
   it('rejects a RIFF file that is not WEBP (e.g. WAV)', () => {
     expect(sniffMimeType(Buffer.concat([Buffer.from('RIFF'), bytes(0, 0, 0, 0), Buffer.from('WAVE')]))).toBeNull();
+  });
+
+  it('accepts genuine plain text, including a voice-note transcript (never executed — always served as text/plain + nosniff)', () => {
+    expect(sniffMimeType(Buffer.from('Vaccinated 3 goats today, cost 1500 rupees.'))).toBe('text/plain');
+    // Looks like HTML/SVG, but it's still just text: safe as text/plain since the browser never
+    // sniffs the Content-Type away from it (DocumentsController.download sets nosniff).
+    expect(sniffMimeType(Buffer.from('<html><script>alert(1)</script>'))).toBe('text/plain');
+    expect(sniffMimeType(Buffer.from('<svg xmlns='))).toBe('text/plain');
+  });
+
+  it('rejects text with embedded control/null bytes (not genuinely plain text)', () => {
+    expect(sniffMimeType(Buffer.from('safe text\u0000hidden binary'))).toBeNull();
   });
 });
 

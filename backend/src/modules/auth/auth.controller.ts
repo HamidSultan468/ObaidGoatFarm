@@ -4,12 +4,17 @@ import { AuditAction } from '../../common/decorators/audit-action.decorator.js';
 import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
 import { Public } from '../../common/decorators/public.decorator.js';
 import { AuthService } from './auth.service.js';
+import { ChangeEmailDto } from './dto/change-email.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { MfaLoginDto } from './dto/mfa-login.dto.js';
 import { MfaVerifyDto } from './dto/mfa-verify.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { RequestPasswordResetDto } from './dto/request-password-reset.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { MfaService } from './mfa.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 
 function header(request: Request, name: string): string | undefined {
   const value = request.headers[name];
@@ -30,6 +35,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly mfaService: MfaService,
+    private readonly passwordResetService: PasswordResetService,
   ) {}
 
   /** Lets a client holding a still-valid access token restore its session
@@ -94,6 +100,36 @@ export class AuthController {
   @AuditAction('auth.mfa.disable')
   async mfaDisable(@CurrentUser() user: AuthenticatedUser, @Body() dto: MfaVerifyDto): Promise<void> {
     await this.mfaService.disable(user.userId, dto.code);
+  }
+
+  /** Always responds the same way (204) whether or not the email exists — never reveals account existence. If SMTP isn't configured on this deployment, a Super Admin generates the code instead (Admin Console). */
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @AuditAction('auth.password.requestReset')
+  async forgotPassword(@Body() dto: RequestPasswordResetDto): Promise<void> {
+    await this.passwordResetService.requestReset(dto.email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @AuditAction('auth.password.reset')
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<void> {
+    await this.passwordResetService.resetPassword(dto.email, dto.code, dto.newPassword);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @AuditAction('auth.password.change')
+  async changePassword(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChangePasswordDto): Promise<void> {
+    await this.passwordResetService.changePassword(user.userId, dto.currentPassword, dto.newPassword);
+  }
+
+  @Post('change-email')
+  @AuditAction('auth.email.change')
+  async changeEmail(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChangeEmailDto) {
+    return this.passwordResetService.changeEmail(user.userId, dto.newEmail, dto.currentPassword);
   }
 
   /** Lists the caller's active sessions (one per non-revoked refresh token) — the basis for "log out this device" / device management. */

@@ -1,3 +1,4 @@
+import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +84,8 @@ Future<void> _open(WidgetTester tester, _FakeFarmRepository repository, Widget d
         outboxStoreProvider.overrideWithValue(InMemoryOutboxStore()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Builder(
             builder: (context) => ElevatedButton(onPressed: () => showDialog<bool>(context: context, builder: (_) => dialog), child: const Text('open')),

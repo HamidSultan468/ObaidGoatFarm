@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/notifications/notifications.dart' show timeAgo;
+import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/notifications/notifications.dart' show timeAgoL10n;
 import '../../../../core/offline/connectivity_controller.dart';
 import '../../../../core/offline/outbox_controller.dart';
 import '../../../../core/offline/outbox_models.dart';
+import '../../../../core/theme/chawli_theme.dart';
 
 /// Top-bar indicator for CLAUDE.md Phase 13's "provide clear synchronization
 /// status": shows offline / pending / all-synced, and opens the outbox list
@@ -23,11 +25,12 @@ class SyncStatus extends ConsumerWidget {
     if (online && items.isEmpty) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final (icon, color, label) = !online
-        ? (Icons.cloud_off_rounded, scheme.error, 'Offline${pending > 0 ? ' · $pending pending' : ''}')
+        ? (Icons.cloud_off_rounded, scheme.error, pending > 0 ? l10n.syncOfflinePending(pending) : l10n.syncOffline)
         : failed > 0
-        ? (Icons.sync_problem_rounded, scheme.error, '$failed need attention')
-        : (Icons.sync_rounded, const Color(0xFFD97706), 'Syncing $pending…');
+        ? (Icons.sync_problem_rounded, scheme.error, l10n.syncNeedAttention(failed))
+        : (Icons.sync_rounded, ChawliColors.warn, l10n.syncSyncing(pending));
 
     return IconButton(
       tooltip: label,
@@ -62,11 +65,11 @@ class _OutboxSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 4),
               child: Row(
                 children: [
-                  Expanded(child: Text('Pending sync', style: Theme.of(context).textTheme.titleMedium)),
+                  Expanded(child: Text(context.l10n.syncPendingTitle, style: Theme.of(context).textTheme.titleMedium)),
                   if (online && items.any((i) => i.status != OutboxStatus.sending))
                     TextButton(
                       onPressed: () => ref.read(outboxControllerProvider.notifier).processQueue(),
-                      child: const Text('Sync now'),
+                      child: Text(context.l10n.syncNow),
                     ),
                 ],
               ),
@@ -74,11 +77,11 @@ class _OutboxSheet extends ConsumerWidget {
             if (!online)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text('No connection right now. These will send automatically once you\'re back online.', style: Theme.of(context).textTheme.bodySmall),
+                child: Text(context.l10n.syncOffline, style: Theme.of(context).textTheme.bodySmall),
               ),
             Flexible(
               child: items.isEmpty
-                  ? const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nothing pending — everything is synced.')))
+                  ? Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(context.l10n.syncNothingPending)))
                   : ListView.separated(
                       shrinkWrap: true,
                       itemCount: items.length,
@@ -93,7 +96,7 @@ class _OutboxSheet extends ConsumerWidget {
                           }),
                           title: Text(item.summary, maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
-                            timeAgo(item.createdAt, now),
+                            timeAgoL10n(context.l10n, item.createdAt, now),
                             if (item.lastError != null) item.lastError!,
                           ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
                           trailing: item.status == OutboxStatus.sending
@@ -104,9 +107,9 @@ class _OutboxSheet extends ConsumerWidget {
                                     if (action == 'retry') notifier.retry(item.id);
                                     if (action == 'discard') notifier.discard(item.id);
                                   },
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(value: 'retry', child: Text('Retry now')),
-                                    PopupMenuItem(value: 'discard', child: Text('Discard')),
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem(value: 'retry', child: Text(context.l10n.syncRetryNow)),
+                                    PopupMenuItem(value: 'discard', child: Text(context.l10n.syncDiscard)),
                                   ],
                                 ),
                         );

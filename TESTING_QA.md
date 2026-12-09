@@ -46,3 +46,18 @@ A feature is not reported complete until the relevant tests above have actually 
 - CI pipeline is defined (`.github/workflows/ci.yml`) but not yet exercised — needs a push/PR and three repo secrets (see DEPLOYMENT.md).
 - No test database/fixture strategy defined yet (needed once Phase 05+ introduces data-heavy flows).
 - No load/performance testing yet.
+
+## Language purity (Phase 2, 2026-12-03)
+
+- `test/language_purity_test.dart` — English and Urdu ARB files define exactly the same keys; no Latin letters in any Urdu message (brand name excepted); no Urdu script in English messages; server-value labels (roles, accounts, weather, due dates, ages) in both languages.
+- `test/notification_texts_test.dart` — every template key the backend defines is translated (reads `backend/src/modules/notifications/notification-templates.ts`); every template renders in Urdu with no English around user data; "Rs." with English digits; old English-sentence rows are recognised; admin announcements are left as written.
+- Manual / browser sweep (Playwright + Chrome, 1400px and 390px, both languages): open every route and every dialog (open only, never submit), collect the accessibility text and flag Latin letters in Urdu mode / Urdu letters in English mode; what remains must be user data, the brand name or "Claude …" model names. Last run 2026-12-03: English 0 flagged; Urdu data-only.
+
+## Customisation pack (2026-12-05, D070)
+
+- `app/test/customization_test.dart` — font scale clamp / save / restore and the Fonts tab, menu order + hide rules (Dashboard and Settings never hidden) and persistence, accent colour persistence, branding overview parsing, picture shrinking and refusal of non-pictures.
+- `app/test/dashboard_registry_test.dart` — one notifications panel, key-figures block present, ids unique.
+- `backend/src/modules/branding/branding.service.spec.ts` — slot scoping, real-bytes type check, 1 MB limit, unknown slot, monogram rules; `dashboard-widgets.config.spec.ts`.
+- Live API checks: PDF renamed to .png → 400, unknown slot → 400, script in monogram → 400, no token → 401.
+- Browser (Chrome, 1400 and 390 px, English and Urdu): large text, logo + banner upload, monogram, accent, menu hide, Customize mode with a real drag of a block, notification tabs.
+

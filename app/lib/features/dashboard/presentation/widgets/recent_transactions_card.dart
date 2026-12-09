@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/domain_labels.dart';
+import '../../../../core/l10n/l10n_context.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
 import '../../../../core/accounting/money_format.dart';
-import '../../../../core/farm/farm_format.dart' show humanizeEnum;
 
 class RecentTransactionsCard extends ConsumerWidget {
   const RecentTransactionsCard({super.key});
@@ -13,6 +14,7 @@ class RecentTransactionsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final transactionsAsync = ref.watch(transactionsControllerProvider);
+    final l10n = context.l10n;
 
     return Card(
       child: Padding(
@@ -24,31 +26,31 @@ class RecentTransactionsCard extends ConsumerWidget {
               children: [
                 Icon(Icons.receipt_long_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Recent Transactions', style: Theme.of(context).textTheme.titleMedium)),
-                TextButton(onPressed: () => context.go('/accounts'), child: const Text('View all')),
+                Expanded(child: Text(l10n.recentTransactionsTitle, style: Theme.of(context).textTheme.titleMedium)),
+                TextButton(onPressed: () => context.go('/accounts'), child: Text(l10n.viewAll)),
               ],
             ),
             const SizedBox(height: 4),
             transactionsAsync.when(
               loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
-              error: (error, _) => Text('Could not load transactions.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              error: (error, _) => Text(l10n.couldNotLoadTransactions, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               data: (entries) {
                 if (entries.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('No transactions recorded yet.'),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(l10n.noTransactionsYet),
                   );
                 }
-                final dateFormat = DateFormat.MMMd();
+                final dateFormat = DateFormat.MMMd(l10n.localeName);
                 return Column(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
                         children: [
-                          SizedBox(width: 56, child: Text('Date', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
-                          Expanded(child: Text('Description', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
-                          Text('Amount', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                          SizedBox(width: 56, child: Text(l10n.colDate, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
+                          Expanded(child: Text(l10n.colDescription, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
+                          Text(l10n.colAmount, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -87,9 +89,11 @@ class _TransactionRow extends StatelessWidget {
             child: Text(entry.postedAt != null ? dateFormat.format(entry.postedAt!) : '—', style: Theme.of(context).textTheme.bodySmall),
           ),
           Expanded(
-            child: Text(entry.memo ?? humanizeEnum(entry.entryType), overflow: TextOverflow.ellipsis),
+            child: Text(entry.memo == null ? entryTypeLabel(context.l10n, entry.entryType) : memoLabel(context.l10n, entry.memo!), overflow: TextOverflow.ellipsis),
           ),
-          Text('$sign${formatMoney(entry.displayAmount)}', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          // ‎ (left-to-right mark) keeps the sign on the left of the
+          // number in right-to-left languages instead of trailing it.
+          Text('‎$sign${formatMoney(entry.displayAmount)}', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
         ],
       ),
     );

@@ -56,6 +56,33 @@ class AccountingRepository {
     return Contact.fromJson(response.data as Map<String, dynamic>);
   }
 
+  Future<void> deleteContact(String workspaceId, String contactId) async {
+    await _apiClient.raw.delete('/workspaces/$workspaceId/contacts/$contactId');
+  }
+
+  // --- Delivery tracking ---
+
+  Future<List<ContactDelivery>> listDeliveries(String workspaceId, String contactId) async {
+    final response = await _apiClient.raw.get('/workspaces/$workspaceId/contacts/$contactId/deliveries');
+    return (response.data as List).map((json) => ContactDelivery.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  Future<ContactDelivery> createDelivery(String workspaceId, String contactId, {required DateTime orderDate, required DateTime expectedDeliveryDate}) async {
+    final response = await _apiClient.raw.post(
+      '/workspaces/$workspaceId/contacts/$contactId/deliveries',
+      data: {'orderDate': orderDate.toUtc().toIso8601String(), 'expectedDeliveryDate': expectedDeliveryDate.toUtc().toIso8601String()},
+    );
+    return ContactDelivery.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<ContactDelivery> updateDelivery(String workspaceId, String contactId, String deliveryId, {String? status}) async {
+    final response = await _apiClient.raw.patch(
+      '/workspaces/$workspaceId/contacts/$contactId/deliveries/$deliveryId',
+      data: {'status': ?status},
+    );
+    return ContactDelivery.fromJson(response.data as Map<String, dynamic>);
+  }
+
   // --- Transactions ---
 
   Future<List<JournalEntry>> listTransactions(String workspaceId, {int limit = 50}) async {

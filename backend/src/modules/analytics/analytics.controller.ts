@@ -6,6 +6,8 @@ import type { WorkspaceMembershipContext } from '../../common/guards/workspace.g
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { AUDIT_VIEWERS, FARM_REPORT_VIEWERS, FINANCE_VIEWERS } from '../../common/roles/record-roles.js';
 import { AnalyticsService } from './analytics.service.js';
+import { parseLang } from '../../common/i18n/export-i18n.js';
+import { localizeDocument } from './report-localize.js';
 import { toCsv } from './exporters/csv.exporter.js';
 import { toPdf } from './exporters/pdf.exporter.js';
 import { toXlsx } from './exporters/xlsx.exporter.js';
@@ -68,7 +70,7 @@ export class AnalyticsController {
     const format = FORMATS[(query.format ?? '') as keyof typeof FORMATS];
     if (!format) throw new BadRequestException('format must be csv, xlsx or pdf');
     const { document } = await this.build(workspaceId, report, req.membership!.role, query);
-    const file = await format.render(document);
+    const file = await format.render(localizeDocument(document, parseLang(query.lang)));
     const stamp = new Date().toISOString().slice(0, 10);
     res.set({
       'Content-Type': format.contentType,

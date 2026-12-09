@@ -7,7 +7,7 @@ import { WorkspaceGuard } from '../../../common/guards/workspace.guard.js';
 import { RECORD_MANAGERS, RECORD_WRITERS } from '../../../common/roles/record-roles.js';
 import { AnimalsService } from './animals.service.js';
 import { CreateAnimalDto, ListAnimalsQueryDto, RecordExitDto, UpdateAnimalDto } from './dto/animal.dto.js';
-import { CreateHealthRecordDto, CreateWeightRecordDto } from './dto/records.dto.js';
+import { CreateHealthRecordDto, CreateWeightRecordDto, ListHealthRecordsQueryDto } from './dto/records.dto.js';
 
 @Controller('workspaces/:workspaceId/animals')
 @UseGuards(WorkspaceGuard)
@@ -25,6 +25,12 @@ export class AnimalsController {
   @Get()
   findAll(@Param('workspaceId') workspaceId: string, @Query() query: ListAnimalsQueryDto) {
     return this.animalsService.findAll(workspaceId, query);
+  }
+
+  /** Workspace-wide, across every animal — declared before `:animalId` so it isn't captured as one. */
+  @Get('health-records')
+  listAllHealthRecords(@Param('workspaceId') workspaceId: string, @Query() query: ListHealthRecordsQueryDto) {
+    return this.animalsService.listAllHealthRecords(workspaceId, query.type);
   }
 
   @Get(':animalId')
@@ -60,6 +66,14 @@ export class AnimalsController {
   @Get(':animalId/health-records')
   listHealthRecords(@Param('workspaceId') workspaceId: string, @Param('animalId') animalId: string) {
     return this.animalsService.listHealthRecords(workspaceId, animalId);
+  }
+
+  @Delete(':animalId')
+  @UseGuards(RolesGuard)
+  @Roles(...RECORD_MANAGERS)
+  @AuditAction('farm.animal.delete')
+  async remove(@Param('workspaceId') workspaceId: string, @Param('animalId') animalId: string) {
+    await this.animalsService.remove(workspaceId, animalId);
   }
 
   @Post(':animalId/health-records')

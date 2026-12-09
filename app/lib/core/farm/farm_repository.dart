@@ -50,6 +50,10 @@ class FarmRepository {
     );
   }
 
+  Future<void> deleteAnimal(String workspaceId, String animalId) async {
+    await _apiClient.raw.delete('${_ws(workspaceId)}/animals/$animalId');
+  }
+
   Future<void> recordExit(String workspaceId, String animalId, {required String status, required DateTime exitDate, String? reason}) async {
     await _apiClient.raw.post(
       '${_ws(workspaceId)}/animals/$animalId/exit',
@@ -59,6 +63,16 @@ class FarmRepository {
 
   Future<List<HealthRecord>> listHealthRecords(String workspaceId, String animalId) async {
     final response = await _apiClient.raw.get('${_ws(workspaceId)}/animals/$animalId/health-records');
+    return (response.data as List).map((json) => HealthRecord.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Every health record across the whole workspace, optionally filtered by
+  /// `type` (e.g. `VACCINATION`) — backs the farm-wide category views.
+  Future<List<HealthRecord>> listAllHealthRecords(String workspaceId, {String? type}) async {
+    final response = await _apiClient.raw.get(
+      '${_ws(workspaceId)}/animals/health-records',
+      queryParameters: {'type': ?type},
+    );
     return (response.data as List).map((json) => HealthRecord.fromJson(json as Map<String, dynamic>)).toList();
   }
 

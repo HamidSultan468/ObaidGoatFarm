@@ -7,6 +7,8 @@ export interface AppConfig {
   storageDir: string;
   /** Graph API version for WhatsApp replies, e.g. v21.0. */
   whatsappGraphVersion: string;
+  /** Speech-to-text for WhatsApp voice notes (OpenAI-compatible /audio/transcriptions). Null = voice notes off. */
+  stt: { apiUrl: string; apiKey: string; model: string } | null;
   /** Null when SMTP_HOST is not set: email notifications are then disabled. */
   smtp: { host: string; port: number; secure: boolean; user?: string; pass?: string; from: string } | null;
   jwt: {
@@ -25,6 +27,13 @@ export default (): AppConfig => ({
   encryptionKey: process.env.ENCRYPTION_KEY ?? '',
   storageDir: process.env.STORAGE_DIR ?? 'storage',
   whatsappGraphVersion: process.env.WHATSAPP_GRAPH_VERSION ?? 'v21.0',
+  stt: process.env.STT_API_KEY
+    ? {
+        apiUrl: process.env.STT_API_URL ?? 'https://api.openai.com/v1/audio/transcriptions',
+        apiKey: process.env.STT_API_KEY,
+        model: process.env.STT_MODEL ?? 'whisper-1',
+      }
+    : null,
   smtp: process.env.SMTP_HOST
     ? {
         host: process.env.SMTP_HOST,

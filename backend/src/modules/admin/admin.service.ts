@@ -1,5 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { PasswordResetService } from '../auth/password-reset.service.js';
+import { FeatureFlagsService } from '../feature-flags/feature-flags.service.js';
 
 /** Fields safe to expose to the admin console — never passwordHash or mfaSecretEncrypted. */
 const SAFE_USER_SELECT = {
@@ -16,7 +18,11 @@ const SAFE_USER_SELECT = {
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwordResetService: PasswordResetService,
+    private readonly featureFlagsService: FeatureFlagsService,
+  ) {}
 
   /** Full detail for the Admin Console's Workspaces tab: who owns it, how its active members break down by role, and its basic activity footprint. */
   async listWorkspaces() {
@@ -110,5 +116,18 @@ export class AdminService {
         user: { select: { id: true, email: true, fullName: true } },
       },
     });
+  }
+
+  /** Generates a one-time password-reset code for this user and returns it in plaintext once — for the admin to read out when there's no email service configured. */
+  async generatePasswordResetCode(userId: string) {
+    return this.passwordResetService.adminGenerateCode(userId);
+  }
+
+  listFeatureFlags(workspaceId: string) {
+    return this.featureFlagsService.listForWorkspace(workspaceId);
+  }
+
+  setFeatureFlag(workspaceId: string, key: string, enabled: boolean) {
+    return this.featureFlagsService.setFlag(workspaceId, key, enabled);
   }
 }

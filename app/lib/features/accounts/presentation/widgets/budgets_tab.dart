@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
 import '../../../../core/accounting/money_format.dart';
 import '../../../../core/api/api_error.dart';
+import '../../../../core/l10n/date_l10n.dart';
+import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/widgets/date_field.dart';
+import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/error_retry_view.dart';
 
 class BudgetsTab extends ConsumerWidget {
   const BudgetsTab({super.key});
@@ -23,19 +26,20 @@ class BudgetsTab extends ConsumerWidget {
           child: OutlinedButton.icon(
             onPressed: () => showDialog<void>(context: context, builder: (_) => const _AddBudgetDialog()),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add budget'),
+            label: Text(context.l10n.acAddBudget),
           ),
         ),
         const SizedBox(height: 12),
         Expanded(
           child: budgetsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load budgets.'))),
+            error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.acBudgetsFailed), onRetry: () => ref.invalidate(budgetsControllerProvider), busy: budgetsAsync.isLoading),
             data: (budgets) {
               if (budgets.isEmpty) {
-                return const Center(child: Text('No budgets yet. Set a spending/income limit per account and period.'));
+                return Center(child: Text(context.l10n.acNoBudgets));
               }
               return ListView.separated(
+                padding: const EdgeInsets.only(bottom: 96),
                 itemCount: budgets.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, index) => _BudgetCard(budget: budgets[index]),
@@ -55,7 +59,6 @@ class _BudgetCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progressAsync = ref.watch(budgetProgressProvider(budget.id));
-    final dateFormat = DateFormat.yMMMd();
     final scheme = Theme.of(context).colorScheme;
 
     return Card(
@@ -67,19 +70,19 @@ class _BudgetCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('${budget.account.code} · ${budget.account.name}', style: Theme.of(context).textTheme.titleMedium, overflow: TextOverflow.ellipsis),
+                  child: Text('${budget.account.code} · ${accountNameLabel(context.l10n, budget.account.name)}', style: Theme.of(context).textTheme.titleMedium, overflow: TextOverflow.ellipsis),
                 ),
-                Text('${formatMoney(budget.amount)} budgeted', style: Theme.of(context).textTheme.titleMedium),
+                Text(context.l10n.acBudgeted(formatCurrency(budget.amount)), style: Theme.of(context).textTheme.titleMedium),
               ],
             ),
             Text(
-              '${dateFormat.format(budget.periodStart)} – ${dateFormat.format(budget.periodEnd)}',
+              '${formatDateL10n(context.l10n.localeName, budget.periodStart)} – ${formatDateL10n(context.l10n.localeName, budget.periodEnd)}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
             progressAsync.when(
               loading: () => const LinearProgressIndicator(),
-              error: (_, _) => const Text('Could not load progress.'),
+              error: (_, _) => Text(context.l10n.acProgressFailed),
               data: (progress) {
                 final percent = double.tryParse(progress.percentUsed ?? '') ?? 0;
                 final over = percent > 100;
@@ -98,8 +101,8 @@ class _BudgetCard extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       progress.percentUsed == null
-                          ? '${formatMoney(progress.actual)} spent so far'
-                          : '${formatMoney(progress.actual)} spent (${progress.percentUsed}%) · ${formatMoney(progress.remaining)} remaining',
+                          ? context.l10n.acSpentSoFar(formatCurrency(progress.actual))
+                          : context.l10n.acSpentPct(formatCurrency(progress.actual), progress.percentUsed!, formatCurrency(progress.remaining)),
                       style: TextStyle(color: over ? scheme.error : null, fontSize: 12),
                     ),
                   ],
@@ -137,11 +140,11 @@ class _AddBudgetDialogState extends ConsumerState<_AddBudgetDialog> {
   Future<void> _submit() async {
     final amount = _amountController.text.trim();
     if (_accountId == null || _periodStart == null || _periodEnd == null || amount.isEmpty) {
-      setState(() => _error = 'All fields are required.');
+      setState(() => _error = context.l10n.acAllRequired);
       return;
     }
     if (_periodEnd!.isBefore(_periodStart!)) {
-      setState(() => _error = 'The period end must be on or after the start.');
+      setState(() => _error = context.l10n.acPeriodOrder);
       return;
     }
     setState(() {
@@ -154,7 +157,7 @@ class _AddBudgetDialogState extends ConsumerState<_AddBudgetDialog> {
     } catch (error) {
       setState(() {
         _submitting = false;
-        _error = apiErrorMessage(error, 'Could not create the budget.');
+        _error = apiErrorMessage(error, context.l10n.acBudgetCreateFailed);
       });
     }
   }
@@ -164,7 +167,7 @@ class _AddBudgetDialogState extends ConsumerState<_AddBudgetDialog> {
     final accountsAsync = ref.watch(accountsControllerProvider);
 
     return AlertDialog(
-      title: const Text('Add budget'),
+      title: Text(context.l10n.acAddBudget),
       content: SizedBox(
         width: 400,
         child: Column(
@@ -177,14 +180,14 @@ class _AddBudgetDialogState extends ConsumerState<_AddBudgetDialog> {
             ],
             accountsAsync.when(
               loading: () => const LinearProgressIndicator(),
-              error: (_, _) => const Text('Could not load accounts.'),
+              error: (_, _) => Text(context.l10n.acLoadFailed),
               data: (accounts) => DropdownButtonFormField<String>(
                 initialValue: _accountId,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Account'),
+                decoration: InputDecoration(labelText: context.l10n.acAccountField),
                 items: [
                   for (final a in accounts.where((a) => a.isActive))
-                    DropdownMenuItem(value: a.id, child: Text('${a.code} · ${a.name}', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: a.id, child: Text('${a.code} · ${accountNameLabel(context.l10n, a.name)}', overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) => setState(() => _accountId = value),
               ),
@@ -193,20 +196,20 @@ class _AddBudgetDialogState extends ConsumerState<_AddBudgetDialog> {
             TextField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Budgeted amount'),
+              decoration: InputDecoration(labelText: context.l10n.acBudgetAmount),
             ),
             const SizedBox(height: 12),
-            DateField(label: 'Period start', value: _periodStart, onChanged: (d) => setState(() => _periodStart = d)),
+            DateField(label: context.l10n.acPeriodStart, value: _periodStart, onChanged: (d) => setState(() => _periodStart = d)),
             const SizedBox(height: 12),
-            DateField(label: 'Period end', value: _periodEnd, onChanged: (d) => setState(() => _periodEnd = d)),
+            DateField(label: context.l10n.acPeriodEnd, value: _periodEnd, onChanged: (d) => setState(() => _periodEnd = d)),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonCancel)),
         FilledButton(
           onPressed: _submitting ? null : _submit,
-          child: _submitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Add'),
+          child: _submitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.commonAdd),
         ),
       ],
     );

@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../accounting/accounting_controller.dart';
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
-import '../farm/farm_format.dart';
+import '../l10n/date_l10n.dart';
+import '../l10n/generated/app_localizations.dart';
 
 class AppNotification {
   const AppNotification({
@@ -15,14 +16,23 @@ class AppNotification {
     this.workspaceId,
     this.link,
     this.readAt,
+    this.templateKey,
+    this.templateParams,
   });
 
   final String id;
   final String? workspaceId;
   final String category;
   final String severity;
+
+  /// English fallback text — screens show `notificationText(l10n, n)` instead,
+  /// which writes the message in the user's language from [templateKey].
   final String title;
   final String body;
+
+  /// Machine-readable form of the message (null for announcements/older rows).
+  final String? templateKey;
+  final Map<String, dynamic>? templateParams;
   final String? link;
   final DateTime? readAt;
   final DateTime createdAt;
@@ -36,6 +46,8 @@ class AppNotification {
     severity: json['severity'] as String,
     title: json['title'] as String,
     body: json['body'] as String,
+    templateKey: json['templateKey'] as String?,
+    templateParams: json['templateParams'] is Map ? Map<String, dynamic>.from(json['templateParams'] as Map) : null,
     link: json['link'] as String?,
     readAt: json['readAt'] == null ? null : DateTime.parse(json['readAt'] as String),
     createdAt: DateTime.parse(json['createdAt'] as String),
@@ -107,15 +119,21 @@ class DeliveryLogEntry {
     required this.status,
     required this.attempts,
     required this.title,
+    required this.body,
     required this.recipient,
     required this.createdAt,
     this.lastError,
     this.sentAt,
+    this.templateKey,
+    this.templateParams,
   });
 
   final String status;
   final int attempts;
   final String title;
+  final String body;
+  final String? templateKey;
+  final Map<String, dynamic>? templateParams;
   final String recipient;
   final String? lastError;
   final DateTime createdAt;
@@ -127,6 +145,9 @@ class DeliveryLogEntry {
       status: json['status'] as String,
       attempts: json['attempts'] as int,
       title: notification['title'] as String,
+      body: (notification['body'] as String?) ?? '',
+      templateKey: notification['templateKey'] as String?,
+      templateParams: notification['templateParams'] is Map ? Map<String, dynamic>.from(notification['templateParams'] as Map) : null,
       recipient: (notification['user'] as Map<String, dynamic>)['email'] as String,
       lastError: json['lastError'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -135,27 +156,14 @@ class DeliveryLogEntry {
   }
 }
 
-/// Display labels for categories (English UI text; codes stay English in the API).
-const notificationCategoryLabels = {
-  'FARM_HEALTH': 'Animal health reminders',
-  'FARM_BREEDING': 'Kidding reminders',
-  'LAND_LEASE': 'Lease reminders',
-  'APPROVALS': 'Transactions awaiting approval',
-  'DRAFTS': 'Drafts to review',
-  'BACKUP': 'Backup results',
-  'ANNOUNCEMENT': 'Announcements',
-};
-
-String categoryLabel(String category) => notificationCategoryLabels[category] ?? humanizeEnum(category);
-
-/// `just now`, `5 min ago`, `3 h ago`, `2 d ago`, then the date.
-String timeAgo(DateTime time, DateTime now) {
+/// `just now`, `5 min ago`, `3 h ago`, `2 d ago`, then the date, in the language the user picked.
+String timeAgoL10n(AppLocalizations l10n, DateTime time, DateTime now) {
   final diff = now.difference(time);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-  if (diff.inHours < 24) return '${diff.inHours} h ago';
-  if (diff.inDays < 7) return '${diff.inDays} d ago';
-  return formatDate(time);
+  if (diff.inMinutes < 1) return l10n.timeJustNow;
+  if (diff.inMinutes < 60) return l10n.timeMinutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return l10n.timeHoursAgo(diff.inHours);
+  if (diff.inDays < 7) return l10n.timeDaysAgo(diff.inDays);
+  return formatDateL10n(l10n.localeName, time);
 }
 
 /// `HH:mm` for minutes after midnight.
@@ -165,10 +173,10 @@ class NotificationsRepository {
   NotificationsRepository(this._apiClient);
   final ApiClient _apiClient;
 
-  Future<List<AppNotification>> list({required String workspaceId, bool unreadOnly = false, int limit = 50}) async {
+  Future<List<AppNotification>> list({required String workspaceId, bool unreadOnly = false, int limit = 50, String? category}) async {
     final response = await _apiClient.raw.get(
       '/notifications',
-      queryParameters: {'workspaceId': workspaceId, 'limit': '$limit', if (unreadOnly) 'unread': 'true'},
+      queryParameters: {'workspaceId': workspaceId, 'limit': '$limit', if (unreadOnly) 'unread': 'true', 'category': ?category},
     );
     return (response.data as List).map((json) => AppNotification.fromJson(json as Map<String, dynamic>)).toList();
   }
@@ -231,6 +239,13 @@ final notificationListProvider = FutureProvider.family<List<AppNotification>, bo
   return ref.read(notificationsRepositoryProvider).list(workspaceId: requireWorkspaceId(ref), unreadOnly: unreadOnly);
 });
 
+/// The dashboard's Customers & Suppliers Notifications card — unread
+/// CONTACT_ACTIVITY notifications only (new contact, payment received,
+/// delivery late).
+final contactNotificationsProvider = FutureProvider<List<AppNotification>>((ref) {
+  return ref.read(notificationsRepositoryProvider).list(workspaceId: requireWorkspaceId(ref), unreadOnly: true, category: 'CONTACT_ACTIVITY');
+});
+
 final notificationPreferencesProvider = FutureProvider<NotificationPreferences>((ref) {
   return ref.read(notificationsRepositoryProvider).getPreferences();
 });
@@ -246,4 +261,5 @@ final deliveryLogProvider = FutureProvider<List<DeliveryLogEntry>>((ref) {
 void refreshNotifications(WidgetRef ref) {
   ref.invalidate(unreadCountProvider);
   ref.invalidate(notificationListProvider);
+  ref.invalidate(contactNotificationsProvider);
 }

@@ -1,6 +1,6 @@
-# Tangent Smart Manager
+# Chawli Smart Farms
 
-Tangent Smart Manager is a multi-tenant financial and business management platform for Android, iOS, Web, and Windows. The long-term product scope includes personal and household finances, business records, land management, inventory, and goat-farm management.
+Chawli Smart Farms is a multi-tenant financial and business management platform for Android, iOS, Web, and Windows. The long-term product scope includes personal and household finances, business records, land management, inventory, and goat-farm management.
 
 The repository currently contains a Flutter client and a NestJS API backed by PostgreSQL. Development is phase-based; the existence of a planned module in a design document does not mean that module is implemented. **Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) as the source of truth for what has actually been built and verified.**
 
@@ -32,7 +32,7 @@ flowchart LR
     Core -->|"HTTPS / JSON; JWT access token"| API["NestJS REST API"]
     API --> Common["Cross-cutting: config, guards, validation, audit, errors"]
     API --> Modules["Implemented: auth, workspaces, health"]
-    API -. "Later phases" .-> Domain["Accounting, farm, land, documents, reports, integrations"]
+    API --> Domain["Accounting, farm, land, documents, reports, integrations"]
     Common --> Prisma["Prisma 7 + PostgreSQL adapter"]
     Modules --> Prisma
     Prisma --> DB[("PostgreSQL")]
@@ -70,18 +70,29 @@ The second diagram shows the usual feature path. Auth restoration, refresh-token
 ├── app/                         Flutter application
 │   ├── lib/
 │   │   ├── core/
-│   │   │   ├── api/             Dio client and secure token storage
-│   │   │   ├── auth/            Auth models, repository, Riverpod controller
-│   │   │   ├── router/          go_router setup and auth/workspace redirects
-│   │   │   ├── theme/           Theme, colors, reusable UI
-│   │   │   └── workspace/       Workspace models, repository, controller
+│   │   │   ├── api/             Shared Dio client and secure token storage
+│   │   │   ├── auth/            Authentication models, repository, and state
+│   │   │   ├── accounting/      Accounting API models and controllers
+│   │   │   ├── farm/            Goat-farm models and API repository
+│   │   │   ├── land/            Land and parcel models and API repository
+│   │   │   ├── documents/       Attachment upload/download support
+│   │   │   ├── offline/         Connectivity and outbox persistence
+│   │   │   ├── router/          go_router routes and redirect policies
+│   │   │   ├── theme/           Themes, colors, typography, and widgets
+│   │   │   └── l10n/            English/Urdu ARB sources and generated classes
 │   │   ├── features/
-│   │   │   ├── auth/            Login UI
-│   │   │   ├── dashboard/       Dashboard UI
-│   │   │   ├── shell/           App shell, navigation, planned-module screens
-│   │   │   └── workspace/       Workspace creation UI
+│   │   │   ├── auth/            Login and password-reset screens
+│   │   │   ├── dashboard/       Real-data dashboard and widgets
+│   │   │   ├── accounts/        Chart of accounts and transactions
+│   │   │   ├── goat_farm/       Herd, breeding, health, and schedules
+│   │   │   ├── land/            Parcels and parcel details
+│   │   │   ├── reports/         Financial and operational reports
+│   │   │   ├── shell/           App shell, sidebar, top bar, search
+│   │   │   └── settings/        Profile, MFA, sessions, and preferences
 │   │   └── main.dart            Flutter entry point
-│   └── test/                    Flutter widget tests
+│   ├── test/                    Flutter widget and localization tests
+│   ├── android/, ios/, web/, windows/  Platform runners
+│   └── pubspec.yaml             Dart SDK and Flutter dependencies
 ├── backend/
 │   ├── prisma/
 │   │   └── schema.prisma        PostgreSQL data model
@@ -89,19 +100,27 @@ The second diagram shows the usual feature path. Auth restoration, refresh-token
 │   │   ├── common/              Guards, decorators, audit, errors, money, crypto
 │   │   ├── config/              Runtime configuration and environment validation
 │   │   ├── modules/
-│   │   │   ├── auth/            Registration, login, refresh, logout, profile
-│   │   │   ├── health/          Health endpoint
-│   │   │   └── workspaces/      Tenant creation, listing, access and invitations
+│   │   │   ├── auth/            Registration, login, MFA, sessions, password reset
+│   │   │   ├── workspaces/      Tenant and membership management
+│   │   │   ├── accounting/      Accounts, ledger, reports, budgets, recurring entries
+│   │   │   ├── farm/            Animals, breeding, health, weights, and overview
+│   │   │   ├── land/            Parcels, area conversion, lease, and profitability
+│   │   │   ├── documents/       Encrypted attachment storage
+│   │   │   ├── notifications/   Rules, scheduling, delivery, and email
+│   │   │   ├── ai/              Provider gateway and extraction
+│   │   │   ├── backup/          Encrypted backup format and storage
+│   │   │   └── ...              Analytics, admin, inventory, invoices, WhatsApp, and more
 │   │   ├── prisma/              Prisma module, service and seed
 │   │   ├── app.module.ts        Root module and global providers
 │   │   └── main.ts              HTTP bootstrap and global middleware
 │   ├── test/                    End-to-end test files
 │   └── package.json             Backend scripts and dependencies
 ├── *.md                         Architecture, requirements, delivery and module docs
-└── Tangent Smart Manager Dashboard.png
+├── docker-compose.yml           Local production-like PostgreSQL and backend stack
+└── tools/launcher/              Windows local web-launcher scripts
 ```
 
-The tree intentionally reflects the current implementation, not the eventual target. Backend domain modules such as accounting, goat farm, land, AI, and notifications are planned; consult [FEATURES.md](FEATURES.md) and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) before working on one. Flutter currently organizes shared infrastructure under `core/` and screens by feature; do not assume every feature already has separate `data/`, `domain/`, and `presentation/` layers.
+The tree reflects the current implementation, not the eventual target. Many domain modules are already implemented, but open items still exist in their feature documents. Consult [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) before assuming a module or workflow is complete. Flutter organizes shared infrastructure under `core/` and route-visible screens under `features/`; do not assume every feature already has separate `data/`, `domain/`, and `presentation/` folders.
 
 ## Architecture and technologies
 
@@ -131,10 +150,155 @@ The app entry point creates a `ProviderScope`, then `MaterialApp.router` obtains
 - **PostgreSQL** is the relational datastore.
 - **Prisma 7** defines the schema and queries the database through `@prisma/adapter-pg`; the CLI connection URL is configured in `backend/prisma.config.ts`.
 - Tenant identity is represented by a `Workspace` and a user-to-workspace `WorkspaceMembership`. Workspace access is resolved server-side by `WorkspaceGuard`, not trusted solely from a client-supplied tenant identifier.
-- The schema has identity/session/audit models and minimal ledger and animal records. The full accounting and farm feature workflows are not implemented yet.
-- **decimal.js** backs the shared `Money` value object. Financial amounts must not use JavaScript floating-point arithmetic. The accounting engine, including posting and reversal workflows, remains later-phase work.
+- The schema includes identity, sessions, audit logs, workspaces, memberships, accounting, farm, land, documents, invoices, inventory, notifications, backups, and related domain records.
+- **decimal.js** backs the shared `Money` value object. Financial amounts must not use JavaScript floating-point arithmetic. Use the ledger posting and reversal services rather than writing journal data directly.
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md), and [DECISIONS.md](DECISIONS.md) for the detailed rationale and design constraints.
+
+## Component architecture
+
+### Flutter component layers
+
+```mermaid
+flowchart TD
+    Screen["Feature screen / dialog"] --> Controller["Riverpod controller"]
+    Controller --> Repository["Feature repository"]
+    Repository --> Api["Shared ApiClient"]
+    Api --> Backend["NestJS REST endpoint"]
+
+    Controller --> Model["Immutable-ish Dart model"]
+    Screen --> Widget["Reusable feature widgets"]
+    Screen --> L10n["ARB localization / active locale"]
+    Screen --> Theme["Theme and font-scale providers"]
+
+    Auth["AuthController"] --> Storage["Flutter secure storage"]
+    Workspace["WorkspaceController"] --> Auth
+    Router["go_router"] --> Auth
+    Router --> Workspace
+```
+
+The Flutter application does not require one uniform `data/domain/presentation` folder structure for every feature. Keep the following conventions instead:
+
+- Put cross-feature infrastructure in `app/lib/core/`.
+- Put route-visible UI and feature widgets in `app/lib/features/<feature>/presentation/`.
+- Put API access behind a repository or an injectable notifier/controller.
+- Put HTTP and authentication behavior in `ApiClient`; do not construct separate Dio clients in feature screens.
+- Put route, auth, workspace, and feature-flag redirects in `app/lib/core/router/app_router.dart`.
+- Put durable user-facing text in ARB localization resources for both English and Urdu.
+- Put platform differences behind the existing runner folders or a platform package, not in a screen.
+
+### NestJS module anatomy
+
+```mermaid
+flowchart LR
+    Client["HTTP client"] --> Controller["controller.ts"]
+    Controller --> DTO["*.dto.ts"]
+    DTO --> Pipe["ValidationPipe"]
+    Pipe --> Service["*.service.ts"]
+    Service --> Business["Domain rules / Money / crypto"]
+    Business --> Prisma["PrismaService"]
+    Prisma --> Database[("PostgreSQL")]
+```
+
+Each backend domain normally follows this shape:
+
+```text
+backend/src/modules/<domain>/
+├── <domain>.module.ts        Module providers and Nest imports
+├── <domain>.controller.ts    Route declarations and authorization metadata
+├── <domain>.service.ts       Business logic and Prisma transactions
+├── dto/                      Validated request and query shapes
+└── *.spec.ts                 Focused unit tests for service or utility behavior
+```
+
+Keep these responsibilities separate:
+
+- Controller: HTTP shape, route metadata, guards, and parameter extraction.
+- DTO: input validation and type/amount shapes.
+- Service: tenant checks, business rules, idempotency, transactions, and Prisma calls.
+- Prisma: persistence only; do not implement domain authorization outside a guard/service boundary.
+- Utility: pure calculations that can be tested without a database.
+- Interceptor/filter: cross-cutting audit, idempotency, or error behavior.
+
+### Authentication and tenant boundaries
+
+```mermaid
+sequenceDiagram
+    participant C as Flutter
+    participant G as JWT guard
+    participant W as Workspace guard
+    participant R as Roles guard
+    participant S as Domain service
+    participant P as Prisma/PostgreSQL
+
+    C->>G: Bearer access token
+    G-->>C: 401 if token is missing or invalid
+    G->>W: Request with authenticated user
+    W->>P: Resolve active workspace membership
+    P-->>W: Membership and workspace role
+    W-->>R: membership + workspaceId on request
+    R->>R: Check @Roles metadata
+    R->>S: Authorized domain operation
+    S->>P: Tenant-scoped Prisma operation
+    P-->>C: Result or normalized error
+```
+
+Never use a client-provided workspace ID as authorization proof. Every tenant-scoped route must resolve membership on the server. Pair `WorkspaceGuard` before `RolesGuard` when a route uses both; global guards must not assume workspace membership was already attached.
+
+## Working on a new feature or phase
+
+Use this workflow for every new backend or client capability:
+
+1. Read [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [FEATURES.md](FEATURES.md), and the matching domain document.
+2. Confirm the status in code: search the route/module, repository/controller, screen, schema, and tests rather than trusting an old checklist.
+3. Record a missing architectural decision in [DECISIONS.md](DECISIONS.md) before introducing a new pattern.
+4. Trace one end-to-end scenario, including success and expected denial/error cases.
+5. Implement or update the schema and migration, backend module/guard/validation, API contract, client repository/controller, screen, and localization.
+6. Add focused tests at the lowest useful layer, then add integration or live verification for the complete flow.
+7. Update the relevant requirement/status documentation only after the feature has been run or tested.
+
+### Backend implementation checklist
+
+- Add a DTO for every request body/query shape.
+- Reject unknown fields; do not enable implicit numeric conversion for financial or measured values.
+- Use decimal strings in JSON for money and exact measurements.
+- Use `WorkspaceGuard` for tenant resources and `RolesGuard` for role-gated mutations.
+- Use `GlobalRolesGuard` and MFA guards for platform-owner operations.
+- Apply idempotency or ledger validation when retry and balance safety matter.
+- Use Prisma transactions for any operation that writes multiple related records.
+- Return no tenant resource or existence detail to a caller who lacks membership.
+- Add audit behavior for sensitive mutations and never log secrets or access tokens.
+- Add unit tests for pure rules and service tests or E2E tests for tenant/permission behavior.
+
+### Flutter implementation checklist
+
+- Start from the current route and controller, not a standalone demo widget.
+- Use a feature repository or existing repository pattern for HTTP access.
+- Keep loading, success, and failure states explicit.
+- Use `ApiClient` for authentication, refresh, and device headers.
+- Honor route feature flags and role/workspace redirect rules.
+- Use existing theme and localization helpers; do not hard-code new English copy into screens intended for localization.
+- Use exact decimal formatting helpers for money and domain measurements.
+- Add widget tests for validation and repository calls; test authorization-visible UI plus backend-enforced permissions.
+- Verify narrow and wide layouts; a passing analyzer run does not prove responsive rendering.
+
+### Database and migration checklist
+
+```mermaid
+flowchart LR
+    Edit["Edit Prisma schema"] --> Generate["npx prisma generate"]
+    Generate --> Migrate["Create migration"]
+    Migrate --> Apply["Apply against local database"]
+    Apply --> Verify["Test schema behavior"]
+    Verify --> Commit["Commit schema and migration"]
+```
+
+- Back up or isolate local data before destructive migration experiments.
+- Never edit a migration solely to hide a local database mismatch.
+- Regenerate Prisma after schema changes.
+- Add workspace ownership fields and indexes to tenant-scoped data.
+- Put posted financial corrections through reversal/adjustment flows, never direct update/delete behavior.
+- Verify migration status and a healthy `/health` response after applying changes.
 
 ## Implemented code flow
 
@@ -145,7 +309,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURI
 3. On startup, `AuthController` checks secure token storage. If a session is present, it asks `AuthRepository` to fetch `/auth/me`.
 4. Feature controllers call repositories. Repositories use the shared `ApiClient` rather than creating independent HTTP clients.
 5. `ApiClient` attaches the access token to authenticated requests. When a non-auth endpoint returns 401, it tries `/auth/refresh`, saves the rotated token pair, and retries the original request. If refresh fails, it clears local tokens.
-6. After authentication, `WorkspaceController` loads `/workspaces`; the current UI selects the first workspace. Workspace switching is not yet exposed in the UI.
+6. After authentication, `WorkspaceController` loads `/workspaces`. The workspace switcher updates the selected tenant; every subsequent tenant-scoped request must use the selected, server-authorized workspace.
 7. Controllers publish success or failure state for screens to render. Add tests for both the successful path and expected failure states when changing this flow.
 
 ### Backend request flow
@@ -266,9 +430,35 @@ flutter test
 
 Database-backed backend startup, migrations, and end-to-end tests require a reachable PostgreSQL database and valid environment configuration. Unit tests that do not access the database can run independently. For UI behavior changes, also run the app on the relevant target and exercise the full user path; analyzer and widget tests do not prove a live backend flow.
 
+### Test matrix
+
+| Change type | Minimum verification | Recommended additional verification |
+|---|---|---|
+| Pure utility/calculation | Unit test next to the utility | Property or boundary test for decimal/units/rounding |
+| DTO or HTTP validation | Unit/E2E test for accepted and rejected payloads | Live request with wrong type, extra field, and missing field |
+| Tenant-scoped endpoint | Owner/member/non-member E2E cases | Revoke membership or switch workspace and retest |
+| Role-gated endpoint | Unit/E2E test for every permitted and denied role | MFA/step-up test for critical owner operations |
+| Financial posting/reversal | Ledger unit test plus database-backed E2E test | Balance, reversal, idempotency, and foreign-account checks |
+| Prisma schema/migration | Migration plus `prisma generate` | Full migration from clean database and local Studio inspection |
+| Flutter controller/repository | Widget/unit test with fake repository | Live target test for 401, refresh, and session expiry |
+| Screen/navigation | Widget test or analyzer | Chrome/window resize plus narrow and wide screenshots |
+| Localization | Flutter l10n test | Render key screens in Urdu and inspect RTL layout |
+| Offline/sync change | Outbox unit test | Live network-loss/reconnect scenario on a real target |
+
 ## Debugging pattern for any phase
 
 Use the same evidence-first loop for a UI issue, API failure, data defect, migration problem, or later-phase module:
+
+```mermaid
+flowchart LR
+    Status["1. Confirm implemented status"] --> Reproduce["2. Reproduce one case"]
+    Reproduce --> Trace["3. Trace UI to database"]
+    Trace --> Boundary["4. Find first failing boundary"]
+    Boundary --> Config["5. Check environment and configuration"]
+    Config --> Fix["6. Add smallest complete fix"]
+    Fix --> Test["7. Add regression coverage"]
+    Test --> Verify["8. Verify and update documentation"]
+```
 
 1. **Establish the baseline.** Read [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), the relevant phase/module document, and `git status`. Identify whether the behavior is implemented, planned, or blocked. Keep unrelated worktree changes intact.
 2. **Reproduce one concrete case.** Record the target platform, exact action, expected result, actual result, and whether it is repeatable. Use non-sensitive test data.

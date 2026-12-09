@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import '../api/api_client.dart';
+import '../l10n/active_locale.dart';
 import 'analytics_models.dart';
 
 class AnalyticsRepository {
@@ -21,7 +22,7 @@ class AnalyticsRepository {
   Future<ReportResult> fetch(String workspaceId, String report, {String? from, String? to, String? asOf, String? action}) async {
     final response = await _apiClient.raw.get(
       '${_base(workspaceId)}/$report',
-      queryParameters: {'from': ?from, 'to': ?to, 'asOf': ?asOf, 'action': ?action},
+      queryParameters: {'from': ?from, 'to': ?to, 'asOf': ?asOf, 'action': ?action, 'lang': activeLanguageCode},
     );
     return ReportResult.fromJson(response.data as Map<String, dynamic>);
   }
@@ -39,7 +40,7 @@ class AnalyticsRepository {
   }) async {
     final response = await _apiClient.raw.get<List<int>>(
       '${_base(workspaceId)}/$report/export',
-      queryParameters: {'format': format, 'from': ?from, 'to': ?to, 'asOf': ?asOf, 'action': ?action},
+      queryParameters: {'format': format, 'from': ?from, 'to': ?to, 'asOf': ?asOf, 'action': ?action, 'lang': activeLanguageCode},
       options: Options(responseType: ResponseType.bytes),
     );
     return Uint8List.fromList(response.data!);

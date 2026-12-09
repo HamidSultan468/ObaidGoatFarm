@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,7 +72,9 @@ Future<_FakeAnalyticsRepository> _pumpReportsScreen(WidgetTester tester) async {
         analyticsRepositoryProvider.overrideWithValue(repository),
         workspaceControllerProvider.overrideWith(_ScriptedWorkspaceController.new),
       ],
-      child: const MaterialApp(home: Scaffold(body: ReportsScreen())),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,home: Scaffold(body: ReportsScreen())),
     ),
   );
   await tester.pumpAndSettle();
@@ -85,7 +88,7 @@ void main() {
     expect(find.text('Financial Summary'), findsOneWidget);
     expect(find.text('Summary'), findsOneWidget);
     expect(find.text('Total income'), findsOneWidget);
-    expect(find.text('741,159.84'), findsNWidgets(2)); // the row and the totals row
+    expect(find.text('Rs. 741,159.84'), findsNWidgets(2)); // the row and the totals row
   });
 
   testWidgets('the report picker only offers reports the role can open, and switching refetches', (tester) async {

@@ -33,7 +33,7 @@ async function login(email) {
 const owner = await login('owner@tangentsmart.test');
 const intruder = await login('intruder@tangentsmart.test');
 const workspaces = (await api('GET', '/workspaces', owner)).body;
-const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Obaid Goat Farm');
+const ws = (Array.isArray(workspaces) ? workspaces : workspaces.workspaces ?? []).map((w) => w.workspace ?? w).find((w) => w.name === 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 const iws = (await api('GET', '/workspaces', intruder)).body;
 const IW = `/workspaces/${(Array.isArray(iws) ? iws : iws.workspaces ?? []).map((w) => w.workspace ?? w)[0].id}`;
@@ -58,6 +58,17 @@ check('resize to 20 kanal keeps 108900 sq ft', resized.status === 200 && resized
 
 const convert = await api('GET', `${W}/land/convert?value=1&unit=HECTARE`, owner);
 check('converter: 1 hectare = 19.7684 kanal', convert.status === 200 && convert.body.KANAL === '19.7684', convert.body);
+
+// --- Location (map pin) -----------------------------------------------------
+check('new parcel has no pin yet', parcel.body.latitude === null && parcel.body.longitude === null, parcel.body);
+const pinned = await api('PATCH', `${W}/land/${parcel.body.id}`, owner, { latitude: '32.123456', longitude: '72.654321' });
+check('set pin 200, coordinates fixed to 6 decimals', pinned.status === 200 && pinned.body.latitude === '32.123456' && pinned.body.longitude === '72.654321', pinned.body);
+const refetched = await api('GET', `${W}/land/${parcel.body.id}`, owner);
+check('pin persists on refetch', refetched.body.latitude === '32.123456' && refetched.body.longitude === '72.654321', refetched.body);
+const badLat = await api('PATCH', `${W}/land/${parcel.body.id}`, owner, { latitude: '999', longitude: '72.654321' });
+check('out-of-range latitude rejected 400', badLat.status === 400, badLat.body);
+const pinOnCreate = await api('POST', `${W}/land`, owner, { name: `Pinned Field ${run}`, areaValue: '1', areaUnit: 'ACRE', latitude: '30.1', longitude: '71.2' });
+check('create with pin 201, coordinates fixed to 6 decimals', pinOnCreate.status === 201 && pinOnCreate.body.latitude === '30.100000' && pinOnCreate.body.longitude === '71.200000', pinOnCreate.body);
 
 const accounts = (await api('GET', `${W}/accounts`, owner)).body;
 const cash = accounts.find((a) => a.code === '1000');
@@ -89,11 +100,32 @@ const form = (fields, content, name, type = 'application/pdf') => {
 const up = await api('POST', `${W}/attachments`, owner, form({ module: 'LAND', recordId: parcel.body.id, title: 'Fard (ownership record)' }, pdf, 'fard.pdf'));
 check('upload PDF to parcel 201', up.status === 201, up.body);
 check('response hides storageKey, reports sniffed type + sha256', up.body.storageKey === undefined && up.body.mimeType === 'application/pdf' && /^[0-9a-f]{64}$/.test(up.body.sha256), up.body);
+check('no extractedText when OCR was not run client-side', up.body.extractedText === null, up.body);
+
+const ocrUp = await api('POST', `${W}/attachments`, owner, form({ module: 'GENERAL', title: 'Scanned receipt', extractedText: 'Chawli Feed Store Total: Rs 4,500' }, pdf, 'receipt.pdf'));
+check('upload with on-device OCR text 201, text stored', ocrUp.status === 201 && ocrUp.body.extractedText === 'Chawli Feed Store Total: Rs 4,500', ocrUp.body);
+const searchOcr = await api('GET', `${W}/attachments?search=Feed Store`, owner);
+check('document search matches OCR-extracted text', searchOcr.status === 200 && searchOcr.body.some((a) => a.id === ocrUp.body.id), searchOcr.body);
 
 const disguised = await api('POST', `${W}/attachments`, owner, form({ module: 'LAND', recordId: parcel.body.id }, Buffer.from('MZ\x90\x00 fake exe'), 'photo.png', 'image/png'));
 check('exe renamed to .png rejected 400', disguised.status === 400, disguised.body);
+// SVG/HTML-looking text is accepted as plain text (voice notes can legitimately contain any
+// characters) but can never be served/rendered as a script carrier: the download always comes
+// back as Content-Type: text/plain with nosniff, so the browser never executes it.
 const svg = await api('POST', `${W}/attachments`, owner, form({ module: 'GENERAL' }, Buffer.from('<svg onload="alert(1)">'), 'x.svg', 'image/svg+xml'));
-check('SVG (script carrier) rejected 400', svg.status === 400, svg.body);
+check('SVG-looking text accepted as inert text/plain, never image/svg+xml', svg.status === 201 && svg.body.mimeType === 'text/plain', svg.body);
+const svgDownload = await api('GET', `${W}/attachments/${svg.body.id}/download`, owner);
+check('SVG-looking text is served as text/plain with nosniff (never executed)', (svgDownload.headers.get('content-type') ?? '').startsWith('text/plain') && svgDownload.headers.get('x-content-type-options') === 'nosniff', Object.fromEntries(svgDownload.headers));
+const voiceNote = await api(
+  'POST',
+  `${W}/attachments`,
+  owner,
+  form({ module: 'GENERAL', title: 'Voice note', extractedText: 'Fed the goats at 7am, used 3 bags of feed' }, Buffer.from('Fed the goats at 7am, used 3 bags of feed', 'utf8'), 'voice-note.txt'),
+);
+check('voice note (free on-device speech-to-text transcript) uploads as text/plain 201', voiceNote.status === 201 && voiceNote.body.mimeType === 'text/plain', voiceNote.body);
+const voiceNoteDownload = await api('GET', `${W}/attachments/${voiceNote.body.id}/download`, owner);
+check('voice note downloads back the exact transcript bytes', voiceNoteDownload.raw.toString('utf8') === 'Fed the goats at 7am, used 3 bags of feed', voiceNoteDownload.raw.toString('utf8'));
+
 const noFile = await api('POST', `${W}/attachments`, owner, form({ module: 'GENERAL' }));
 check('missing file rejected 400', noFile.status === 400, noFile.body);
 const tooBig = await api('POST', `${W}/attachments`, owner, form({ module: 'GENERAL' }, Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(10 * 1024 * 1024)]), 'big.pdf'));

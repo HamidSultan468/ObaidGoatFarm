@@ -43,7 +43,7 @@ const workspaceByName = async (token, name) => {
 
 const owner = await login('owner@tangentsmart.test');
 const intruder = await login('intruder@tangentsmart.test');
-const ws = await workspaceByName(owner, 'Obaid Goat Farm');
+const ws = await workspaceByName(owner, 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 const iws = await workspaceByName(intruder);
 const IW = `/workspaces/${iws.id}`;

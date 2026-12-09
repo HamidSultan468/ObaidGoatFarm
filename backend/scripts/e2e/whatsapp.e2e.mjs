@@ -40,7 +40,7 @@ async function login(email) {
 const owner = await login('owner@tangentsmart.test');
 const admin = await login('admin@tangentsmart.test');
 const intruder = await login('intruder@tangentsmart.test');
-const ws = (await api('GET', '/workspaces', owner)).body.find((w) => w.name === 'Obaid Goat Farm');
+const ws = (await api('GET', '/workspaces', owner)).body.find((w) => w.name === 'Chawli Smart Farms');
 const W = `/workspaces/${ws.id}`;
 const iws = (await api('GET', '/workspaces', intruder)).body[0];
 

@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { FarmOverviewService } from '../farm/overview/farm-overview.service.js';
 import { HEALTH_DUE_LEAD_DAYS, KIDDING_LEAD_DAYS, LEASE_LEAD_DAYS } from './notification-rules.config.js';
 import { NotificationsService, type NotificationPayload } from './notifications.service.js';
+import { NOTIFICATION_TEMPLATES } from './notification-templates.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
@@ -44,6 +45,8 @@ export class NotificationRulesService {
       ...(await this.farmCandidates(workspaceId, now)),
       ...(await this.leaseCandidates(workspaceId, now)),
       ...(await this.approvalCandidates(workspaceId)),
+      ...(await this.overdueTaskCandidates(workspaceId, now)),
+      ...(await this.lateDeliveryCandidates(workspaceId, now)),
     ];
 
     const ruleCache = new Map<NotificationCategory, Awaited<ReturnType<NotificationsService['resolveRule']>>>();
@@ -73,6 +76,10 @@ export class NotificationRulesService {
         severity: item.overdue ? 'WARNING' : 'INFO',
         title: `${humanize(item.type)} ${item.overdue ? 'overdue' : 'due'}: ${animal}`,
         body: `${item.description} — due ${isoDay(item.nextDueDate)}.`,
+        template: {
+          key: item.overdue ? NOTIFICATION_TEMPLATES.healthOverdue : NOTIFICATION_TEMPLATES.healthDue,
+          params: { type: item.type, animal, description: item.description, date: isoDay(item.nextDueDate) },
+        },
         link: `/goat-farm/animals/${item.animal.id}`,
         // Separate keys: a "due soon" reminder, then one escalation if it goes overdue.
         dedupeKey: `health-${item.overdue ? 'overdue' : 'due'}:${item.id}`,
@@ -88,6 +95,10 @@ export class NotificationRulesService {
         severity: overdue ? 'WARNING' : 'INFO',
         title: overdue ? `Kidding overdue: ${dam}` : `Kidding expected soon: ${dam}`,
         body: `Expected kidding date ${isoDay(kidding.expectedKiddingDate)}.`,
+        template: {
+          key: overdue ? NOTIFICATION_TEMPLATES.kiddingOverdue : NOTIFICATION_TEMPLATES.kiddingSoon,
+          params: { dam, date: isoDay(kidding.expectedKiddingDate) },
+        },
         link: `/goat-farm/animals/${kidding.dam.id}`,
         dedupeKey: `kidding-${overdue ? 'overdue' : 'soon'}:${kidding.id}`,
       });
@@ -112,10 +123,53 @@ export class NotificationRulesService {
         severity: ended ? ('WARNING' as const) : ('INFO' as const),
         title: ended ? `Lease ended: ${parcel.name}` : `Lease ending soon: ${parcel.name}`,
         body: `Lease end date ${isoDay(parcel.leaseEndDate!)}. Renew it or mark the land "lease ended".`,
+        template: {
+          key: ended ? NOTIFICATION_TEMPLATES.leaseEnded : NOTIFICATION_TEMPLATES.leaseSoon,
+          params: { parcel: parcel.name, date: isoDay(parcel.leaseEndDate!) },
+        },
         link: `/land/parcels/${parcel.id}`,
         dedupeKey: `lease-${ended ? 'ended' : 'soon'}:${parcel.id}:${isoDay(parcel.leaseEndDate!)}`,
       };
     });
+  }
+
+  /** A warning fires once per task the moment it goes overdue (dedupeKey keyed only on the task id, not the date — a task overdue for a week still alerts just once). */
+  private async overdueTaskCandidates(workspaceId: string, now: Date): Promise<NotificationPayload[]> {
+    const overdue = await this.prisma.staffTask.findMany({
+      where: { workspaceId, status: { not: 'DONE' }, dueAt: { lt: now } },
+      select: { id: true, title: true, dueAt: true, assignedTo: { select: { fullName: true } } },
+    });
+    return overdue.map((task) => ({
+      category: 'STAFF_TASK' as const,
+      severity: 'WARNING' as const,
+      title: `Task overdue: ${task.title}`,
+      body: `Assigned to ${task.assignedTo.fullName}, was due ${isoDay(task.dueAt)}.`,
+      template: {
+        key: NOTIFICATION_TEMPLATES.taskOverdue,
+        params: { task: task.title, assignee: task.assignedTo.fullName, date: isoDay(task.dueAt) },
+      },
+      dedupeKey: `task-overdue:${task.id}`,
+    }));
+  }
+
+  /** A warning fires once per delivery the moment it goes past its expected date (dedupeKey keyed only on the delivery id). */
+  private async lateDeliveryCandidates(workspaceId: string, now: Date): Promise<NotificationPayload[]> {
+    const late = await this.prisma.contactDelivery.findMany({
+      where: { workspaceId, status: 'PENDING', expectedDeliveryDate: { lt: now } },
+      select: { id: true, expectedDeliveryDate: true, contact: { select: { id: true, name: true } } },
+    });
+    return late.map((delivery) => ({
+      category: 'CONTACT_ACTIVITY' as const,
+      severity: 'WARNING' as const,
+      title: `Delivery late: ${delivery.contact.name}`,
+      body: `Expected ${isoDay(delivery.expectedDeliveryDate)}.`,
+      template: {
+        key: NOTIFICATION_TEMPLATES.deliveryLate,
+        params: { contact: delivery.contact.name, date: isoDay(delivery.expectedDeliveryDate) },
+      },
+      link: `/contacts/${delivery.contact.id}`,
+      dedupeKey: `delivery-late:${delivery.id}`,
+    }));
   }
 
   private async approvalCandidates(workspaceId: string): Promise<NotificationPayload[]> {
@@ -128,6 +182,7 @@ export class NotificationRulesService {
       severity: 'WARNING' as const,
       title: 'Transaction awaiting approval',
       body: `${humanize(entry.entryType)}${entry.memo ? `: ${entry.memo}` : ''} needs an owner or admin to approve or reject it.`,
+      template: { key: NOTIFICATION_TEMPLATES.approvalPending, params: { entryType: entry.entryType, memo: entry.memo ?? '' } },
       link: '/accounts',
       dedupeKey: `approval:${entry.id}`,
     }));

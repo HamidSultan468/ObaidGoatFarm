@@ -91,6 +91,37 @@ class Contact {
   final bool isActive;
 }
 
+/// Order → expected delivery tracking for a contact. "Late" is derived
+/// client-side (status still PENDING, expectedDeliveryDate in the past) —
+/// mirrors the backend's own display-only "late" rule, never a stored value.
+class ContactDelivery {
+  const ContactDelivery({
+    required this.id,
+    required this.orderDate,
+    required this.expectedDeliveryDate,
+    required this.status,
+    this.deliveredAt,
+  });
+
+  factory ContactDelivery.fromJson(Map<String, dynamic> json) => ContactDelivery(
+    id: json['id'] as String,
+    orderDate: DateTime.parse(json['orderDate'] as String),
+    expectedDeliveryDate: DateTime.parse(json['expectedDeliveryDate'] as String),
+    status: json['status'] as String,
+    deliveredAt: json['deliveredAt'] != null ? DateTime.parse(json['deliveredAt'] as String) : null,
+  );
+
+  final String id;
+  final DateTime orderDate;
+  final DateTime expectedDeliveryDate;
+
+  /// PENDING | DELIVERED
+  final String status;
+  final DateTime? deliveredAt;
+
+  bool get isLate => status == 'PENDING' && expectedDeliveryDate.isBefore(DateTime.now());
+}
+
 class JournalLineView {
   const JournalLineView({required this.accountName, required this.amount});
 

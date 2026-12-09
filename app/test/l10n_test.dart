@@ -15,11 +15,14 @@ void main() {
       overrides: [apiClientProvider.overrideWithValue(ApiClient(tokenStorage: InMemoryTokenStorage()))],
     );
     addTearDown(container.dispose);
+    // The login logo spins forever; with animations off it stands still so the tree can settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
     container.read(localeProvider.notifier).setLocale(const Locale('ur'));
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const TangentSmartManagerApp()),
+      UncontrolledProviderScope(container: container, child: const ChawliSmartFarmsApp()),
     );
     await tester.pumpAndSettle();
 

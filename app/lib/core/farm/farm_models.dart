@@ -117,6 +117,7 @@ class HealthRecord {
     this.dosage,
     this.veterinarian,
     this.nextDueDate,
+    this.animal,
   });
 
   final String id;
@@ -127,6 +128,9 @@ class HealthRecord {
   final String? dosage;
   final String? veterinarian;
   final DateTime? nextDueDate;
+  /// Only set when fetched from the workspace-wide endpoint (one animal's
+  /// own record list already has the animal as context and leaves this null).
+  final AnimalRef? animal;
 
   factory HealthRecord.fromJson(Map<String, dynamic> json) => HealthRecord(
     id: json['id'] as String,
@@ -137,6 +141,7 @@ class HealthRecord {
     dosage: json['dosage'] as String?,
     veterinarian: json['veterinarian'] as String?,
     nextDueDate: _date(json['nextDueDate']),
+    animal: json['animal'] is Map ? AnimalRef.fromJson(json['animal'] as Map<String, dynamic>) : null,
   );
 }
 

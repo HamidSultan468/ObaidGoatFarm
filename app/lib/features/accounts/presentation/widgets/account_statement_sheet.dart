@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
 import '../../../../core/accounting/money_format.dart';
 import '../../../../core/api/api_error.dart';
+import '../../../../core/l10n/date_l10n.dart';
+import '../../../../core/l10n/domain_labels.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 /// Shows every posted line on this account, with a bank-reconciliation
 /// checklist: tick a line off once it's matched against the real bank
@@ -55,7 +57,7 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
         setState(() {
           _rows = [for (final r in _rows) if (r.id == row.id) row else r];
         });
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Could not update reconciliation.'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(apiErrorMessage(error, context.l10n.acReconFailed))));
       }
     } finally {
       if (mounted) setState(() => _pending.remove(row.id));
@@ -73,9 +75,9 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${widget.account.code} · ${widget.account.name}', style: Theme.of(context).textTheme.titleLarge),
+              Text('${widget.account.code} · ${accountNameLabel(context.l10n, widget.account.name)}', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 4),
-              Text('Statement', style: Theme.of(context).textTheme.bodyMedium),
+              Text(context.l10n.acStatement, style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 16),
               Expanded(
                 child: FutureBuilder<List<AccountStatementRow>>(
@@ -85,20 +87,19 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (snapshot.hasError && _rows.isEmpty) {
-                      return Center(child: Text('Could not load statement: ${snapshot.error}'));
+                      return Center(child: Text(apiErrorMessage(snapshot.error!, context.l10n.acStatementFailed)));
                     }
                     if (_rows.isEmpty) {
-                      return const Center(child: Text('No activity on this account yet.'));
+                      return Center(child: Text(context.l10n.acNoActivity));
                     }
                     final reconciledCount = _rows.where((r) => r.isReconciled).length;
-                    final dateFormat = DateFormat.yMMMd();
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Text(
-                            '$reconciledCount of ${_rows.length} reconciled',
+                            context.l10n.acReconciledOf(reconciledCount, _rows.length),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),
@@ -113,15 +114,15 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
                                 leading: _pending.contains(row.id)
                                     ? const SizedBox(width: 24, height: 24, child: Padding(padding: EdgeInsets.all(2), child: CircularProgressIndicator(strokeWidth: 2)))
                                     : Checkbox(value: row.isReconciled, onChanged: (_) => _toggle(row)),
-                                title: Text(row.memo ?? '—'),
-                                subtitle: Text(dateFormat.format(row.postedAt)),
+                                title: Text(row.memo == null ? '—' : memoLabel(context.l10n, row.memo!)),
+                                subtitle: Text(formatDateL10n(context.l10n.localeName, row.postedAt)),
                                 trailing: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text(formatMoney(naturalBalance(row.amount, widget.account.type))),
+                                    Text(formatCurrency(naturalBalance(row.amount, widget.account.type))),
                                     Text(
-                                      'Bal: ${formatMoney(naturalBalance(row.runningBalance, widget.account.type))}',
+                                      context.l10n.acBalance(formatCurrency(naturalBalance(row.runningBalance, widget.account.type))),
                                       style: Theme.of(context).textTheme.bodyMedium,
                                     ),
                                   ],

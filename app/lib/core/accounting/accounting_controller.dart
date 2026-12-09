@@ -63,7 +63,18 @@ class ContactsController extends AsyncNotifier<List<Contact>> {
     await ref.read(accountingRepositoryProvider).createContact(workspaceId, type: type, name: name, email: email, phone: phone);
     await refresh();
   }
+
+  Future<void> delete(String contactId) async {
+    final workspaceId = requireWorkspaceId(ref);
+    await ref.read(accountingRepositoryProvider).deleteContact(workspaceId, contactId);
+    await refresh();
+  }
 }
+
+final contactDeliveriesProvider = FutureProvider.family<List<ContactDelivery>, String>((ref, contactId) {
+  final workspaceId = requireWorkspaceId(ref);
+  return ref.read(accountingRepositoryProvider).listDeliveries(workspaceId, contactId);
+});
 
 final transactionsControllerProvider =
     AsyncNotifierProvider<TransactionsController, List<JournalEntry>>(TransactionsController.new);

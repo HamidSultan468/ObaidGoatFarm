@@ -48,3 +48,10 @@ String _groupThousands(String digits) {
   }
   return buffer.toString();
 }
+
+/// The farm's display currency (Pakistani rupee), shown as a prefix on the
+/// dashboard figures — see [formatCurrency].
+const kCurrencySymbol = 'Rs.';
+
+/// [formatMoney] with the currency prefix: "Rs. 125,750.00".
+String formatCurrency(String decimal) => '$kCurrencySymbol ${formatMoney(decimal)}';

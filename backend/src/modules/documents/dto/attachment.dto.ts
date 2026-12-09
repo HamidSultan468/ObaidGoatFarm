@@ -16,6 +16,12 @@ export class UploadAttachmentDto {
   @MinLength(1)
   @MaxLength(150)
   title?: string;
+
+  /** Text the client's on-device OCR read from the photo before uploading, if any. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(20000)
+  extractedText?: string;
 }
 
 export class ListAttachmentsQueryDto {

@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/documents/documents.dart';
 import 'widgets/attachments_card.dart';
+import 'widgets/scan_document_dialog.dart';
+import 'widgets/voice_note_dialog.dart';
+import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/error_retry_view.dart';
 
 /// "My Records": every document in the workspace, filterable by module and searchable.
 class DocumentsScreen extends ConsumerStatefulWidget {
@@ -37,17 +41,33 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('My Records', style: Theme.of(context).textTheme.headlineSmall),
-              FilledButton.icon(
-                onPressed: () => pickAndUploadDocument(context, ref, module: 'GENERAL'),
-                icon: const Icon(Icons.upload_file_rounded),
-                label: const Text('Upload document'),
+              Text(context.l10n.dcTitle, style: Theme.of(context).textTheme.headlineSmall),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => recordVoiceNote(context, ref, module: 'GENERAL'),
+                    icon: const Icon(Icons.mic_none_rounded),
+                    label: Text(context.l10n.dcVoiceNote),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => scanDocumentAndUpload(context, ref, module: 'GENERAL'),
+                    icon: const Icon(Icons.document_scanner_rounded),
+                    label: Text(context.l10n.dcScanDocument),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => pickAndUploadDocument(context, ref, module: 'GENERAL'),
+                    icon: const Icon(Icons.upload_file_rounded),
+                    label: Text(context.l10n.dcUploadDocument),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Photos and documents from every module, encrypted at rest. Attach files to an animal or land record from its page.',
+            context.l10n.dcSubtitle,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -60,20 +80,20 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 width: 280,
                 child: TextField(
                   controller: _search,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Search title or file name', isDense: true),
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: context.l10n.dcSearchHint, isDense: true),
                   onSubmitted: (value) => setState(() => _query = value.trim()),
                 ),
               ),
               DropdownButton<String?>(
                 value: _module,
-                hint: const Text('All modules'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('All modules')),
-                  DropdownMenuItem(value: 'ANIMAL', child: Text('Goat Farm')),
-                  DropdownMenuItem(value: 'LAND', child: Text('Land')),
-                  DropdownMenuItem(value: 'TRANSACTION', child: Text('Transactions')),
-                  DropdownMenuItem(value: 'CONTACT', child: Text('Contacts')),
-                  DropdownMenuItem(value: 'GENERAL', child: Text('General')),
+                hint: Text(context.l10n.dcAllModules),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(context.l10n.dcAllModules)),
+                  DropdownMenuItem(value: 'ANIMAL', child: Text(context.l10n.navGoatFarm)),
+                  DropdownMenuItem(value: 'LAND', child: Text(context.l10n.evLand)),
+                  DropdownMenuItem(value: 'TRANSACTION', child: Text(context.l10n.dcModuleTransactions)),
+                  DropdownMenuItem(value: 'CONTACT', child: Text(context.l10n.dcModuleContacts)),
+                  DropdownMenuItem(value: 'GENERAL', child: Text(context.l10n.dcModuleGeneral)),
                 ],
                 onChanged: (value) => setState(() => _module = value),
               ),
@@ -83,9 +103,9 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           Expanded(
             child: documents.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text(apiErrorMessage(error, 'Could not load documents.'))),
+              error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.dcLoadFailed), onRetry: () => ref.invalidate(documentLibraryProvider((module: _module, search: _query))), busy: documents.isLoading),
               data: (list) => list.isEmpty
-                  ? const Center(child: Text('No documents found.'))
+                  ? Center(child: Text(context.l10n.dcNoDocuments))
                   : ListView.separated(
                       itemCount: list.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),

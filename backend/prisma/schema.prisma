@@ -31,16 +31,26 @@ model Workspace {
   /// Daily automatic backup (Phase 10) and how many automatic backups to keep.
   autoBackupEnabled Boolean  @default(true)
   backupRetention   Int      @default(7)
+  /// Free-text location (e.g. "Lahore, Pakistan") used to look up live weather (Open-Meteo, no API key) for the dashboard's Weather Forecast card. Null = the card isn't shown.
+  weatherLocation   String?
+  weatherLatitude   Decimal? @db.Decimal(9, 6)
+  weatherLongitude  Decimal? @db.Decimal(9, 6)
+  /// Up to three letters shown in place of the logo until a logo picture is uploaded (Settings -> Branding).
+  monogram          String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   users               WorkspaceMembership[]
+  brandingAssets      BrandingAsset[]
   auditLogs           AuditLog[]
   accounts            Account[]
   journalEntries      JournalEntry[]
   contacts            Contact[]
+  invoices            Invoice[]
   recurringTemplates  RecurringTemplate[]
   budgets             Budget[]
+  featureFlags        FeatureFlag[]
+  savedReports        SavedReport[]
   animals             Animal[]
   animalHealthRecords AnimalHealthRecord[]
   animalWeightRecords AnimalWeightRecord[]
@@ -56,6 +66,14 @@ model Workspace {
   whatsAppConfig      WhatsAppConfig?
   whatsAppLinks       WhatsAppLink[]
   whatsAppMessages    WhatsAppMessageLog[]
+  staffTasks          StaffTask[]
+  contactDeliveries   ContactDelivery[]
+  farmingTips         FarmingTip[]
+  dashboardLayouts    UserDashboardLayout[]
+  defaultLayout       WorkspaceDefaultDashboardLayout[]
+  milkRecords         MilkRecord[]
+  crops               Crop[]
+  inventoryItems      InventoryItem[]
 
   @@map("workspaces")
 }
@@ -74,6 +92,8 @@ enum WorkspaceRole {
   OWNER
   ADMIN
   MANAGER
+  /// View-only access to financial reports/accounts and to staff tasks (cannot assign tasks or post/edit records).
+  ACCOUNTANT
   STAFF
   VIEWER
 }
@@ -102,11 +122,15 @@ model User {
 
   memberships             WorkspaceMembership[]
   refreshTokens           RefreshToken[]
+  passwordResetCodes      PasswordResetCode[]
   auditLogs               AuditLog[]
   devices                 UserDevice[]
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   whatsAppLinks           WhatsAppLink[]
+  assignedTasks           StaffTask[]              @relation("TaskAssignee")
+  createdTasks            StaffTask[]              @relation("TaskAssigner")
+  dashboardLayouts        UserDashboardLayout[]
 
   @@map("users")
 }
@@ -141,6 +165,26 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("refresh_tokens")
+}
+
+/// A one-time password-reset code. Hashed like a password (never stored or
+/// logged in plaintext) — self-service request ("Forgot Password") and an
+/// admin-generated code (for when SMTP isn't configured on this deployment,
+/// so the admin reads the code to the user out of band) both create one of
+/// these the same way.
+model PasswordResetCode {
+  id             String    @id @default(uuid())
+  userId         String
+  codeHash       String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdByAdmin Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_codes")
 }
 
 /// A known device for a user, for session/device management (Phase 03).
@@ -185,6 +229,40 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+/// A per-workspace module on/off switch, set by the Super Admin Console.
+/// Deliberately simple — no payment or license-key system, just a toggle a
+/// platform admin sets per client; `key` matches a sidebar module id.
+model FeatureFlag {
+  id          String   @id @default(uuid())
+  workspaceId String
+  key         String
+  enabled     Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@map("feature_flags")
+}
+
+/// A saved report preset — a name plus the report type and the exact query
+/// params that were on screen, so opening it re-runs the same real report
+/// through the existing analytics engine rather than storing a snapshot.
+model SavedReport {
+  id              String   @id @default(uuid())
+  workspaceId     String
+  name            String
+  reportType      String
+  params          Json
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("saved_reports")
+}
+
 // ---------------------------------------------------------------------------
 // Financial Management Core (Phase 05) — centralized double-entry ledger,
 // customer/supplier ledgers, recurring transactions, budgets, approvals.
@@ -222,6 +300,10 @@ model Account {
   /// Accounts Receivable) cannot be deleted — only deactivated.
   isSystemAccount Boolean     @default(false)
   isActive        Boolean     @default(true)
+  /// A Household book account (its own seeded category chart) is kept out
+  /// of every farm-business account picker and vice versa — same ledger
+  /// engine, two separate books, never a parallel bookkeeping system.
+  isHousehold     Boolean     @default(false)
   createdAt       DateTime    @default(now())
 
   workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
@@ -252,12 +334,40 @@ model Contact {
   isActive    Boolean     @default(true)
   createdAt   DateTime    @default(now())
 
-  workspace      Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   journalEntries JournalEntry[]
   landParcels    LandParcel[]
+  deliveries     ContactDelivery[]
+  invoices       Invoice[]
 
   @@index([workspaceId, type])
   @@map("contacts")
+}
+
+enum ContactDeliveryStatus {
+  PENDING
+  DELIVERED
+}
+
+/// Tracks an expected delivery to/from a contact — "Late" is a derived
+/// display state (status still PENDING, expectedDeliveryDate in the past),
+/// not a third stored value, same pattern as StaffTask's overdue check.
+model ContactDelivery {
+  id                   String                @id @default(uuid())
+  workspaceId          String
+  contactId            String
+  orderDate            DateTime
+  expectedDeliveryDate DateTime
+  status               ContactDeliveryStatus @default(PENDING)
+  deliveredAt          DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, contactId, status])
+  @@map("contact_deliveries")
 }
 
 enum JournalEntryType {
@@ -303,6 +413,10 @@ model JournalEntry {
   /// per parcel without a parallel bookkeeping system.
   animalId         String?
   landParcelId     String?
+  /// True for a Household-book entry (personal/family money, kept separate
+  /// from the farm's business books even though it posts through the same
+  /// double-entry ledger — see Account.isHousehold).
+  isHousehold      Boolean            @default(false)
   createdAt        DateTime           @default(now())
 
   workspace  Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
@@ -312,8 +426,10 @@ model JournalEntry {
   lines      JournalLine[]
   reversalOf JournalEntry? @relation("ReversalOf", fields: [reversalOfId], references: [id])
   reversedBy JournalEntry? @relation("ReversalOf")
+  invoice    Invoice?
 
   @@index([workspaceId, status, postedAt])
+  @@index([workspaceId, isHousehold])
   @@index([animalId])
   @@index([landParcelId])
   @@map("journal_entries")
@@ -336,6 +452,56 @@ model JournalLine {
   account      Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
   @@map("journal_lines")
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+}
+
+/// A proper invoice document — itemized, printable — distinct from a plain
+/// income entry. Issuing one posts a real JournalEntry through the same
+/// ledger (Dr Accounts Receivable / Cr the chosen income account), so an
+/// invoice is a document layer on top of the one real ledger, never a
+/// second bookkeeping system (ACCOUNTING.md). A DRAFT has no journalEntryId
+/// yet — nothing is posted until it's issued.
+model Invoice {
+  id              String        @id @default(uuid())
+  workspaceId     String
+  contactId       String?
+  invoiceNumber   String
+  status          InvoiceStatus @default(DRAFT)
+  issueDate       DateTime
+  dueDate         DateTime?
+  notes           String?
+  journalEntryId  String?       @unique
+  createdByUserId String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contact      Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id], onDelete: SetNull)
+  items        InvoiceItem[]
+
+  @@unique([workspaceId, invoiceNumber])
+  @@index([workspaceId, status])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String  @id @default(uuid())
+  invoiceId   String
+  description String
+  quantity    Decimal @db.Decimal(14, 4)
+  unitPrice   Decimal @db.Decimal(14, 4)
+  /// Stored (not recomputed) so a later price change never rewrites history.
+  lineTotal   Decimal @db.Decimal(14, 4)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@map("invoice_items")
 }
 
 enum RecurrenceFrequency {
@@ -458,6 +624,7 @@ model Animal {
   damOf           Animal[]             @relation("Dam")
   healthRecords   AnimalHealthRecord[]
   weightRecords   AnimalWeightRecord[]
+  milkRecords     MilkRecord[]
   breedingsAsDam  BreedingRecord[]     @relation("BreedingDam")
   breedingsAsSire BreedingRecord[]     @relation("BreedingSire")
   journalEntries  JournalEntry[]
@@ -594,6 +761,9 @@ model LandParcel {
   workspaceId           String
   name                  String
   location              String?
+  /// Optional pin (OpenStreetMap, no API key) — set by hand-dragging a pin or typing lat/long directly.
+  latitude              Decimal?   @db.Decimal(9, 6)
+  longitude             Decimal?   @db.Decimal(9, 6)
   /// Khasra / khewat / survey number.
   surveyNumber          String?
   tenure                LandTenure @default(OWNED)
@@ -616,6 +786,7 @@ model LandParcel {
   workspace      Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   counterparty   Contact?       @relation(fields: [counterpartyContactId], references: [id], onDelete: SetNull)
   journalEntries JournalEntry[]
+  crops          Crop[]
 
   @@index([workspaceId, status])
   @@map("land_parcels")
@@ -644,6 +815,8 @@ model Attachment {
   fileName         String
   mimeType         String
   sizeBytes        Int
+  /// Text pulled from a photo via on-device OCR (free, no paid service), if the client ran it before uploading. Makes scanned photos searchable.
+  extractedText    String?          @db.Text
   /// SHA-256 of the plaintext, for integrity checks.
   sha256           String
   /// Path relative to STORAGE_DIR. Never exposed to clients.
@@ -651,11 +824,227 @@ model Attachment {
   uploadedByUserId String?
   createdAt        DateTime         @default(now())
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  animalPhotoOf Animal? @relation("AnimalPhoto")
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  animalPhotoOf Animal?   @relation("AnimalPhoto")
 
   @@index([workspaceId, module, recordId])
   @@map("attachments")
+}
+
+// ---------------------------------------------------------------------------
+// Staff task assignment. A hard delete is acceptable here (unlike financial
+// records) — tasks are operational, not audit-critical history.
+// ---------------------------------------------------------------------------
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+/// Which area of the business a task relates to — a descriptive tag chosen
+/// by whoever assigns the task, not a dependency on those modules existing
+/// as full features yet.
+enum TaskModule {
+  GOAT_FARM
+  DAIRY_FARM
+  AGRICULTURE
+  HOUSEHOLD
+  OTHER
+}
+
+model StaffTask {
+  id               String       @id @default(uuid())
+  workspaceId      String
+  title            String
+  description      String?
+  assignedToUserId String
+  assignedByUserId String
+  priority         TaskPriority @default(MEDIUM)
+  module           TaskModule   @default(OTHER)
+  dueAt            DateTime
+  status           TaskStatus   @default(PENDING)
+  completedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assignedTo User      @relation("TaskAssignee", fields: [assignedToUserId], references: [id], onDelete: Cascade)
+  assignedBy User      @relation("TaskAssigner", fields: [assignedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, assignedToUserId, status])
+  @@index([workspaceId, status, dueAt])
+  @@map("staff_tasks")
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard customization (restored 2026-11-07 — see DECISIONS.md D058):
+// per-user, per-workspace layout — which widgets, in what order/column/size,
+// visible or hidden. A user with no saved rows falls back to the
+// workspace's default layout, then to the app's built-in default
+// (DASHBOARD_WIDGETS) if the workspace has none either. "widgetId" is a
+// plain string key, deliberately not an enum — adding a new widget later
+// should never require a migration.
+// ---------------------------------------------------------------------------
+
+enum DashboardWidgetSize {
+  SMALL
+  MEDIUM
+  LARGE
+  FULL_WIDTH
+}
+
+model UserDashboardLayout {
+  id            String              @id @default(uuid())
+  userId        String
+  workspaceId   String
+  widgetId      String
+  positionOrder Int
+  column        Int
+  size          DashboardWidgetSize @default(MEDIUM)
+  isVisible     Boolean             @default(true)
+  updatedAt     DateTime            @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId, widgetId])
+  @@map("user_dashboard_layouts")
+}
+
+/// OWNER-set fallback layout for every member of the workspace who hasn't customized their own.
+model WorkspaceDefaultDashboardLayout {
+  id            String              @id @default(uuid())
+  workspaceId   String
+  widgetId      String
+  positionOrder Int
+  column        Int
+  size          DashboardWidgetSize @default(MEDIUM)
+  isVisible     Boolean             @default(true)
+  updatedAt     DateTime            @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, widgetId])
+  @@map("workspace_default_dashboard_layouts")
+}
+
+// ---------------------------------------------------------------------------
+// Dairy — milk records per animal (2026-11-07).
+// ---------------------------------------------------------------------------
+
+model MilkRecord {
+  id          String   @id @default(uuid())
+  workspaceId String
+  animalId    String
+  recordDate  DateTime
+  /// Liters, exact decimal (CLAUDE.md §3 — never a float for a quantity tied to yield/income reporting).
+  quantityL   Decimal  @db.Decimal(10, 2)
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  animal    Animal    @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, animalId, recordDate])
+  @@map("milk_records")
+}
+
+// ---------------------------------------------------------------------------
+// Agriculture — crops, optionally tied to a land parcel (2026-11-07).
+// ---------------------------------------------------------------------------
+
+enum CropStatus {
+  PLANTED
+  GROWING
+  HARVESTED
+  FAILED
+}
+
+model Crop {
+  id                  String     @id @default(uuid())
+  workspaceId         String
+  landParcelId        String?
+  name                String
+  areaValue           Decimal    @db.Decimal(14, 4)
+  /// Mirrors LandParcel's unit set (area.util.ts) — kept as a plain string, same reasoning as elsewhere in this file.
+  areaUnit            String
+  status              CropStatus @default(PLANTED)
+  plantedDate         DateTime?
+  expectedHarvestDate DateTime?
+  harvestedDate       DateTime?
+  /// Set once harvested — exact decimal, never a float.
+  yieldQuantity       Decimal?   @db.Decimal(14, 4)
+  yieldUnit           String?
+  notes               String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  workspace  Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  landParcel LandParcel? @relation(fields: [landParcelId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+  @@map("crops")
+}
+
+// ---------------------------------------------------------------------------
+// Inventory — feed/medicine/supply stock with a low-stock threshold
+// (2026-11-07).
+// ---------------------------------------------------------------------------
+
+model InventoryItem {
+  id                String   @id @default(uuid())
+  workspaceId       String
+  name              String
+  category          String
+  /// Exact decimal — a feed sack's remaining weight is a real quantity, not a float.
+  quantity          Decimal  @db.Decimal(14, 3)
+  unit              String
+  lowStockThreshold Decimal  @default(0) @db.Decimal(14, 3)
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, category])
+  @@map("inventory_items")
+}
+
+// ---------------------------------------------------------------------------
+// "Top 3 Businesses" dashboard tips — admin-curated content (never fetched
+// live from the internet), one category shown per card. Multiple rows per
+// category are allowed; the dashboard shows only the newest.
+// ---------------------------------------------------------------------------
+
+enum TipCategory {
+  GOAT_FARM
+  DAIRY_FARM
+  AGRICULTURE
+}
+
+model FarmingTip {
+  id          String      @id @default(uuid())
+  workspaceId String
+  category    TipCategory
+  title       String
+  body        String
+  imageUrl    String?
+  readMoreUrl String?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, category, isActive])
+  @@map("farming_tips")
 }
 
 // ---------------------------------------------------------------------------
@@ -672,6 +1061,8 @@ enum NotificationCategory {
   BACKUP
   DRAFTS
   ANNOUNCEMENT
+  STAFF_TASK
+  CONTACT_ACTIVITY
 }
 
 enum NotificationSeverity {
@@ -698,8 +1089,14 @@ model Notification {
   workspaceId     String?
   category        NotificationCategory
   severity        NotificationSeverity @default(INFO)
+  /// English fallback text — used for emails and for rows without a template.
   title           String
   body            String
+  /// Machine-readable message (see notification-templates.ts): the app writes
+  /// the title/body itself, in the viewer's language, from this key + params.
+  /// Null for announcements (free text typed by an admin) and older rows.
+  templateKey     String?
+  templateParams  Json?
   /// In-app route to open, e.g. /goat-farm/animals/<id>.
   link            String?
   dedupeKey       String?
@@ -1016,4 +1413,23 @@ model IdempotencyRecord {
   @@unique([userId, key])
   @@index([createdAt])
   @@map("idempotency_records")
+}
+
+/// A picture the workspace owner uploaded in Settings -> Branding (logo,
+/// dashboard banner, goat / crops card photo). Stored in the database so it
+/// is tenant-isolated; each slot holds one picture. Not part of the backup file (a few small pictures, easy to upload again).
+model BrandingAsset {
+  id          String   @id @default(uuid())
+  workspaceId String
+  slot        String
+  mimeType    String
+  sizeBytes   Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, slot])
+  @@map("branding_assets")
 }

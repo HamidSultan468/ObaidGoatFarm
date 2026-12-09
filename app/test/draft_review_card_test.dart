@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:app/core/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,7 +89,9 @@ Future<void> _pump(WidgetTester tester, _FakeAiRepository ai) async {
         allAnimalsProvider.overrideWith((ref) async => const <Animal>[]),
         allLandParcelsProvider.overrideWith((ref) async => const <LandParcel>[]),
       ],
-      child: MaterialApp(home: Scaffold(body: SingleChildScrollView(child: DraftReviewCard(draft: _expenseDraft)))),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,home: Scaffold(body: SingleChildScrollView(child: DraftReviewCard(draft: _expenseDraft)))),
     ),
   );
   await tester.pumpAndSettle();

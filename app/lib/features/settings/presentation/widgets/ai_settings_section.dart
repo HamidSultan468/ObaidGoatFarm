@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/ai/ai.dart';
 import '../../../../core/api/api_error.dart';
+import '../../../../core/l10n/active_locale.dart';
 import '../../../../core/widgets/form_dialog.dart';
+import '../../../../core/l10n/l10n_context.dart';
 
 /// AI provider keys (write-only), failover order, monthly limits, usage.
 class AiSettingsSection extends ConsumerStatefulWidget {
@@ -17,13 +19,14 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
   bool _busy = false;
 
   Future<void> _run(Future<void> Function() action, {String? success}) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
       await action();
       if (success != null) messenger.showSnackBar(SnackBar(content: Text(success)));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, 'Something went wrong.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.seSomethingWrong))));
     } finally {
       ref.invalidate(aiProvidersProvider);
       ref.invalidate(aiUsageProvider);
@@ -43,24 +46,24 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('AI assistant', style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(context.l10n.seAiTitle, style: Theme.of(context).textTheme.titleMedium)),
                 TextButton.icon(
                   onPressed: _busy ? null : () => showDialog<bool>(context: context, builder: (_) => const _AddProviderDialog()).then((_) => ref.invalidate(aiProvidersProvider)),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Add API key'),
+                  label: Text(context.l10n.seAiAddKey),
                 ),
               ],
             ),
             Text(
-              'Keys are stored encrypted and never shown again. If one provider fails, the next is tried. AI only prepares drafts; people approve them.',
+              context.l10n.seAiHelp,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
             providers.when(
               loading: () => const LinearProgressIndicator(),
-              error: (error, _) => Text(apiErrorMessage(error, 'Could not load AI settings.')),
+              error: (error, _) => Text(apiErrorMessage(error, context.l10n.seAiLoadFailed)),
               data: (list) => list.isEmpty
-                  ? const Text('Not set up. Manual entry works without AI.')
+                  ? Text(context.l10n.seAiNotSet)
                   : Column(
                       children: [
                         for (final p in list)
@@ -70,10 +73,10 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
                               return ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 leading: CircleAvatar(child: Text('${p.priority}')),
-                                title: Text('${aiModelChoices[p.model] ?? p.model} · key …${p.keyHint}'),
+                                title: Text(context.l10n.seAiKeyHint(aiModelLabel(context.l10n, p.model), p.keyHint)),
                                 subtitle: Text([
-                                  if (u != null) 'This month: ${u.requests} request(s), ${u.failures} failed, ${u.inputTokens + u.outputTokens} tokens',
-                                  if (p.monthlyRequestLimit != null) 'Limit ${p.monthlyRequestLimit}/month',
+                                  if (u != null) context.l10n.seAiUsage(u.requests, u.failures, u.inputTokens + u.outputTokens),
+                                  if (p.monthlyRequestLimit != null) context.l10n.seAiLimit(p.monthlyRequestLimit!),
                                 ].join(' · ')),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -91,16 +94,16 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
                                           await _run(() async {
                                             final (ok, message) = await repo.testProvider(ws, p.id);
                                             if (mounted) {
-                                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? '✓ $message' : 'Failed: $message')));
+                                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? (activeLanguageCode == 'en' ? '✓ $message' : context.l10n.seAiTestOk) : (activeLanguageCode == 'en' ? context.l10n.seAiTestFailDetail(message) : context.l10n.seAiTestFail))));
                                             }
                                           });
                                         } else if (action == 'delete') {
-                                          await _run(() => repo.removeProvider(ws, p.id), success: 'API key removed.');
+                                          await _run(() => repo.removeProvider(ws, p.id), success: context.l10n.seAiRemoved);
                                         }
                                       },
-                                      itemBuilder: (_) => const [
-                                        PopupMenuItem(value: 'test', child: Text('Test connection')),
-                                        PopupMenuItem(value: 'delete', child: Text('Remove')),
+                                      itemBuilder: (_) => [
+                                        PopupMenuItem(value: 'test', child: Text(context.l10n.seAiTest)),
+                                        PopupMenuItem(value: 'delete', child: Text(context.l10n.commonRemove)),
                                       ],
                                     ),
                                   ],
@@ -141,12 +144,11 @@ class _AddProviderDialogState extends ConsumerState<_AddProviderDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialog(
-      title: 'Add Anthropic API key',
-      submitLabel: 'Save',
-      fallbackError: 'Could not save the API key.',
+      title: context.l10n.seAiAddTitle,
+      fallbackError: context.l10n.seAiSaveFallback,
       validate: () {
-        if (_key.text.trim().length < 20) return 'Paste the full API key.';
-        if (_limit.text.trim().isNotEmpty && (int.tryParse(_limit.text.trim()) ?? 0) < 1) return 'The monthly limit must be a whole number above 0.';
+        if (_key.text.trim().length < 20) return context.l10n.seAiPasteKey;
+        if (_limit.text.trim().isNotEmpty && (int.tryParse(_limit.text.trim()) ?? 0) < 1) return context.l10n.seAiLimitInvalid;
         return null;
       },
       onSubmit: () => ref.read(aiRepositoryProvider).addProvider(
@@ -157,21 +159,21 @@ class _AddProviderDialogState extends ConsumerState<_AddProviderDialog> {
         monthlyRequestLimit: _limit.text.trim().isEmpty ? null : int.parse(_limit.text.trim()),
       ),
       children: [
-        TextField(controller: _key, obscureText: true, decoration: const InputDecoration(labelText: 'API key (sk-ant-…)')),
+        TextField(controller: _key, obscureText: true, decoration: InputDecoration(labelText: context.l10n.seAiKeyField)),
         DropdownButtonFormField<String>(
           initialValue: _model,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Model'),
-          items: [for (final e in aiModelChoices.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+          decoration: InputDecoration(labelText: context.l10n.seAiModel),
+          items: [for (final e in aiModelChoices.entries) DropdownMenuItem(value: e.key, child: Text(aiModelLabel(context.l10n, e.key)))],
           onChanged: (v) => setState(() => _model = v ?? _model),
         ),
         DropdownButtonFormField<int>(
           initialValue: _priority,
-          decoration: const InputDecoration(labelText: 'Order (1 is tried first)'),
+          decoration: InputDecoration(labelText: context.l10n.seAiOrder),
           items: [for (var i = 1; i <= 5; i++) DropdownMenuItem(value: i, child: Text('$i'))],
           onChanged: (v) => setState(() => _priority = v ?? _priority),
         ),
-        TextField(controller: _limit, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Monthly request limit (optional)')),
+        TextField(controller: _limit, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: context.l10n.seAiMonthlyLimit)),
       ],
     );
   }

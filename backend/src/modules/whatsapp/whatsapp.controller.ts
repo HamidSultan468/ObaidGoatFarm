@@ -18,6 +18,7 @@ import {
   type RawBodyRequest,
 } from '@nestjs/common';
 import { IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import type { WorkspaceRole } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { AuditAction } from '../../common/decorators/audit-action.decorator.js';
 import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
@@ -51,6 +52,13 @@ export class SaveWhatsAppConfigDto {
   @IsOptional()
   @IsBoolean()
   isEnabled?: boolean;
+}
+
+export class RunCommandDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1000)
+  text!: string;
 }
 
 export class StartLinkDto {
@@ -97,6 +105,31 @@ export class WhatsAppSettingsController {
   @Get('messages')
   messages(@Param('workspaceId') workspaceId: string) {
     return this.whatsapp.listMessages(workspaceId);
+  }
+
+  /** Connection diagnostics: configuration, Meta reachability/token, webhook traffic, replies, AI, voice. */
+  @Get('health')
+  health(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.whatsapp.health(workspaceId, user.userId);
+  }
+}
+
+/**
+ * "Try a command": runs exactly what a WhatsApp message would (queries,
+ * drafts, safety blocks) for the signed-in member, from the app — typed or
+ * spoken into the app's microphone. Same role checks as on WhatsApp.
+ */
+@Controller('workspaces/:workspaceId/whatsapp/command')
+@UseGuards(WorkspaceGuard, RolesGuard)
+@Roles('OWNER', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'STAFF')
+export class WhatsAppCommandController {
+  constructor(private readonly whatsapp: WhatsAppService) {}
+
+  @Post()
+  @HttpCode(200)
+  @AuditAction('whatsapp.command.run')
+  run(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser, @Req() req: Request & { membership?: { role: WorkspaceRole } }, @Body() dto: RunCommandDto) {
+    return this.whatsapp.runCommand(workspaceId, user.userId, req.membership!.role, dto.text);
   }
 }
 

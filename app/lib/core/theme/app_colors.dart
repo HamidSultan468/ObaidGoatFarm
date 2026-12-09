@@ -5,21 +5,31 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color sidebarNavy = Color(0xFF101C3A);
-  static const Color sidebarNavyActive = Color(0xFF1E3A6D);
-  static const Color primaryBlue = Color(0xFF2F6FED);
-  static const Color accentBlue = Color(0xFF4F8EF7);
+  // Sidebar is a vertical gradient from [sidebarNavy] to [sidebarNavyEnd]; the
+  // active item is the bright [sidebarNavyActive] blue with a soft glow.
+  static const Color sidebarNavy = Color(0xFF0A1931);
+  static const Color sidebarNavyEnd = Color(0xFF0F2A4D);
+  static const Color sidebarNavyActive = Color(0xFF0066FF);
+  static const Color primaryBlue = Color(0xFF2A78D6);
+  // Vivid action blue (buttons, language pill, links) — Material 3 would
+  // otherwise mute the seed into a slate blue.
+  static const Color actionBlue = Color(0xFF0066FF);
+  static const Color actionBlueDark = Color(0xFF5B9BFF);
+  static const Color accentBlue = Color(0xFF3987E5);
 
-  static const Color incomeGreen = Color(0xFF22A559);
-  static const Color expenseRed = Color(0xFFE5484D);
-  static const Color profitBlue = Color(0xFF3B82F6);
-  static const Color balancePurple = Color(0xFF8B5CF6);
+  // Validated categorical palette (see the dataviz skill's palette.md) —
+  // chosen for CVD-safe contrast and a cohesive, non-garish feel, rather
+  // than ad-hoc saturated hex values.
+  static const Color incomeGreen = Color(0xFF1BAF7A);
+  static const Color expenseRed = Color(0xFFE34948);
+  static const Color profitBlue = Color(0xFF2A78D6);
+  static const Color balancePurple = Color(0xFF6250D6);
 
-  static const Color surfaceLight = Color(0xFFF4F6FB);
+  static const Color surfaceLight = Color(0xFFEEF3FF);
   static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color borderLight = Color(0xFFE3E8F0);
-  static const Color textPrimaryLight = Color(0xFF111827);
-  static const Color textSecondaryLight = Color(0xFF6B7280);
+  static const Color borderLight = Color(0xFFE6E8EE);
+  static const Color textPrimaryLight = Color(0xFF14161B);
+  static const Color textSecondaryLight = Color(0xFF5B5F6B);
 
   static const Color surfaceDark = Color(0xFF0B1326);
   static const Color cardDark = Color(0xFF151F38);
