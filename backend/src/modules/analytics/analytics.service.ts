@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import type { WorkspaceRole } from '@prisma/client';
+import { FINANCE_VIEWERS } from '../../common/roles/record-roles.js';
+import { canOpenReport, chartFor, REPORT_ACCESS } from './report-automation.util.js';
 import { Decimal } from 'decimal.js';
 import { Money } from '../../common/money/money.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -11,6 +14,7 @@ import {
   growthFromWeights,
   monthRange,
   monthlyTrend,
+  parseInclusiveRange,
   percent,
 } from './report-math.util.js';
 import type { ReportDocument, ReportSection } from './report-table.js';
@@ -58,6 +62,43 @@ export class AnalyticsService {
   }
 
   // --- Financial ---------------------------------------------------------------
+
+  /**
+   * One report for a member of [role], with its chart (D077). The single place
+   * reports are built: the screen, the exports, schedules and templates.
+   */
+  async buildReport(workspaceId: string, report: string, role: WorkspaceRole, query: Record<string, string | undefined>) {
+    if (!REPORT_ACCESS[report]) throw new BadRequestException(`Unknown report "${report}"`);
+    if (!canOpenReport(report, role)) throw new ForbiddenException('Your role cannot open this report');
+    const built = await this.buildUnchecked(workspaceId, report, role, query);
+    return { ...built, chart: chartFor(report, built.document) };
+  }
+
+  private async buildUnchecked(workspaceId: string, report: string, role: WorkspaceRole, query: Record<string, string | undefined>) {
+    if (report === 'balance-sheet') {
+      const asOf = parseInclusiveRange('2000-01-01', query.asOf);
+      if (!asOf) throw new BadRequestException('asOf must be a date (YYYY-MM-DD)');
+      return this.balanceSheet(workspaceId, asOf.to);
+    }
+    if (report === 'trial-balance') return this.trialBalance(workspaceId);
+
+    const range = parseInclusiveRange(query.from, query.to);
+    if (!range) throw new BadRequestException('from/to must be dates (YYYY-MM-DD) with from on or before to');
+    switch (report) {
+      case 'financial-summary':
+        return this.financialSummary(workspaceId, range);
+      case 'land':
+        return this.landReport(workspaceId, range);
+      case 'farm-performance':
+        return this.farmPerformance(workspaceId, range, FINANCE_VIEWERS.includes(role));
+      case 'animal-growth':
+        return this.animalGrowth(workspaceId, range);
+      case 'audit-log':
+        return this.auditLog(workspaceId, range, query.action?.slice(0, 100));
+      default:
+        return this.operations(workspaceId, range);
+    }
+  }
 
   async financialSummary(workspaceId: string, range: Range) {
     const [pnl, cash, lines] = await Promise.all([

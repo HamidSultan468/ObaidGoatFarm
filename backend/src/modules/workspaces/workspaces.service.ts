@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { APP_FEATURES } from '../../common/decorators/feature.decorator.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AccountsService } from '../accounting/accounts/accounts.service.js';
 import type { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
@@ -43,10 +44,10 @@ export class WorkspacesService {
   async findAllForUser(userId: string) {
     const workspaces = await this.prisma.workspace.findMany({
       where: { users: { some: { userId, isActive: true } }, isActive: true },
-      include: { users: { where: { userId, isActive: true }, select: { role: true } } },
+      include: { users: { where: { userId, isActive: true }, select: { role: true, deniedFeatures: true } } },
       orderBy: { createdAt: 'asc' },
     });
-    return workspaces.map(({ users, ...workspace }) => ({ ...workspace, myRole: users[0]?.role }));
+    return workspaces.map(({ users, ...workspace }) => ({ ...workspace, myRole: users[0]?.role, myDeniedFeatures: users[0]?.deniedFeatures ?? [] }));
   }
 
   async findOne(workspaceId: string) {
@@ -88,6 +89,7 @@ export class WorkspacesService {
       select: {
         id: true,
         role: true,
+        deniedFeatures: true,
         invitedAt: true,
         acceptedAt: true,
         user: { select: { id: true, email: true, fullName: true, isActive: true, lastLoginAt: true } },
@@ -104,6 +106,23 @@ export class WorkspacesService {
       throw new ForbiddenException('The workspace owner\'s role cannot be changed here — ownership transfer is a separate operation');
     }
     return this.prisma.workspaceMembership.update({ where: { id: membershipId }, data: { role } });
+  }
+
+  /**
+   * Per-member feature switches (D079): which features are turned off for a
+   * manager, accountant, staff member or viewer. Owners and admins always
+   * keep every feature, and nobody changes their own.
+   */
+  async setMemberPermissions(workspaceId: string, membershipId: string, deniedFeatures: string[], actingUserId: string) {
+    const membership = await this.requireMembership(workspaceId, membershipId);
+    if (membership.userId === actingUserId) {
+      throw new BadRequestException('You cannot change your own permissions');
+    }
+    if (membership.role === 'OWNER' || membership.role === 'ADMIN') {
+      throw new BadRequestException('Owners and admins always have every feature');
+    }
+    const denied = APP_FEATURES.filter((f) => deniedFeatures.includes(f));
+    return this.prisma.workspaceMembership.update({ where: { id: membershipId }, data: { deniedFeatures: denied }, select: { id: true, role: true, deniedFeatures: true } });
   }
 
   /** Removes a member's access (deactivates the membership — never hard-deleted, so their history on tagged records is preserved). */

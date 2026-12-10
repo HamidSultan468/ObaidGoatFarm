@@ -6,8 +6,11 @@ import { WorkspaceGuard } from '../../../common/guards/workspace.guard.js';
 import { AccountsService } from './accounts.service.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
 import { SetReconciledDto } from './dto/set-reconciled.dto.js';
+import { UpdateAccountLastFourDto } from './dto/update-account-last-four.dto.js';
 import { UpdateAccountStatusDto } from './dto/update-account-status.dto.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/accounts')
 @UseGuards(WorkspaceGuard)
 export class AccountsController {
@@ -63,6 +66,18 @@ export class AccountsController {
     @Body() dto: SetReconciledDto,
   ) {
     return this.accountsService.setLineReconciled(workspaceId, accountId, lineId, dto.reconciled);
+  }
+
+  @Patch(':accountId/last-four')
+  @UseGuards(RolesGuard)
+  @Roles('OWNER', 'ADMIN')
+  @AuditAction('accounting.account.setLastFour')
+  async setLastFour(
+    @Param('workspaceId') workspaceId: string,
+    @Param('accountId') accountId: string,
+    @Body() dto: UpdateAccountLastFourDto,
+  ) {
+    return this.accountsService.setLastFour(workspaceId, accountId, dto.lastFour ?? null);
   }
 
   @Patch(':accountId/status')

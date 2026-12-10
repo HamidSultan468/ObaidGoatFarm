@@ -6,6 +6,7 @@ import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/farming_tips/farming_tips.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// OWNER/ADMIN management of the dashboard's "Top 3 Businesses" tips —
 /// add/edit/delete per category, deactivate without deleting.
@@ -26,7 +27,7 @@ class FarmingTipsSection extends ConsumerWidget {
               children: [
                 Icon(Icons.public_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                Expanded(child: Text(context.l10n.seTipsTitle, style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(context.l10n.seTipsTitle, style: chawliSectionTitleStyle(Theme.of(context)))),
                 TextButton.icon(
                   onPressed: () => showDialog<bool>(context: context, builder: (_) => const _TipDialog()),
                   icon: const Icon(Icons.add_rounded),

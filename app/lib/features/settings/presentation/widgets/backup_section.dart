@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/api/api_error.dart';
 import '../../../../core/backup/backup.dart';
+import '../../../../core/backup/backup_destinations.dart';
+import '../../../../core/backup/storage/device_backup_providers.dart';
 import '../../../../core/documents/documents.dart';
 import '../../../../core/l10n/active_locale.dart';
 import '../../../../core/l10n/date_l10n.dart';
@@ -15,6 +20,31 @@ import '../../../../core/workspace/workspace_controller.dart';
 import '../../../../core/workspace/workspace_models.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/theme/chawli_theme.dart';
+import '../../../../core/widgets/chawli_page.dart';
+
+/// After a restore: offers to open the NEW workspace; the current one stays selected otherwise.
+Future<void> afterBackupRestore(BuildContext context, WidgetRef ref, Workspace restored) async {
+  refreshNotifications(ref);
+  if (!context.mounted) return;
+  final open = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(dialogContext.l10n.seBkRestoredTitle),
+      content: Text(dialogContext.l10n.seBkRestoredBody(restored.name)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(dialogContext.l10n.seBkStay)),
+        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(dialogContext.l10n.seBkOpen)),
+      ],
+    ),
+  );
+  if (open == true) {
+    await ref.read(workspaceControllerProvider.notifier).reloadAndSelect(restored.id);
+    if (context.mounted) context.go('/dashboard');
+  } else {
+    final current = ref.read(workspaceControllerProvider);
+    if (current is WorkspaceSelected) await ref.read(workspaceControllerProvider.notifier).reloadAndSelect(current.workspace.id);
+  }
+}
 
 /// Backup & restore for OWNER/ADMIN. Restoring always creates a new
 /// workspace; the current one is never overwritten.
@@ -40,32 +70,47 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.errServer))));
     } finally {
       refreshBackups(ref);
+      refreshBackupDestinations(ref);
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _afterRestore(Workspace restored) async {
-    refreshNotifications(ref);
-    if (!mounted) return;
-    final open = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.seBkRestoredTitle),
-        content: Text(context.l10n.seBkRestoredBody(restored.name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(context.l10n.seBkStay)),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(context.l10n.seBkOpen)),
-        ],
-      ),
-    );
-    if (open == true) {
-      await ref.read(workspaceControllerProvider.notifier).reloadAndSelect(restored.id);
-      if (mounted) context.go('/dashboard');
-    } else {
-      final current = ref.read(workspaceControllerProvider);
-      if (current is WorkspaceSelected) await ref.read(workspaceControllerProvider.notifier).reloadAndSelect(current.workspace.id);
+  /// Makes a backup on the server (which also copies it to every active destination), then to the chosen device folder.
+  Future<void> _backupNow() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(backupRepositoryProvider);
+    final ws = requireWorkspaceIdFromWidget(ref);
+    setState(() => _busy = true);
+    try {
+      final item = await repo.create(ws);
+      final outcomes = item.destinationOutcomes;
+      final failed = outcomes.where((o) => !o.ok).length;
+      var message = outcomes.isEmpty
+          ? l10n.seBkDone
+          : failed == 0
+              ? l10n.bdBackupDoneCopies(outcomes.length, outcomes.length)
+              : l10n.bdBackupDoneSomeFailed(failed);
+      final folder = kIsWeb ? null : ref.read(deviceBackupFolderProvider).value;
+      if (folder != null) {
+        try {
+          final provider = DeviceFolderBackupProvider(Directory(folder), repo);
+          await provider.uploadBackup(backupId: item.id, fileName: deviceBackupFileName(item), readBytes: () => repo.download(ws, item.id));
+        } on Object {
+          message = '$message ${l10n.bdFolderBad}.';
+        }
+      }
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.errServer))));
+    } finally {
+      refreshBackups(ref);
+      refreshBackupDestinations(ref);
+      if (mounted) setState(() => _busy = false);
     }
   }
+
+  Future<void> _afterRestore(Workspace restored) => afterBackupRestore(context, ref, restored);
 
   Future<bool> _confirm(String title, String body, String action) async {
     return await showDialog<bool>(
@@ -161,7 +206,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(context.l10n.seBkTitle, style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(context.l10n.seBkTitle, style: chawliSectionTitleStyle(Theme.of(context)))),
                 if (_busy) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
               ],
             ),
@@ -219,9 +264,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               runSpacing: 8,
               children: [
                 FilledButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _run(() => ref.read(backupRepositoryProvider).create(requireWorkspaceIdFromWidget(ref)), success: context.l10n.seBkDone),
+                  onPressed: _busy ? null : _backupNow,
                   icon: const Icon(Icons.backup_rounded),
                   label: Text(context.l10n.seBkNow),
                 ),
@@ -251,7 +294,20 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                             contentPadding: EdgeInsets.zero,
                             leading: Icon(b.isCompleted ? Icons.cloud_done_rounded : (b.status == 'FAILED' ? Icons.cloud_off_rounded : Icons.cloud_sync_rounded)),
                             title: Text('${formatDateL10n(context.l10n.localeName, b.startedAt)} · ${enumLabel(context.l10n, b.trigger)}${b.sizeBytes != null ? ' · ${formatFileSizeL10n(context.l10n, b.sizeBytes!)}' : ''}'),
-                            subtitle: Text(activeLanguageCode == 'en' ? (b.isCompleted ? b.summary : (b.error ?? enumLabel(context.l10n, b.status))) : enumLabel(context.l10n, b.status)),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(activeLanguageCode == 'en' ? (b.isCompleted ? b.summary : (b.error ?? enumLabel(context.l10n, b.status))) : enumLabel(context.l10n, b.status)),
+                                if (b.isCompleted && b.copies.isNotEmpty)
+                                  Text(
+                                    [
+                                      if (b.copiesOk > 0) context.l10n.bdCopiedTo(b.copiesOk),
+                                      if (b.copiesFailed > 0) context.l10n.bdCopyFailedCount(b.copiesFailed),
+                                    ].join(' · '),
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: b.copiesFailed > 0 ? ChawliColors.warn : ChawliColors.muted),
+                                  ),
+                              ],
+                            ),
                             trailing: !b.isCompleted
                                 ? null
                                 : PopupMenuButton<String>(
@@ -276,3 +332,6 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     );
   }
 }
+
+/// The file name used for a copy of [backup] in a device folder or on an SD card.
+String deviceBackupFileName(BackupItem backup) => 'chawli-backup-${backup.startedAt.toIso8601String().substring(0, 10)}-${backup.id.substring(0, 8)}$backupFileExtension';

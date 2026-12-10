@@ -12,7 +12,9 @@ import { MarkInvoicePaidDto } from './dto/mark-invoice-paid.dto.js';
 import { parseLang } from '../../common/i18n/export-i18n.js';
 import { renderInvoicePdf } from './invoice-pdf.js';
 import { InvoicesService } from './invoices.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/invoices')
 @UseGuards(WorkspaceGuard)
 export class InvoicesController {

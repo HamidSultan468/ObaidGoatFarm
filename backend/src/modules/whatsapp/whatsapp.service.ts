@@ -4,6 +4,7 @@ import { Prisma, type AttachmentModule, type WhatsAppConfig, type WorkspaceRole 
 import { randomBytes } from 'node:crypto';
 import { EncryptionService } from '../../common/crypto/encryption.service.js';
 import { RECORD_WRITERS } from '../../common/roles/record-roles.js';
+import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AiService } from '../ai/ai.service.js';
 import { DocumentsService } from '../documents/documents.service.js';
@@ -56,7 +57,6 @@ const RECEIPT_WORDS = /\b(receipt|raseed|rasid|bill|invoice)\b|رسید/i;
 @Injectable()
 export class WhatsAppService {
   private readonly logger = new Logger(WhatsAppService.name);
-  private readonly graphBase: string;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -65,18 +65,22 @@ export class WhatsAppService {
     private readonly documents: DocumentsService,
     private readonly media: WhatsAppMediaService,
     private readonly queries: WhatsAppQueryService,
-    config: ConfigService,
-  ) {
-    this.graphBase = `https://graph.facebook.com/${config.get<string>('whatsappGraphVersion') ?? 'v21.0'}`;
-  }
+    private readonly platformSettings: PlatformSettingsService,
+  ) {}
 
   // --- Configuration (OWNER/ADMIN) ------------------------------------------
 
   async getConfig(workspaceId: string) {
-    const config = await this.prisma.whatsAppConfig.findUnique({ where: { workspaceId } });
-    if (!config) return { configured: false };
+    const [config, workspace] = await Promise.all([
+      this.prisma.whatsAppConfig.findUnique({ where: { workspaceId } }),
+      this.prisma.workspace.findUnique({ where: { id: workspaceId }, select: { whatsappBusinessNumber: true } }),
+    ]);
+    // The number the owner typed, kept even before the Meta credentials are added.
+    const businessNumber = workspace?.whatsappBusinessNumber ?? config?.displayPhone ?? null;
+    if (!config) return { configured: false, businessNumber };
     return {
       configured: true,
+      businessNumber,
       phoneNumberId: config.phoneNumberId,
       displayPhone: config.displayPhone,
       verifyToken: config.verifyToken,
@@ -85,10 +89,26 @@ export class WhatsAppService {
     };
   }
 
+  /** Saves the WhatsApp Business number (as E.164). Connecting still needs the Meta credentials (saveConfig). */
+  async saveBusinessNumber(workspaceId: string, rawNumber: string) {
+    const number = normalizePhone(rawNumber);
+    if (!number) throw new BadRequestException('Enter a valid WhatsApp Business number, e.g. +92 300 1234567');
+    await this.prisma.workspace.update({ where: { id: workspaceId }, data: { whatsappBusinessNumber: number } });
+    await this.prisma.whatsAppConfig.updateMany({ where: { workspaceId }, data: { displayPhone: number } });
+    return this.getConfig(workspaceId);
+  }
+
+  async clearBusinessNumber(workspaceId: string) {
+    await this.prisma.workspace.update({ where: { id: workspaceId }, data: { whatsappBusinessNumber: null } });
+    await this.prisma.whatsAppConfig.updateMany({ where: { workspaceId }, data: { displayPhone: null } });
+    return this.getConfig(workspaceId);
+  }
+
   async saveConfig(workspaceId: string, dto: { phoneNumberId: string; displayPhone?: string; accessToken: string; appSecret: string; isEnabled?: boolean }) {
+    const saved = await this.prisma.workspace.findUnique({ where: { id: workspaceId }, select: { whatsappBusinessNumber: true } });
     const data = {
       phoneNumberId: dto.phoneNumberId,
-      displayPhone: dto.displayPhone,
+      displayPhone: dto.displayPhone ?? saved?.whatsappBusinessNumber ?? undefined,
       accessTokenEncrypted: this.encryption.encrypt(dto.accessToken),
       appSecretEncrypted: this.encryption.encrypt(dto.appSecret),
       isEnabled: dto.isEnabled ?? true,
@@ -482,7 +502,7 @@ export class WhatsAppService {
   /** Looks up the business phone number with the stored token — proves Meta is reachable and the token is accepted. */
   private async probeGraph(config: WhatsAppConfig): Promise<{ ok: true; verifiedName?: string } | { ok: false; httpStatus?: number; message: string }> {
     try {
-      const response = await fetch(`${this.graphBase}/${encodeURIComponent(config.phoneNumberId)}?fields=display_phone_number,verified_name`, {
+      const response = await fetch(`${await this.platformSettings.whatsappGraphBase()}/${encodeURIComponent(config.phoneNumberId)}?fields=display_phone_number,verified_name`, {
         headers: { authorization: `Bearer ${this.encryption.decrypt(config.accessTokenEncrypted)}` },
         signal: AbortSignal.timeout(10_000),
       });
@@ -499,7 +519,7 @@ export class WhatsAppService {
     let status: 'SENT' | 'FAILED' = 'SENT';
     let error: string | undefined;
     try {
-      const response = await fetch(`${this.graphBase}/${encodeURIComponent(config.phoneNumberId)}/messages`, {
+      const response = await fetch(`${await this.platformSettings.whatsappGraphBase()}/${encodeURIComponent(config.phoneNumberId)}/messages`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.encryption.decrypt(config.accessTokenEncrypted)}`, 'content-type': 'application/json' },
         body: JSON.stringify({ messaging_product: 'whatsapp', to: toE164.replace(/^\+/, ''), type: 'text', text: { body: body.slice(0, 4000) } }),

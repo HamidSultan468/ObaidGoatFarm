@@ -9,6 +9,7 @@ import '../../../core/milk_records/milk_records.dart';
 import '../../../core/widgets/form_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 String _animalLabel(Animal a) => (a.name == null || a.name!.isEmpty) ? a.tagNumber : '${a.tagNumber} · ${a.name}';
 
@@ -33,18 +34,17 @@ class _MilkRecordsScreenState extends ConsumerState<MilkRecordsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(context.l10n.mkTitle, style: Theme.of(context).textTheme.headlineSmall)),
+          ChawliPageHeader(
+            title: context.l10n.mkTitle,
+            subtitle: context.l10n.mkSubtitle,
+            actions: [
               FilledButton.icon(
-                onPressed: () => showDialog<bool>(context: context, builder: (_) => const _AddMilkRecordDialog()),
+                onPressed: () => showDialog<bool>(context: context, builder: (_) => const _MilkRecordDialog()),
                 icon: const Icon(Icons.add_rounded),
                 label: Text(context.l10n.mkAdd),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(context.l10n.mkSubtitle, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           summaryAsync.when(
             loading: () => const SizedBox.shrink(),
@@ -81,13 +81,14 @@ class _MilkRecordsScreenState extends ConsumerState<MilkRecordsScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.mkLoadFailed), onRetry: () => ref.invalidate(milkRecordsProvider(_animalFilter)), busy: recordsAsync.isLoading),
               data: (records) {
-                if (records.isEmpty) return Center(child: Text(context.l10n.mkEmpty));
+                if (records.isEmpty) return ChawliEmptyState(icon: Icons.water_drop_rounded, message: context.l10n.mkEmpty);
                 final sorted = [...records]..sort((a, b) => b.recordDate.compareTo(a.recordDate));
-                return ListView.separated(
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: sorted.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _MilkRecordRow(record: sorted[index]),
-                );
+                ));
               },
             ),
           ),
@@ -137,23 +138,35 @@ class _MilkRecordRow extends ConsumerWidget {
       leading: const CircleAvatar(child: Icon(Icons.water_drop_rounded)),
       title: Text(context.l10n.mkRowTitle(record.quantityL, record.animalLabel ?? record.animalId)),
       subtitle: Text(formatDateL10n(context.l10n.localeName, record.recordDate) + (record.notes != null && record.notes!.isNotEmpty ? ' · ${record.notes}' : '')),
-      trailing: IconButton(tooltip: context.l10n.commonDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: context.l10n.commonEdit,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => showDialog<bool>(context: context, builder: (_) => _MilkRecordDialog(record: record)),
+          ),
+          IconButton(tooltip: context.l10n.commonDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref)),
+        ],
+      ),
     );
   }
 }
 
-class _AddMilkRecordDialog extends ConsumerStatefulWidget {
-  const _AddMilkRecordDialog();
+/// Adds a milk record, or edits [record] when one is given.
+class _MilkRecordDialog extends ConsumerStatefulWidget {
+  const _MilkRecordDialog({this.record});
+  final MilkRecord? record;
 
   @override
-  ConsumerState<_AddMilkRecordDialog> createState() => _AddMilkRecordDialogState();
+  ConsumerState<_MilkRecordDialog> createState() => _MilkRecordDialogState();
 }
 
-class _AddMilkRecordDialogState extends ConsumerState<_AddMilkRecordDialog> {
-  final _quantity = TextEditingController();
-  final _notes = TextEditingController();
-  String? _animalId;
-  DateTime _date = DateTime.now();
+class _MilkRecordDialogState extends ConsumerState<_MilkRecordDialog> {
+  late final _quantity = TextEditingController(text: widget.record?.quantityL ?? '');
+  late final _notes = TextEditingController(text: widget.record?.notes ?? '');
+  late String? _animalId = widget.record?.animalId;
+  late DateTime _date = widget.record?.recordDate.toLocal() ?? DateTime.now();
 
   @override
   void dispose() {
@@ -168,21 +181,27 @@ class _AddMilkRecordDialogState extends ConsumerState<_AddMilkRecordDialog> {
     final herdAsync = ref.watch(herdProvider);
 
     return FormDialog(
-      title: context.l10n.mkAddTitle,
-      submitLabel: context.l10n.commonAdd,
+      title: widget.record == null ? context.l10n.mkAddTitle : context.l10n.mkEditTitle,
+      submitLabel: widget.record == null ? context.l10n.commonAdd : context.l10n.commonSave,
       validate: () {
         if (_animalId == null) return context.l10n.mkNeedAnimal;
         if (_quantity.text.trim().isEmpty) return context.l10n.mkNeedQty;
         return null;
       },
       onSubmit: () async {
-        await ref.read(milkRecordsRepositoryProvider).create(
-          workspaceId,
-          animalId: _animalId!,
-          recordDate: _date,
-          quantityL: _quantity.text.trim(),
-          notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-        );
+        final repository = ref.read(milkRecordsRepositoryProvider);
+        final existing = widget.record;
+        if (existing == null) {
+          await repository.create(
+            workspaceId,
+            animalId: _animalId!,
+            recordDate: _date,
+            quantityL: _quantity.text.trim(),
+            notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+          );
+        } else {
+          await repository.update(workspaceId, existing.id, animalId: _animalId!, recordDate: _date, quantityL: _quantity.text.trim(), notes: _notes.text.trim());
+        }
         ref.invalidate(milkRecordsProvider);
         ref.invalidate(milkSummaryProvider);
       },
@@ -191,9 +210,10 @@ class _AddMilkRecordDialogState extends ConsumerState<_AddMilkRecordDialog> {
           loading: () => const SizedBox(height: 56, child: Center(child: CircularProgressIndicator())),
           error: (_, _) => Text(context.l10n.mkHerdFailed),
           data: (herd) => DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _animalId,
             decoration: InputDecoration(labelText: context.l10n.mkAnimalField),
-            items: [for (final animal in herd) DropdownMenuItem(value: animal.id, child: Text(_animalLabel(animal)))],
+            items: [for (final animal in herd) DropdownMenuItem(value: animal.id, child: Text(_animalLabel(animal), overflow: TextOverflow.ellipsis))],
             onChanged: (value) => setState(() => _animalId = value),
           ),
         ),

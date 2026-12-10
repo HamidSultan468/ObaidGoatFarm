@@ -8,6 +8,7 @@ import '../../documents/presentation/widgets/attachments_card.dart';
 import 'widgets/draft_review_card.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// AI Assistant: describe what happened (or show a receipt) and get a draft.
 /// Drafts are reviewed and approved here; nothing is saved automatically.
@@ -68,12 +69,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.aiTitle, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.aiSubtitle,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            ChawliPageHeader(title: context.l10n.aiTitle, subtitle: context.l10n.aiSubtitle),
             const SizedBox(height: 12),
             Card(
               child: Padding(
@@ -126,11 +122,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: context.l10n.aiTabReview), Tab(text: context.l10n.aiTabApproved), Tab(text: context.l10n.aiTabRejected)],
-            ),
+            ChawliTabStrip(labels: [context.l10n.aiTabReview, context.l10n.aiTabApproved, context.l10n.aiTabRejected]),
             const Expanded(child: TabBarView(children: [_DraftList('PENDING'), _DraftList('APPROVED'), _DraftList('REJECTED')])),
           ],
         ),
@@ -150,7 +142,7 @@ class _DraftList extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.aiDraftsFailed), onRetry: () => ref.invalidate(draftsProvider(status)), busy: drafts.isLoading),
       data: (list) => list.isEmpty
-          ? Center(child: Text(status == 'PENDING' ? context.l10n.aiNoDrafts : context.l10n.aiNothing))
+          ? ChawliEmptyState(icon: Icons.auto_awesome_rounded, message: status == 'PENDING' ? context.l10n.aiNoDrafts : context.l10n.aiNothing)
           : ListView(
               padding: const EdgeInsets.only(top: 12, bottom: 24),
               children: [for (final d in list) DraftReviewCard(key: ValueKey('${d.id}-${d.status}'), draft: d)],

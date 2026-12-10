@@ -8,6 +8,7 @@ import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
+import { UpdateMemberPermissionsDto } from './dto/update-member-permissions.dto.js';
 import { WorkspacesService } from './workspaces.service.js';
 
 @Controller('workspaces')
@@ -65,6 +66,20 @@ export class WorkspacesController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.workspacesService.setMemberRole(workspaceId, membershipId, dto.role, user.userId);
+  }
+
+  /** Per-member feature switches (D079): owners and admins only. */
+  @Patch(':workspaceId/members/:membershipId/permissions')
+  @UseGuards(WorkspaceGuard, RolesGuard)
+  @Roles('OWNER', 'ADMIN')
+  @AuditAction('workspace.member.setPermissions')
+  async setMemberPermissions(
+    @Param('workspaceId') workspaceId: string,
+    @Param('membershipId') membershipId: string,
+    @Body() dto: UpdateMemberPermissionsDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.workspacesService.setMemberPermissions(workspaceId, membershipId, dto.deniedFeatures, user.userId);
   }
 
   @Delete(':workspaceId/members/:membershipId')

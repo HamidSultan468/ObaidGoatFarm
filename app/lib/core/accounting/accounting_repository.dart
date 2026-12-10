@@ -30,8 +30,17 @@ class AccountingRepository {
     return rows.map((row) => AccountStatementRow.fromJson(row as Map<String, dynamic>)).toList();
   }
 
-  Future<Account> createAccount(String workspaceId, {required String code, required String name, required String type}) async {
-    final response = await _apiClient.raw.post('/workspaces/$workspaceId/accounts', data: {'code': code, 'name': name, 'type': type});
+  Future<Account> createAccount(String workspaceId, {required String code, required String name, required String type, String? kind, String? lastFour}) async {
+    final response = await _apiClient.raw.post(
+      '/workspaces/$workspaceId/accounts',
+      data: {'code': code, 'name': name, 'type': type, 'kind': ?kind, 'lastFour': ?lastFour},
+    );
+    return Account.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Saves (or, with null, clears) the last 4 digits of a bank account.
+  Future<Account> setAccountLastFour(String workspaceId, String accountId, String? lastFour) async {
+    final response = await _apiClient.raw.patch('/workspaces/$workspaceId/accounts/$accountId/last-four', data: {'lastFour': lastFour});
     return Account.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -260,5 +269,17 @@ class AccountingRepository {
   Future<JournalEntry> runRecurringTemplateNow(String workspaceId, String templateId) async {
     final response = await _apiClient.raw.post('/workspaces/$workspaceId/recurring-templates/$templateId/run-now');
     return JournalEntry.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Newest recurring runs, each marked auto or manual (D076).
+  Future<List<RecurringRun>> listRecurringRuns(String workspaceId) async {
+    final response = await _apiClient.raw.get('/workspaces/$workspaceId/recurring-templates/runs');
+    return (response.data as List).map((json) => RecurringRun.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// The app-start check: posts whatever recurring income/expense is due. Returns how many were posted.
+  Future<int> runDueRecurring(String workspaceId) async {
+    final response = await _apiClient.raw.post('/workspaces/$workspaceId/recurring-templates/run-due');
+    return (response.data as Map<String, dynamic>)['posted'] as int;
   }
 }

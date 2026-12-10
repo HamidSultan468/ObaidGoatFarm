@@ -3,6 +3,7 @@ import '../../../core/calculator/calculator_engine.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/theme/chawli_theme.dart';
 import '../../../core/widgets/chawli_3d.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// A standard four-function calculator — a general-purpose utility tool, not
 /// part of the double-entry accounting engine, so plain double arithmetic
@@ -26,7 +27,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.navCalculator, style: Theme.of(context).textTheme.headlineSmall),
+          ChawliPageHeader(title: context.l10n.navCalculator),
           const SizedBox(height: 16),
           // Digits and the keypad keep their familiar left-to-right layout in
           // every language (7-8-9 on the top row), exactly like a handheld

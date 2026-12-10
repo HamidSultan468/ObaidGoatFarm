@@ -23,7 +23,9 @@ import {
   type BackupPayload,
   type ValidationResult,
 } from './backup-format.js';
-import { BACKUP_STORAGE_PROVIDER, type BackupStorageProvider } from './storage/backup-storage.provider.js';
+import { BackupDestinationService, type UploadOutcome } from './destinations/backup-destination.service.js';
+import { BACKUP_STORAGE_PROVIDER, type BackupBlobStore } from './storage/backup-storage.provider.js';
+import { NOTIFICATION_TEMPLATES } from '../notifications/notification-templates.js';
 
 const gzipAsync = promisify(gzip);
 const gunzipAsync = promisify(gunzip);
@@ -58,7 +60,8 @@ export class BackupService {
     private readonly prisma: PrismaService,
     private readonly documents: DocumentsService,
     private readonly notifications: NotificationsService,
-    @Inject(BACKUP_STORAGE_PROVIDER) private readonly storage: BackupStorageProvider,
+    @Inject(BACKUP_STORAGE_PROVIDER) private readonly storage: BackupBlobStore,
+    private readonly destinations: BackupDestinationService,
     config: ConfigService,
   ) {
     this.key = deriveBackupKey(config.getOrThrow<string>('encryptionKey'));
@@ -80,7 +83,7 @@ export class BackupService {
       const file = encryptBackup(await gzipAsync(Buffer.from(JSON.stringify(payload))), this.key);
       const storageKey = `${workspaceId}/${backup.id}.tsmbak`;
       await this.storage.put(storageKey, file);
-      return await this.prisma.backup.update({
+      const completed = await this.prisma.backup.update({
         where: { id: backup.id },
         data: {
           status: 'COMPLETED',
@@ -93,6 +96,9 @@ export class BackupService {
         },
         select: PUBLIC_FIELDS,
       });
+      // Extra copies. The server copy above is already safe, so a failing cloud never fails the backup.
+      const copies = await this.copyToDestinations(workspaceId, backup, file, trigger);
+      return { ...completed, destinations: copies };
     } catch (error) {
       const message = (error as Error).message.slice(0, 500);
       this.logger.error(`Backup ${backup.id} for workspace ${workspaceId} failed: ${message}`);
@@ -106,6 +112,32 @@ export class BackupService {
       });
       throw new InternalServerErrorException('The backup could not be completed. See the backup list for details.');
     }
+  }
+
+  /** Sends the finished file to every active destination and tells the owners when one of them failed. */
+  private async copyToDestinations(workspaceId: string, backup: { id: string; startedAt: Date }, file: Buffer, trigger: BackupTrigger): Promise<UploadOutcome[]> {
+    let outcomes: UploadOutcome[];
+    try {
+      outcomes = await this.destinations.uploadToAll(workspaceId, backup, file);
+    } catch (error) {
+      this.logger.error(`Copying backup ${backup.id} to destinations failed: ${(error as Error).message}`);
+      return [];
+    }
+    const failed = outcomes.filter((o) => !o.ok);
+    if (failed.length > 0) {
+      await this.notifications
+        .notifyByRule(workspaceId, {
+          category: 'BACKUP',
+          severity: 'WARNING',
+          title: 'Backup copy failed',
+          // Provider error text stays out of the notification (it is English-only and long); Settings, Backup destinations shows each reason.
+          body: `The ${trigger === 'SCHEDULED' ? 'daily' : 'manual'} backup is safe on the server, but it was not copied to ${failed.length} of ${outcomes.length} places (${failed.map((f) => f.label).join(', ')}). Open Settings, Backup destinations for the reason.`.slice(0, 480),
+          template: { key: NOTIFICATION_TEMPLATES.backupCopyFailed, params: { failed: failed.length, total: outcomes.length } },
+          link: '/settings',
+        })
+        .catch(() => undefined);
+    }
+    return outcomes;
   }
 
   /** Every row the workspace owns, plus decrypted attachment bytes. */
@@ -169,7 +201,9 @@ export class BackupService {
   // --- Read -------------------------------------------------------------------
 
   async list(workspaceId: string) {
-    return this.prisma.backup.findMany({ where: { workspaceId }, select: PUBLIC_FIELDS, orderBy: { startedAt: 'desc' }, take: 100 });
+    const backups = await this.prisma.backup.findMany({ where: { workspaceId }, select: PUBLIC_FIELDS, orderBy: { startedAt: 'desc' }, take: 100 });
+    const copies = await this.destinations.copiesFor(backups.map((b) => b.id));
+    return backups.map((b) => ({ ...b, copies: copies.get(b.id) ?? [] }));
   }
 
   async status(workspaceId: string) {
@@ -424,9 +458,30 @@ export class BackupService {
       severity: 'INFO',
       title: 'Backup restored',
       body: `"${workspace.name}" was created from the backup of ${payload.createdAt.slice(0, 10)}. Your original workspace was not changed.`,
+      template: { key: NOTIFICATION_TEMPLATES.backupRestored, params: { workspace: workspace.name, date: payload.createdAt.slice(0, 10) } },
       link: '/dashboard',
     });
     return { workspace: { ...workspace, myRole: 'OWNER' }, counts: validateBackupPayload(payload).counts };
+  }
+
+  // --- Destinations ------------------------------------------------------------------
+
+  /** Sends an existing, completed backup to one destination (retry after a failed upload, or a newly added destination). */
+  async uploadExisting(workspaceId: string, backupId: string, destinationId: string) {
+    const backup = await this.requireCompleted(workspaceId, backupId);
+    const file = await this.readVerifiedFile(backup);
+    return this.destinations.uploadToOne(workspaceId, destinationId, backup, file);
+  }
+
+  /**
+   * Restores a backup that lives on a destination — also one made on another
+   * server or before this server's data was lost. The file is checked
+   * (header, checksum when known, decryption, payload) and the usual rule
+   * applies: only the owner of the workspace the backup came from may restore.
+   */
+  async restoreFromDestination(workspaceId: string, destinationId: string, ref: string, userId: string, globalRole: string) {
+    const file = await this.destinations.fetchFile(workspaceId, destinationId, ref);
+    return this.restoreFromFile(file, userId, globalRole);
   }
 
   // --- Delete / prune ------------------------------------------------------------
@@ -435,6 +490,7 @@ export class BackupService {
     const backup = await this.prisma.backup.findFirst({ where: { id: backupId, workspaceId } });
     if (!backup) throw new NotFoundException('Backup not found');
     if (backup.status === 'RUNNING') throw new BadRequestException('This backup is still running');
+    await this.destinations.deleteRemoteCopies(backup.id);
     await this.prisma.backup.delete({ where: { id: backup.id } });
     if (backup.storageKey) await this.storage.remove(backup.storageKey);
     return { deleted: true };
@@ -449,6 +505,7 @@ export class BackupService {
       skip: workspace.backupRetention,
     });
     for (const backup of old) {
+      await this.destinations.deleteRemoteCopies(backup.id);
       await this.prisma.backup.delete({ where: { id: backup.id } });
       if (backup.storageKey) await this.storage.remove(backup.storageKey).catch(() => undefined);
     }

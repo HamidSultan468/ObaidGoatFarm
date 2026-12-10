@@ -36,6 +36,8 @@ export const NOTIFICATION_TEMPLATES = {
   paymentReceived: 'payment_received',
   /** { workspace: string, date: ISO day } */
   backupRestored: 'backup_restored',
+  /** { failed: number of destinations that did not get the copy, total: number of active destinations } */
+  backupCopyFailed: 'backup_copy_failed',
 } as const;
 
 export interface NotificationTemplate {

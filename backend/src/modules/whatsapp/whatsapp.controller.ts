@@ -54,6 +54,13 @@ export class SaveWhatsAppConfigDto {
   isEnabled?: boolean;
 }
 
+export class SaveBusinessNumberDto {
+  @IsString()
+  @MinLength(5)
+  @MaxLength(25)
+  number!: string;
+}
+
 export class RunCommandDto {
   @IsString()
   @MinLength(1)
@@ -83,6 +90,18 @@ export class WhatsAppSettingsController {
   @AuditAction('whatsapp.config.save')
   saveConfig(@Param('workspaceId') workspaceId: string, @Body() dto: SaveWhatsAppConfigDto) {
     return this.whatsapp.saveConfig(workspaceId, dto);
+  }
+
+  @Put('number')
+  @AuditAction('whatsapp.number.save')
+  saveNumber(@Param('workspaceId') workspaceId: string, @Body() dto: SaveBusinessNumberDto) {
+    return this.whatsapp.saveBusinessNumber(workspaceId, dto.number);
+  }
+
+  @Delete('number')
+  @AuditAction('whatsapp.number.remove')
+  removeNumber(@Param('workspaceId') workspaceId: string) {
+    return this.whatsapp.clearBusinessNumber(workspaceId);
   }
 
   @Delete('config')

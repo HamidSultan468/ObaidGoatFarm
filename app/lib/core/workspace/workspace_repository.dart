@@ -39,6 +39,11 @@ class WorkspaceRepository {
     await _apiClient.raw.patch('/workspaces/$workspaceId/members/$membershipId/role', data: {'role': role});
   }
 
+  /// Per-member feature switches (D079): the features turned off for this member.
+  Future<void> setMemberPermissions({required String workspaceId, required String membershipId, required List<String> deniedFeatures}) async {
+    await _apiClient.raw.patch('/workspaces/$workspaceId/members/$membershipId/permissions', data: {'deniedFeatures': deniedFeatures});
+  }
+
   /// Deactivates the membership (never a hard delete — their history is preserved).
   Future<void> removeMember({required String workspaceId, required String membershipId}) async {
     await _apiClient.raw.delete('/workspaces/$workspaceId/members/$membershipId');

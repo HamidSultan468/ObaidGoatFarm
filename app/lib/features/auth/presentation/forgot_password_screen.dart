@@ -6,6 +6,7 @@ import '../../../core/api/api_error.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/chawli_3d.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Two steps: request a code (always succeeds the same way — never reveals
 /// whether the email exists), then enter that code + a new password. Since
@@ -98,7 +99,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 children: [
                   Icon(Icons.lock_reset_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(height: 16),
-                  Text(context.l10n.fpTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+                  GoldText(context.l10n.fpTitle, textAlign: TextAlign.center, style: chawliPageTitleStyle(Theme.of(context))),
                   const SizedBox(height: 24),
                   if (_success != null) ...[
                     Text(_success!, textAlign: TextAlign.center),

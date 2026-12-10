@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { DocumentsService } from '../documents/documents.service.js';
 import { DraftsService } from '../drafts/drafts.service.js';
 import { buildSystemPrompt, todayIn, toDraftProposal, type Extraction, type ExtractionContext } from './extraction.js';
+import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { extractWithAnthropic, ProviderError, type ExtractionFile } from './providers/anthropic.provider.js';
 
 /** Workspace time zone for "today" (single-country deployment today). */
@@ -38,6 +39,7 @@ export class AiService {
     private readonly encryption: EncryptionService,
     private readonly documents: DocumentsService,
     private readonly drafts: DraftsService,
+    private readonly platformSettings: PlatformSettingsService,
   ) {}
 
   // --- Provider configuration (OWNER/ADMIN) -------------------------------
@@ -195,7 +197,18 @@ export class AiService {
   private async extract(workspaceId: string, feature: string, context: ExtractionContext, text: string, file?: ExtractionFile): Promise<Extraction> {
     const configs = await this.prisma.aiProviderConfig.findMany({ where: { workspaceId, isEnabled: true }, orderBy: { priority: 'asc' } });
     if (configs.length === 0) {
-      throw new BadRequestException('AI is not set up for this workspace. An owner or admin can add an API key in Settings. Manual entry works as usual.');
+      // No key of its own: use the platform's default key if the Super Admin set one (D082).
+      const platform = await this.platformSettings.aiDefault();
+      if (!platform) {
+        throw new BadRequestException('AI is not set up for this workspace. An owner or admin can add an API key in Settings. Manual entry works as usual.');
+      }
+      try {
+        const result = await extractWithAnthropic({ apiKey: platform.apiKey, model: platform.model, system: buildSystemPrompt(context), text, file });
+        return result.json as Extraction;
+      } catch (error) {
+        const reason = error instanceof ProviderError ? error.message : 'Unexpected provider error';
+        throw new BadGatewayException(`No AI provider could handle the request (${platform.model}: ${reason}). Manual entry still works.`);
+      }
     }
     const failures: string[] = [];
     for (const config of configs) {

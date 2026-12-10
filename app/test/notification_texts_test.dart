@@ -63,6 +63,7 @@ void main() {
       'contact_added': {'kind': 'supplier', 'name': 'N'},
       'payment_received': {'name': 'N', 'amount': '125750.0000'},
       'backup_restored': {'workspace': 'W', 'date': '2026-12-01'},
+      'backup_copy_failed': {'failed': 1, 'total': 2},
     };
     expect(samples.keys.toSet(), handledNotificationTemplates);
     const userData = ['G-048', 'PPR', 'North', 'Rs.', 'N', 'W', 'C', 'A', 'T'];

@@ -23,6 +23,7 @@ import { MfaRequiredGuard } from '../../common/guards/mfa-required.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { BackupService } from './backup.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 /** Upload limit for restoring from a file. */
 const MAX_RESTORE_FILE_BYTES = 200 * 1024 * 1024;
@@ -41,6 +42,7 @@ export class UpdateBackupSettingsDto {
 }
 
 /** Workspace backups: OWNER/ADMIN manage; restore is OWNER only. */
+@Feature('BACKUP')
 @Controller('workspaces/:workspaceId/backups')
 @UseGuards(WorkspaceGuard, RolesGuard)
 @Roles('OWNER', 'ADMIN')

@@ -1281,6 +1281,14 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get ntBackupCopyFailedTitle => 'بیک اپ کی کاپی ناکام';
+
+  @override
+  String ntBackupCopyFailedBody(int failed, int total) {
+    return '$total میں سے $failed جگہ کاپی نہیں ہوئی';
+  }
+
+  @override
   String get ntBackupRestoredTitle => 'بیک اپ بحال ہو گیا';
 
   @override
@@ -1816,7 +1824,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get adSexField => 'جنس *';
 
   @override
-  String get adBreedField => 'نسل (مثلاً بیٹل، ٹیڈی)';
+  String get adBreedField => 'نسل';
+
+  @override
+  String get adBreedHint => 'مثلاً بیٹل، ٹیڈی';
 
   @override
   String get adDobField => 'تاریخِ پیدائش';
@@ -2214,7 +2225,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lnAddFallback => 'زمین کا ریکارڈ شامل نہیں ہو سکا۔';
 
   @override
-  String get lnNameField => 'نام *  (مثلاً شمالی کھیت)';
+  String get lnNameField => 'نام *';
+
+  @override
+  String get lnNameHint => 'مثلاً شمالی کھیت';
 
   @override
   String get lnAreaField => 'رقبہ *';
@@ -2239,7 +2253,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lnOwnerField => 'مالک کا نام (ریکارڈ کے مطابق)';
 
   @override
-  String get lnUseField => 'زمین کا استعمال (مثلاً گندم، چارہ، باغ)';
+  String get lnUseField => 'زمین کا استعمال';
+
+  @override
+  String get lnUseHint => 'مثلاً گندم، چارہ، باغ';
 
   @override
   String get lnLandlord => 'زمین دار (رابطہ)';
@@ -2432,7 +2449,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get crNeedArea => 'بوئے گئے رقبے کا اندراج کریں';
 
   @override
-  String get crNameField => 'فصل کا نام (مثلاً گندم)';
+  String get crNameField => 'فصل کا نام';
+
+  @override
+  String get crNameHint => 'مثلاً گندم';
 
   @override
   String get crAreaField => 'رقبہ';
@@ -2519,7 +2539,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ivQuantityField => 'مقدار';
 
   @override
-  String get ivUnitField => 'اکائی (مثلاً کلو، بوریاں)';
+  String get ivUnitField => 'اکائی';
+
+  @override
+  String get ivUnitHint => 'مثلاً کلو، بوریاں';
 
   @override
   String get ivThresholdField => 'کم ذخیرے کی حد';
@@ -2626,7 +2649,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get acCreateFailed => 'کھاتہ نہیں بن سکا۔';
 
   @override
-  String get acCodeField => 'کوڈ (مثلاً 1050)';
+  String get acCodeField => 'کوڈ';
+
+  @override
+  String get acCodeHint => 'مثلاً 1050';
 
   @override
   String get acTypeField => 'قسم';
@@ -2784,7 +2810,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get acAddTemplateTitle => 'بار بار ہونے والا سانچہ شامل کریں';
 
   @override
-  String get acTemplateName => 'نام (مثلاً \"ماہانہ کرایہ\")';
+  String get acTemplateName => 'نام';
+
+  @override
+  String get acTemplateNameHint => 'مثلاً \"ماہانہ کرایہ\"';
 
   @override
   String get acFromAccount => 'کھاتے سے';
@@ -4153,7 +4182,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get seBkManual =>
-      'دستی کلاؤڈ بیک اپ: ابھی گوگل ڈرائیو / ون ڈرائیو سے براہِ راست لاگ ان نہیں ہے — بیک اپ فائل خود ڈاؤن لوڈ کریں یا سیدھی ڈرائیو، واٹس ایپ یا ای میل پر شیئر کریں۔';
+      'مشورہ: «بیک اپ کی منزلیں» میں گوگل ڈرائیو، ڈراپ باکس، ون ڈرائیو، نیٹ ورک اسٹوریج یا فولڈر شامل کریں تو ہر بیک اپ خود بخود وہاں کاپی ہو گا۔ آپ بیک اپ فائل خود ڈاؤن لوڈ یا شیئر بھی کر سکتے ہیں۔';
 
   @override
   String get seBkStatusFailed => 'بیک اپ کی حالت لوڈ نہیں ہو سکی۔';
@@ -5327,6 +5356,33 @@ class AppLocalizationsUr extends AppLocalizations {
   String get waCheckVoice => 'وائس نوٹ';
 
   @override
+  String get waDetailConfigMissing =>
+      'واٹس ایپ بزنس کی تفصیلات ابھی درج نہیں کی گئیں';
+
+  @override
+  String get waDetailDisabled => 'ترتیبات میں بند ہے';
+
+  @override
+  String get waDetailNoWebhook => 'ابھی تک کوئی پیغام ویب ہُک تک نہیں پہنچا';
+
+  @override
+  String get waDetailNoReplies => 'ابھی کوئی جواب نہیں بھیجا گیا';
+
+  @override
+  String get waDetailReplyFailed => 'آخری جواب ناکام رہا';
+
+  @override
+  String get waDetailNoAi =>
+      'کوئی اے آئی فراہم کنندہ نہیں: اندراج والے پیغامات مسودہ نہیں بن سکتے';
+
+  @override
+  String get waDetailNotLinked => 'آپ کا فون ابھی منسلک نہیں';
+
+  @override
+  String get waDetailVoiceOff =>
+      'وائس نوٹ بند ہیں (سرور پر آواز سے متن کی کلید نہیں)';
+
+  @override
   String get waOwnerOnly => 'کنکشن صرف مالک یا ایڈمن چیک کر سکتا ہے۔';
 
   @override
@@ -5389,4 +5445,2295 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get waTry => 'آزمائیں:';
+
+  @override
+  String get tierSuperAdmin => 'سپر ایڈمن';
+
+  @override
+  String get tierAdmin => 'ایڈمن';
+
+  @override
+  String get tierManagerialStaff => 'انتظامی عملہ';
+
+  @override
+  String get tierClient => 'کلائنٹ';
+
+  @override
+  String get tierSuperAdminDesc =>
+      'پورے نظام تک مکمل رسائی: ہر ورک اسپیس، تمام صارفین اور کردار، فیچر سوئچ اور سپر ایڈمن پینل۔';
+
+  @override
+  String get tierAdminDesc =>
+      'ورک اسپیس چلاتا ہے: لوگ اور ان کے کردار، سیٹنگز، بیک اپ اور ایڈمن پینل۔';
+
+  @override
+  String get tierManagerialStaffDesc =>
+      'اجازت کے مطابق فارم کا کام سنبھالتا ہے: ریکارڈ، جانور، فصلیں، حسابات اور کام۔';
+
+  @override
+  String get tierClientDesc =>
+      'صرف دیکھنے والا اکاؤنٹ: ورک اسپیس کی معلومات دیکھتا ہے مگر لوگوں یا سیٹنگز کا انتظام نہیں کر سکتا۔';
+
+  @override
+  String tierSignedInAs(String tier) {
+    return '$tier کے طور پر سائن ان';
+  }
+
+  @override
+  String get navAdminPanel => 'ایڈمن پینل';
+
+  @override
+  String get navSuperAdminPanel => 'سپر ایڈمن پینل';
+
+  @override
+  String get amSecWorkspaces => 'ہر ورک اسپیس: چالو یا بند کریں، فیچر سوئچ';
+
+  @override
+  String get amSecWorkspacesRead => 'ہر ورک اسپیس اور اس کا حجم';
+
+  @override
+  String get amSecUsers =>
+      'تمام اکاؤنٹس: پلیٹ فارم کردار، چالو یا بند، ری سیٹ کوڈ';
+
+  @override
+  String get amSecUsersRead => 'تمام اکاؤنٹس اور ان کی ورک اسپیسز';
+
+  @override
+  String get amSecLogs => 'اہم کارروائیاں، نئی سب سے پہلے';
+
+  @override
+  String get amPlatformOverview => 'پلیٹ فارم کا جائزہ';
+
+  @override
+  String get amReadOnlyNote =>
+      'صرف دیکھنے کے لیے: یہاں تبدیلیاں سپر ایڈمن کرتا ہے۔';
+
+  @override
+  String get amStatusActive => 'فعال';
+
+  @override
+  String get amStatusInactive => 'غیر فعال';
+
+  @override
+  String get amChangePlatformRole => 'پلیٹ فارم کردار بدلیں';
+
+  @override
+  String apSubtitle(String workspace) {
+    return '$workspace کے لوگ اور اکاؤنٹ درجے';
+  }
+
+  @override
+  String get apYourAccess => 'آپ کی رسائی';
+
+  @override
+  String get apTier => 'اکاؤنٹ درجہ';
+
+  @override
+  String get apWorkspaceRole => 'ورک اسپیس کردار';
+
+  @override
+  String get apTiers => 'چار اکاؤنٹ درجے';
+
+  @override
+  String get apTiersHelp =>
+      'ہر درجہ کیا کر سکتا ہے۔ عدد بتاتا ہے کہ اس ورک اسپیس کے کتنے لوگ اس میں ہیں۔';
+
+  @override
+  String get apPeople => 'درجے کے لحاظ سے لوگ';
+
+  @override
+  String get apPeopleHelpManage =>
+      'کسی کا کردار بدل کر اسے دوسرے درجے میں لے جائیں۔ مالک اور آپ کا اپنا کردار یہاں نہیں بدلتا۔';
+
+  @override
+  String get apPeopleHelpView =>
+      'کردار صرف ورک اسپیس کا مالک یا ایڈمن بدل سکتے ہیں۔';
+
+  @override
+  String get apNoMembers => 'اس ورک اسپیس میں ابھی کوئی نہیں۔';
+
+  @override
+  String get apPlatform => 'پلیٹ فارم';
+
+  @override
+  String get apPlatformSuperHelp =>
+      'پورے نظام کی ورک اسپیسز، صارفین، پلیٹ فارم کردار اور فیچر سوئچ۔';
+
+  @override
+  String get apPlatformAdminHelp =>
+      'ہر ورک اسپیس اور اکاؤنٹ دیکھیں۔ تبدیلیاں سپر ایڈمن کرتا ہے۔';
+
+  @override
+  String get sxGroupYou => 'آپ';
+
+  @override
+  String get sxGroupLook => 'شکل و صورت';
+
+  @override
+  String get sxGroupLayout => 'ترتیب';
+
+  @override
+  String get sxGroupWorkspace => 'ورک اسپیس اور حفاظت';
+
+  @override
+  String get sxGroupAdmin => 'انتظامیہ';
+
+  @override
+  String get sxLanguages => 'زبانیں';
+
+  @override
+  String get sxStartup => 'آغاز اور ہوم';
+
+  @override
+  String get sxThemes => 'تھیمز';
+
+  @override
+  String get sxDayNight => 'دن / رات';
+
+  @override
+  String get sxDesigns => 'ڈیزائن';
+
+  @override
+  String get sxDashboard => 'ڈیش بورڈ کی ترتیب';
+
+  @override
+  String get sxTouchMove => 'چھو کر ٹیب ہٹائیں';
+
+  @override
+  String get sxAccountSub => 'نام، ای میل، پاس ورڈ اور آپ کا اکاؤنٹ درجہ';
+
+  @override
+  String get sxLanguagesSub => 'انگریزی یا اردو؛ بنیادی زبان انگریزی ہے';
+
+  @override
+  String get sxStartupSub =>
+      'ہوم پر انگریزی میں کھلتی ہے، کوئی ٹیب پہلے سے منتخب نہیں';
+
+  @override
+  String get sxThemesSub => 'پوری ایپ کے چمڑے کا رنگ';
+
+  @override
+  String get sxDayNightSub => 'گہرا چمڑا یا ہلکا کاغذی رنگ';
+
+  @override
+  String get sxDesignsSub => 'تھری ڈی گہرائی، چمڑے کی بناوٹ، ری سیٹ';
+
+  @override
+  String get sxFontsSub => 'حروف کی طرز اور سائز';
+
+  @override
+  String get sxDashboardSub => 'ٹائل کا سائز، ترتیب، حروف اور رنگ';
+
+  @override
+  String get sxTouchMoveSub => 'لمبا دبا کر ٹیبز کی ترتیب بدلیں';
+
+  @override
+  String get sxMenuSub => 'سائیڈ مینو کی ترتیب، صفحات چھپائیں';
+
+  @override
+  String get sxBrandingSub => 'لوگو اور تصاویر';
+
+  @override
+  String get sxNotificationsSub => 'اطلاعات، یاد دہانیاں، واٹس ایپ';
+
+  @override
+  String get sxWorkspaceSub => 'بیک اپ، مصنوعی ذہانت اور زرعی مشورے';
+
+  @override
+  String get sxSecuritySub => 'دو مرحلہ سائن ان اور فعال سیشن';
+
+  @override
+  String get sxAdminPanelSub => 'اس ورک اسپیس کے لوگ اور اکاؤنٹ درجے';
+
+  @override
+  String get sxSuperAdminPanelSub => 'ورک اسپیسز، صارفین، کردار اور فیچر سوئچ';
+
+  @override
+  String get sxLanguagesHelp => 'ایپ فوراً زبان بدل لیتی ہے۔';
+
+  @override
+  String get sxBaseLanguage => 'بنیادی زبان';
+
+  @override
+  String get sxEnglishName => 'انگریزی';
+
+  @override
+  String get sxStartInEnglish => 'انگریزی میں شروع کریں';
+
+  @override
+  String get sxStartInEnglishHelp =>
+      'ایپ ہمیشہ انگریزی (بنیادی زبان) میں کھولیں۔ بند کریں تو پچھلی بار والی زبان رہے گی۔';
+
+  @override
+  String get sxStartupHelp => 'ایپ کیسے کھلتی ہے۔';
+
+  @override
+  String get sxOpensOn => 'کھلتی ہے';
+
+  @override
+  String get sxStartLanguage => 'آغاز پر زبان';
+
+  @override
+  String get sxLastUsedLanguage => 'پچھلی بار والی زبان';
+
+  @override
+  String get sxPreselectedTab => 'آغاز پر منتخب ٹیب';
+
+  @override
+  String get sxNone => 'کوئی نہیں';
+
+  @override
+  String get sxSwitchToEnglish => 'ابھی انگریزی کریں';
+
+  @override
+  String get sxThemesHelp =>
+      'ہر تھیم میں تھری ڈی چمڑا اور سنہری دھات کا ڈیزائن رہتا ہے؛ صرف چمڑے کا رنگ بدلتا ہے۔';
+
+  @override
+  String get sxThemeEmerald => 'زمردی چمڑا';
+
+  @override
+  String get sxThemeOnyx => 'سیاہ سنگی چمڑا';
+
+  @override
+  String get sxThemeWalnut => 'اخروٹی چمڑا';
+
+  @override
+  String get sxThemeEmeraldHelp => 'گہرا سبز سیاہ چمڑا، منظور شدہ ڈیزائن';
+
+  @override
+  String get sxThemeOnyxHelp => 'گہرا سیاہ چمڑا';
+
+  @override
+  String get sxThemeWalnutHelp => 'گرم بھورا چمڑا';
+
+  @override
+  String get sxDayNightHelp => 'ہر اسکرین پر فوراً لاگو ہوتا ہے۔';
+
+  @override
+  String get sxNight => 'رات';
+
+  @override
+  String get sxNightHelp => 'گہرا چمڑا، منظور شدہ ڈیزائن';
+
+  @override
+  String get sxDay => 'دن';
+
+  @override
+  String get sxDayHelp => 'ہلکا کاغذی چمڑا، گہرے سنہری رنگ کے ساتھ';
+
+  @override
+  String get sxDepth => 'تھری ڈی گہرائی';
+
+  @override
+  String get sxDepthHelp => 'کارڈ، بٹن اور آئیکن کتنے ابھرے ہوئے لگیں۔';
+
+  @override
+  String get sxDepthRelief => 'مکمل ابھار';
+
+  @override
+  String get sxDepthReliefHelp =>
+      'ابھرے کنارے، چمک اور سائے (منظور شدہ ڈیزائن)';
+
+  @override
+  String get sxDepthSoft => 'ہلکا';
+
+  @override
+  String get sxDepthSoftHelp => 'کم ابھار اور ہلکے سائے';
+
+  @override
+  String get sxDepthFlat => 'سپاٹ';
+
+  @override
+  String get sxDepthFlatHelp => 'نہ ابھار، نہ چمک، نہ سائے';
+
+  @override
+  String get sxTexture => 'چمڑے کی بناوٹ';
+
+  @override
+  String get sxTextureHelp => 'ہر اسکرین کے پیچھے چمڑے کے دانے';
+
+  @override
+  String get sxResetLook => 'منظور شدہ ڈیزائن پر واپس';
+
+  @override
+  String get sxResetLookHelp =>
+      'زمردی چمڑا، رات، مکمل ابھار، چمڑے کی بناوٹ اور پاپنز حروف۔';
+
+  @override
+  String get sxTypeface => 'حروف کی طرز';
+
+  @override
+  String get sxTypefaceHelp =>
+      'پوری ایپ کے حروف۔ اردو ہمیشہ فون کے اردو حروف میں رہتی ہے، اس لیے کبھی نہیں بگڑتی۔';
+
+  @override
+  String get sxFontPoppins => 'پاپنز (طے شدہ)';
+
+  @override
+  String get sxFontPlayfair => 'پلے فیئر ڈسپلے (نقش دار)';
+
+  @override
+  String get sxFontSystem => 'سسٹم (روبوٹو)';
+
+  @override
+  String get sxTouchMoveHelp =>
+      'چالو ہو تو نیچے والی پٹی کی ٹیب یا ہوم کی ٹائل کو لمبا دبائیں، پھر دوسری پر چھوڑ دیں تاکہ جگہ بدل جائے۔';
+
+  @override
+  String get sxTouchMoveOn => 'چالو: ٹیب ہٹانے کے لیے لمبا دبائیں';
+
+  @override
+  String get sxTouchMoveOff => 'بند: ٹیبز اپنی جگہ رہتی ہیں';
+
+  @override
+  String get sxBottomTabs => 'نیچے والی پٹی کی ٹیبز';
+
+  @override
+  String get sxBottomTabsHelp =>
+      'ترتیب بدلنے کے لیے ٹیب کو اس کے ہینڈل سے کھینچیں۔';
+
+  @override
+  String get sxBottomTabsLocked =>
+      'ترتیب بدلنے کے لیے \"چھو کر ٹیب ہٹائیں\" چالو کریں۔';
+
+  @override
+  String get sxDragToMove => 'ہٹانے کے لیے کھینچیں';
+
+  @override
+  String get sxResetTabOrder => 'ٹیبز کی ترتیب ری سیٹ کریں';
+
+  @override
+  String get sxHomeTiles => 'ہوم ٹائلز';
+
+  @override
+  String get sxHomeTilesHelp =>
+      'ترتیب بدلنے کے لیے ٹائل کو ہینڈل سے کھینچیں۔ ہر ٹائل کا سائز اور رنگ چنیں۔';
+
+  @override
+  String get sxSizeSmall => 'چھوٹا';
+
+  @override
+  String get sxSizeMedium => 'درمیانہ';
+
+  @override
+  String get sxSizeLarge => 'بڑا';
+
+  @override
+  String get sxAccentGold => 'سنہری';
+
+  @override
+  String get sxAccentSilver => 'چاندی';
+
+  @override
+  String get sxAccentCopper => 'تانبا';
+
+  @override
+  String get sxAccentEmerald => 'زمردی';
+
+  @override
+  String get sxTileLettering => 'ٹائل کے حروف';
+
+  @override
+  String get sxTileLetteringHelp => 'ہوم پر ٹائلز کے ناموں کے حروف اور سائز۔';
+
+  @override
+  String get sxTileFontReference => 'اصل (پتلے حروف)';
+
+  @override
+  String get sxOpenHome => 'ہوم کھولیں';
+
+  @override
+  String get sxResetDashboard => 'ڈیش بورڈ ری سیٹ کریں';
+
+  @override
+  String get sxLeatherColour => 'چمڑے کا رنگ';
+
+  @override
+  String get sxLightOrDark => 'ہلکا یا گہرا';
+
+  @override
+  String get sxAppLanguage => 'ایپ کی زبان';
+
+  @override
+  String get sxWhenAppOpens => 'جب ایپ کھلے';
+
+  @override
+  String get sxRearrangeByTouch => 'چھو کر ترتیب بدلیں';
+
+  @override
+  String get navHistoryBack => 'واپس';
+
+  @override
+  String get navHistoryForward => 'آگے';
+
+  @override
+  String get flTitle => 'چارے کا ریکارڈ';
+
+  @override
+  String get flSubtitle => 'ہر بکری یا گروپ نے کیا اور کتنا کھایا';
+
+  @override
+  String get flAdd => 'خوراک درج کریں';
+
+  @override
+  String get flEditTitle => 'خوراک کے اندراج میں تبدیلی';
+
+  @override
+  String get flRangeToday => 'آج';
+
+  @override
+  String get flRange7 => '7 دن';
+
+  @override
+  String get flRange30 => '30 دن';
+
+  @override
+  String get flRangeAll => 'سب';
+
+  @override
+  String get flAllGoats => 'تمام بکریاں اور گروپ';
+
+  @override
+  String get flByDay => 'روزانہ';
+
+  @override
+  String get flByWeek => 'ہفتہ وار';
+
+  @override
+  String get flTotalInRange => 'اس مدت میں کل';
+
+  @override
+  String flKg(String qty) {
+    return '$qty کلو';
+  }
+
+  @override
+  String flEntries(int count) {
+    return '$count اندراج';
+  }
+
+  @override
+  String flWeekOf(String date) {
+    return 'ہفتہ، $date سے';
+  }
+
+  @override
+  String get flEmpty => 'اس فلٹر کے لیے ابھی کوئی خوراک درج نہیں۔';
+
+  @override
+  String get flLoadFailed => 'چارے کا ریکارڈ لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get flTargetGoat => 'ایک بکری';
+
+  @override
+  String get flTargetGroup => 'گروپ';
+
+  @override
+  String get flGoatField => 'بکری';
+
+  @override
+  String get flGroupField => 'گروپ کا نام';
+
+  @override
+  String get flGroupHint => 'مثلاً بچوں کا باڑہ';
+
+  @override
+  String get flFeedType => 'خوراک کی قسم';
+
+  @override
+  String get flFeedTypeHint => 'مثلاً ونڈا';
+
+  @override
+  String get flQuantity => 'مقدار (کلو)';
+
+  @override
+  String get flGivenBy => 'کس نے دی';
+
+  @override
+  String get flNotes => 'نوٹس (اختیاری)';
+
+  @override
+  String get flNeedGoat => 'بکری چنیں۔';
+
+  @override
+  String get flNeedGroup => 'گروپ کا نام لکھیں۔';
+
+  @override
+  String get flNeedFeed => 'خوراک کی قسم لکھیں۔';
+
+  @override
+  String get flNeedQty =>
+      'مقدار لکھیں، مثلاً 2.5 (کلو، زیادہ سے زیادہ 2 اعشاریہ)۔';
+
+  @override
+  String get flNeedGivenBy => 'لکھیں کس نے خوراک دی۔';
+
+  @override
+  String get flDeleteTitle => 'یہ اندراج حذف کریں؟';
+
+  @override
+  String flDeleteBody(String qty, String feed, String date) {
+    return '$date کو $feed $qty کلو کا اندراج ہٹا دیا جائے گا۔';
+  }
+
+  @override
+  String get flDeleteFailed => 'اندراج حذف نہیں ہو سکا۔';
+
+  @override
+  String get flSaveFailed => 'اندراج محفوظ نہیں ہو سکا۔';
+
+  @override
+  String flRowSubtitle(String target, String date, String name) {
+    return '$target · $date · $name نے دی';
+  }
+
+  @override
+  String get ldTemplates => 'سانچے';
+
+  @override
+  String get ldChooseTitle => 'زمین کے سانچے';
+
+  @override
+  String get ldBuy => 'زمین خریدیں';
+
+  @override
+  String get ldBuySub => 'نیا ٹکڑا، قیمت، بیچنے والا اور ادائیگی';
+
+  @override
+  String get ldSell => 'زمین بیچیں';
+
+  @override
+  String get ldSellSub => 'اپنا کوئی ٹکڑا بیچیں؛ نفع یا نقصان درج ہوتا ہے';
+
+  @override
+  String get ldLease => 'زمین ٹھیکے پر';
+
+  @override
+  String get ldLeaseSub => 'اپنی زمین ٹھیکے پر دیں، یا ٹھیکے پر لیں';
+
+  @override
+  String get ldPrice => 'قیمت (روپے)';
+
+  @override
+  String get ldRent => 'مدت کا کرایہ (روپے)';
+
+  @override
+  String get ldSeller => 'بیچنے والے کا نام';
+
+  @override
+  String get ldBuyer => 'خریدار کا نام';
+
+  @override
+  String get ldLessee => 'ٹھیکے دار کا نام (جو زمین لے)';
+
+  @override
+  String get ldLessor => 'مالک کا نام (جو زمین دے)';
+
+  @override
+  String get ldPaymentAccount => 'ادائیگی کا ذریعہ (نقد یا بینک)';
+
+  @override
+  String get ldReceivedAccount => 'رقم کہاں آئی (نقد یا بینک)';
+
+  @override
+  String get ldPaidNow => 'ابھی ادا شدہ (روپے، اختیاری)';
+
+  @override
+  String get ldReceivedNow => 'ابھی وصول شدہ (روپے، اختیاری)';
+
+  @override
+  String get ldPaidNowHint => 'خالی = پوری رقم';
+
+  @override
+  String get ldDocNumber => 'رجسٹری / معاہدہ نمبر (اختیاری)';
+
+  @override
+  String get ldParcel => 'زمین کا ٹکڑا';
+
+  @override
+  String get ldNewLand => 'نئی زمین (فہرست میں نہیں)';
+
+  @override
+  String get ldLeaseOut => 'ٹھیکے پر دیں';
+
+  @override
+  String get ldLeaseIn => 'ٹھیکے پر لیں';
+
+  @override
+  String get ldStart => 'ٹھیکہ شروع';
+
+  @override
+  String get ldEnd => 'ٹھیکہ ختم';
+
+  @override
+  String get ldTerms => 'شرائط (اختیاری)';
+
+  @override
+  String get ldDocuments => 'دستاویزات';
+
+  @override
+  String get ldAddDocument => 'دستاویز شامل کریں';
+
+  @override
+  String get ldNoDocuments =>
+      'ابھی کوئی دستاویز نہیں: فرد، رجسٹری یا معاہدے کی تصویر یا پی ڈی ایف شامل کریں۔';
+
+  @override
+  String get ldNeedName => 'زمین کا نام لکھیں۔';
+
+  @override
+  String get ldNeedKhasra => 'خسرہ نمبر لکھیں۔';
+
+  @override
+  String get ldNeedArea => 'رقبہ لکھیں، مثلاً 8۔';
+
+  @override
+  String get ldNeedPrice => 'رقم لکھیں، مثلاً 250000۔';
+
+  @override
+  String get ldNeedParty => 'دوسرے فریق کا نام لکھیں۔';
+
+  @override
+  String get ldNeedAccount => 'نقد یا بینک اکاؤنٹ چنیں۔';
+
+  @override
+  String get ldNeedParcel => 'زمین کا ٹکڑا چنیں۔';
+
+  @override
+  String get ldPaidTooMuch => 'ابھی ادا شدہ رقم کل رقم سے زیادہ نہیں ہو سکتی۔';
+
+  @override
+  String get ldEndBeforeStart => 'ٹھیکہ شروع ہونے سے پہلے ختم نہیں ہو سکتا۔';
+
+  @override
+  String get ldSaved => 'محفوظ ہو گیا، اور کھاتے میں اندراج ہو گیا۔';
+
+  @override
+  String get ldSavedPending =>
+      'محفوظ ہو گیا؛ کھاتے کا اندراج منظوری کا منتظر ہے۔';
+
+  @override
+  String get ldSaveFailed => 'زمین کا سودا محفوظ نہیں ہو سکا۔';
+
+  @override
+  String ldDocUploadFailed(String count) {
+    return 'محفوظ ہو گیا، مگر $count دستاویزات اپ لوڈ نہیں ہو سکیں۔ انہیں زمین کے صفحے پر شامل کریں۔';
+  }
+
+  @override
+  String get ldNoOwnedParcels =>
+      'بیچنے یا ٹھیکے پر دینے کے لیے آپ کی کوئی فعال زمین نہیں۔';
+
+  @override
+  String get ldKhasra => 'خسرہ نمبر';
+
+  @override
+  String get ldLandName => 'زمین کا نام';
+
+  @override
+  String get rcAutoNote =>
+      'ہر ایک اپنی مقررہ تاریخ پر خود درج ہوتا ہے۔ ابھی چلائیں اگلا اندراج فوراً کر دیتا ہے۔';
+
+  @override
+  String get rcRecentRuns => 'حالیہ اندراجات';
+
+  @override
+  String get rcAuto => 'خودکار';
+
+  @override
+  String get rcManual => 'دستی';
+
+  @override
+  String rcRunRow(String name, String date) {
+    return '$name · مقررہ تاریخ $date';
+  }
+
+  @override
+  String get rcNoRuns =>
+      'ابھی کوئی اندراج نہیں۔ پہلا اپنی مقررہ تاریخ پر یہاں آئے گا۔';
+
+  @override
+  String get raNoChart => 'اس مدت میں دکھانے کے لیے کچھ نہیں۔';
+
+  @override
+  String get raSaveTemplate => 'ایکسپورٹ سانچے کے طور پر محفوظ کریں';
+
+  @override
+  String get raTemplates => 'ایکسپورٹ سانچے (ایک ٹیپ)';
+
+  @override
+  String get raTemplateName => 'سانچے کا نام';
+
+  @override
+  String get raColumns => 'کالم';
+
+  @override
+  String get raAllColumnsHint =>
+      'رکھنے والے کالموں پر نشان لگائیں۔ کوئی نشان نہیں = تمام کالم۔';
+
+  @override
+  String get raRange => 'تاریخوں کی مدت';
+
+  @override
+  String get raRangeToday => 'آج';
+
+  @override
+  String get raRange7 => 'پچھلے 7 دن';
+
+  @override
+  String get raRange30 => 'پچھلے 30 دن';
+
+  @override
+  String get raRangeThisMonth => 'اس مہینے';
+
+  @override
+  String get raRangeLastMonth => 'پچھلے مہینے';
+
+  @override
+  String get raRangeThisYear => 'اس سال';
+
+  @override
+  String get raRangeCustom => 'اسکرین پر موجود تاریخیں';
+
+  @override
+  String get raFormat => 'فارمیٹ';
+
+  @override
+  String get raTemplateSaved => 'ایکسپورٹ سانچہ محفوظ ہو گیا۔';
+
+  @override
+  String get raTemplateFailed => 'ایکسپورٹ سانچہ محفوظ نہیں ہو سکا۔';
+
+  @override
+  String get raNeedName => 'نام لکھیں۔';
+
+  @override
+  String get raSchedules => 'خودکار رپورٹس';
+
+  @override
+  String get raSchedulesHelp =>
+      'شیڈول رپورٹ کی فائل خود بناتا ہے: روزانہ (کل کی)، ہفتہ وار پیر کو (پچھلے 7 دن) یا ماہانہ ہر مہینے کی 1 تاریخ کو (پچھلا مہینہ)۔';
+
+  @override
+  String get raAddSchedule => 'شیڈول شامل کریں';
+
+  @override
+  String get raFrequency => 'کتنی بار';
+
+  @override
+  String get raDaily => 'روزانہ';
+
+  @override
+  String get raWeekly => 'ہفتہ وار';
+
+  @override
+  String get raMonthly => 'ماہانہ';
+
+  @override
+  String get raTime => 'وقت';
+
+  @override
+  String raScheduleRow(String frequency, String time, String format) {
+    return '$frequency، $time بجے · $format';
+  }
+
+  @override
+  String raNextRun(String date) {
+    return 'اگلی فائل: $date';
+  }
+
+  @override
+  String get raLastFailed =>
+      'پچھلی کوشش ناکام رہی؛ اگلے وقت پر دوبارہ کوشش ہوگی۔';
+
+  @override
+  String get raMakeNow => 'ابھی بنائیں';
+
+  @override
+  String get raMadeNow => 'رپورٹ بن گئی؛ نیچے فائلوں میں موجود ہے۔';
+
+  @override
+  String get raNoSchedules => 'ابھی کوئی شیڈول نہیں۔';
+
+  @override
+  String get raFiles => 'شیڈول کی بنائی ہوئی فائلیں';
+
+  @override
+  String get raNoFiles =>
+      'ابھی کوئی فائل نہیں۔ پہلی فائل وقت آنے پر یہاں آئے گی۔';
+
+  @override
+  String get raScheduleFailed => 'شیڈول محفوظ نہیں ہو سکا۔';
+
+  @override
+  String get raLoadFailed => 'یہ فہرست لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get raActionFailed => 'یہ کام نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String raPeriod(String from, String to) {
+    return '$from سے $to تک';
+  }
+
+  @override
+  String get raSavedReportsLink => 'محفوظ اور خودکار';
+
+  @override
+  String get pmTitle => 'اجازت نہیں';
+
+  @override
+  String pmBody(String feature) {
+    return 'آپ کے لیے $feature بند ہے۔ ورک اسپیس کے مالک یا ایڈمن سے اسے کھولنے کو کہیں۔';
+  }
+
+  @override
+  String get pmGoHome => 'ہوم پر جائیں';
+
+  @override
+  String get pmPermissions => 'اجازتیں';
+
+  @override
+  String pmDialogTitle(String name) {
+    return '$name کیا کھول سکتا ہے';
+  }
+
+  @override
+  String get pmDialogHelp =>
+      'کسی فیچر کو بند کریں تو یہ رکن اسے نہیں کھول سکے گا۔ مالک اور ایڈمن کے پاس ہمیشہ سب کچھ ہوتا ہے۔';
+
+  @override
+  String get pmSaved => 'اجازتیں محفوظ ہو گئیں۔';
+
+  @override
+  String get pmSaveFailed => 'اجازتیں محفوظ نہیں ہو سکیں۔';
+
+  @override
+  String get pmGoatFarm => 'بکری فارم';
+
+  @override
+  String get pmAgriculture => 'زراعت';
+
+  @override
+  String get pmInventory => 'انوینٹری';
+
+  @override
+  String get pmLand => 'زمین';
+
+  @override
+  String get pmAccounts => 'حسابات';
+
+  @override
+  String get pmReports => 'رپورٹس';
+
+  @override
+  String get pmBackup => 'بیک اپ';
+
+  @override
+  String get pmSettings => 'ترتیبات';
+
+  @override
+  String get pmNoPermissionError => 'اجازت نہیں: یہ فیچر آپ کے لیے بند ہے۔';
+
+  @override
+  String get orBanner => 'آف لائن - آخری محفوظ شدہ معلومات دکھائی جا رہی ہیں';
+
+  @override
+  String get sm000 =>
+      'مقررہ مدت کے لیے شروع اور اختتام کی تاریخ چاہیے، اور اختتام شروع سے پہلے نہ ہو';
+
+  @override
+  String get sm001 => 'اندراج میں کم از کم دو سطریں ہونی چاہئیں';
+
+  @override
+  String get sm002 => 'خالی نہ ہونے والی فائل درکار ہے';
+
+  @override
+  String get sm003 => 'خالی نہ ہونے والی تصویر درکار ہے';
+
+  @override
+  String get sm004 => 'اسی کوڈ والی درخواست ابھی چل رہی ہے';
+
+  @override
+  String get sm005 => 'کام صرف اس ورک اسپیس کے فعال رکن کو سونپا جا سکتا ہے';
+
+  @override
+  String get sm006 =>
+      'اس ورک اسپیس میں اے آئی تیار نہیں۔ مالک یا ایڈمن ترتیبات میں کلید شامل کر سکتا ہے۔ ہاتھ سے اندراج حسبِ معمول چلتا ہے۔';
+
+  @override
+  String get sm007 => 'اے آئی فراہم کنندہ نہیں ملا';
+
+  @override
+  String get sm008 => 'اکاؤنٹ غیر فعال ہے یا موجود نہیں';
+
+  @override
+  String get sm009 => 'اکاؤنٹ نہیں ملا';
+
+  @override
+  String get sm010 => 'اس کوڈ کا اکاؤنٹ پہلے سے موجود ہے';
+
+  @override
+  String get sm011 => 'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے';
+
+  @override
+  String get sm012 => 'جانور اپنا والد یا والدہ نہیں ہو سکتا';
+
+  @override
+  String get sm013 => 'اس ٹیگ نمبر کا جانور پہلے سے موجود ہے';
+
+  @override
+  String get sm014 => 'اس نمبر کا انوائس پہلے سے موجود ہے';
+
+  @override
+  String get sm015 => 'جانور نہیں ملا';
+
+  @override
+  String get sm016 => 'بیک اپ نہیں ملا';
+
+  @override
+  String get sm017 => 'افزائش کا ریکارڈ نہیں ملا';
+
+  @override
+  String get sm018 => 'بجٹ نہیں ملا';
+
+  @override
+  String get sm019 => 'سرور کی ترتیب مکمل نہیں: اجازت یافتہ ویب پتے درکار ہیں';
+
+  @override
+  String get sm020 => 'پہلے دو مرحلہ تصدیق کی ترتیب شروع کریں';
+
+  @override
+  String get sm021 => 'بیک اپ کی فائل چنیں';
+
+  @override
+  String get sm022 => 'فعال نقد یا بینک اکاؤنٹ چنیں';
+
+  @override
+  String get sm023 => 'کم از کم ایک کردار یا رکن چنیں';
+
+  @override
+  String get sm024 => 'ایک بکری یا ایک گروپ چنیں';
+
+  @override
+  String get sm025 => 'چنیں کہ آپ کا کون سا ٹکڑا ٹھیکے پر دیا جا رہا ہے';
+
+  @override
+  String get sm026 => 'رابطہ نہیں ملا';
+
+  @override
+  String get sm027 => 'ورک اسپیس کی منفرد شناخت نہیں بن سکی';
+
+  @override
+  String get sm028 => 'اس وقت موسم کی پیشگوئی نہیں مل سکی۔';
+
+  @override
+  String get sm029 =>
+      'ورک اسپیس کی منفرد شناخت نہیں بن سکی — کوئی دوسرا نام آزمائیں';
+
+  @override
+  String get sm030 =>
+      'اس وقت یہ مقام تلاش نہیں ہو سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get sm031 => 'فصل نہیں ملی';
+
+  @override
+  String get sm032 => 'موجودہ پاس ورڈ غلط ہے';
+
+  @override
+  String get sm033 => 'ڈیلیوری نہیں ملی';
+
+  @override
+  String get sm034 => 'دستاویز نہیں ملی';
+
+  @override
+  String get sm035 => 'مسودہ نہیں ملا';
+
+  @override
+  String get sm036 => 'سرور کی ترتیب غلط ہے: خفیہ کاری کی کلید درست نہیں';
+
+  @override
+  String get sm037 => 'درست فون نمبر لکھیں، مثلاً +92 300 1234567';
+
+  @override
+  String get sm038 => 'ہر وصول کنندہ اس ورک اسپیس کا فعال رکن ہونا چاہیے';
+
+  @override
+  String get sm039 => 'ایکسپورٹ سانچہ نہیں ملا';
+
+  @override
+  String get sm040 => 'چارے کا ریکارڈ نہیں ملا';
+
+  @override
+  String get sm041 => 'فائل زیادہ سے زیادہ 10 ایم بی کی ہو سکتی ہے';
+
+  @override
+  String get sm042 => 'عمومی دستاویزات کسی ریکارڈ سے منسلک نہیں ہوتیں';
+
+  @override
+  String get sm043 => 'والد کی شناخت یا باہر کا والد دیں، دونوں نہیں';
+
+  @override
+  String get sm044 => 'صحت کا ریکارڈ نہیں ملا';
+
+  @override
+  String get sm045 =>
+      'درخواست کا کوڈ 8 سے 100 حروف، ہندسوں، ڈیش یا انڈر اسکور پر مشتمل ہو';
+
+  @override
+  String get sm046 => 'تصدیق کا عارضی کوڈ درست نہیں';
+
+  @override
+  String get sm047 => 'جانور درست نہیں';
+
+  @override
+  String get sm048 => 'رابطہ درست نہیں';
+
+  @override
+  String get sm049 => 'ماں درست نہیں';
+
+  @override
+  String get sm050 => 'ای میل یا پاس ورڈ غلط ہے';
+
+  @override
+  String get sm051 => 'شروع یا اختتام کی تاریخ درست نہیں';
+
+  @override
+  String get sm052 => 'زمین کا ٹکڑا درست نہیں';
+
+  @override
+  String get sm053 => 'کوڈ غلط ہے یا ختم ہو چکا ہے';
+
+  @override
+  String get sm054 => 'اس دستاویز کے لیے ریکارڈ درست نہیں';
+
+  @override
+  String get sm055 => 'دستخط درست نہیں';
+
+  @override
+  String get sm056 => 'ذخیرے کی کلید درست نہیں';
+
+  @override
+  String get sm057 => 'تصدیقی کوڈ غلط ہے';
+
+  @override
+  String get sm058 => 'انوینٹری کی چیز نہیں ملی';
+
+  @override
+  String get sm059 => 'انوائس نہیں ملا';
+
+  @override
+  String get sm060 => 'اندراج نہیں ملا';
+
+  @override
+  String get sm061 => 'اس اکاؤنٹ میں یہ سطر نہیں ملی';
+
+  @override
+  String get sm062 => 'بچوں کے ٹیگ نمبر الگ الگ ہونے چاہئیں';
+
+  @override
+  String get sm063 => 'زمین کا ٹکڑا نہیں ملا';
+
+  @override
+  String get sm064 =>
+      'جو زمین آپ نے ٹھیکے پر لی ہے وہ یہاں آگے ٹھیکے پر نہیں دی جا سکتی';
+
+  @override
+  String get sm065 => 'لنک نہیں ملا';
+
+  @override
+  String get sm066 => 'تصدیق کا وقت ختم ہو گیا — دوبارہ لاگ ان کریں';
+
+  @override
+  String get sm067 => 'اس اکاؤنٹ پر دو مرحلہ تصدیق پہلے سے چالو ہے';
+
+  @override
+  String get sm068 => 'اس اکاؤنٹ پر دو مرحلہ تصدیق چالو نہیں';
+
+  @override
+  String get sm069 => 'رکن نہیں ملا';
+
+  @override
+  String get sm070 => 'دودھ کا ریکارڈ نہیں ملا';
+
+  @override
+  String get sm071 => 'پیدا ہونے والوں سے زیادہ بچے درج کیے گئے';
+
+  @override
+  String get sm072 => 'ٹھیکے والی زمین کا نام، خسرہ اور رقبہ درکار ہیں';
+
+  @override
+  String get sm073 => 'اس ورک اسپیس میں وصولیوں کا اکاؤنٹ نہیں ملا';
+
+  @override
+  String get sm074 =>
+      'اس ای میل کا اکاؤنٹ ابھی موجود نہیں — پہلے انہیں رجسٹر ہونا ہوگا';
+
+  @override
+  String get sm075 => 'اس جگہ کے لیے کوئی اپنی تصویر نہیں';
+
+  @override
+  String get sm076 => 'اس ورک اسپیس کا مقام ابھی طے نہیں';
+
+  @override
+  String get sm077 => 'اس کوڈ کی کوئی تصدیق شدہ رسید نہیں ملی';
+
+  @override
+  String get sm078 => 'اس درخواست میں ورک اسپیس نہیں بتایا گیا';
+
+  @override
+  String get sm079 => 'اطلاع نہیں ملی';
+
+  @override
+  String get sm080 => 'ایک یا زیادہ اکاؤنٹ درست نہیں یا غیر فعال ہیں';
+
+  @override
+  String get sm081 => 'ایک یا زیادہ صارف موجود نہیں یا غیر فعال ہیں';
+
+  @override
+  String get sm082 => 'صرف جے پی ای جی، پی این جی یا ویب پی تصاویر کی اجازت ہے';
+
+  @override
+  String get sm083 =>
+      'صرف جے پی ای جی، پی این جی، ویب پی تصاویر اور پی ڈی ایف دستاویزات کی اجازت ہے';
+
+  @override
+  String get sm084 =>
+      'صرف مسودہ انوائس حذف ہو سکتا ہے — جاری شدہ انوائس آڈٹ کے لیے رہنا ضروری ہے';
+
+  @override
+  String get sm085 => 'صرف مسودہ انوائس جاری ہو سکتا ہے';
+
+  @override
+  String get sm086 => 'صرف درج شدہ اندراج کو الٹایا جا سکتا ہے';
+
+  @override
+  String get sm087 => 'صرف آپ کی اپنی فعال زمین بیچی جا سکتی ہے';
+
+  @override
+  String get sm088 => 'صرف جاری شدہ انوائس کو ادا شدہ لکھا جا سکتا ہے';
+
+  @override
+  String get sm089 =>
+      'اس بیک اپ کو صرف اسی ورک اسپیس کا مالک بحال کر سکتا ہے جس کا یہ ہے';
+
+  @override
+  String get sm090 => 'مالک اور ایڈمن کے پاس ہمیشہ ہر فیچر ہوتا ہے';
+
+  @override
+  String get sm091 => 'پاس ورڈ کم از کم 12 حروف کا ہونا چاہیے';
+
+  @override
+  String get sm092 => 'تصویر اسی جانور کی اپ لوڈ کی ہوئی ہونی چاہیے';
+
+  @override
+  String get sm093 => 'تصویر زیادہ سے زیادہ 1 ایم بی کی ہو سکتی ہے';
+
+  @override
+  String get sm094 => 'بار بار ہونے والا سانچہ نہیں ملا';
+
+  @override
+  String get sm095 => 'سیشن کا کوڈ غلط ہے یا ختم ہو چکا ہے';
+
+  @override
+  String get sm096 => 'رپورٹ کی فائل نہیں ملی';
+
+  @override
+  String get sm097 => 'محفوظ رپورٹ نہیں ملی';
+
+  @override
+  String get sm098 => 'شیڈول نہیں ملا';
+
+  @override
+  String get sm099 => 'رقبہ اور اس کی اکائی ساتھ بھیجیں';
+
+  @override
+  String get sm100 => 'سیشن نہیں ملا';
+
+  @override
+  String get sm101 => 'خاموش اوقات کے دونوں وقت لکھیں، یا دونوں خالی کریں';
+
+  @override
+  String get sm102 => 'بیچی ہوئی زمین ٹھیکے پر نہیں دی جا سکتی';
+
+  @override
+  String get sm103 => 'نظام کے اکاؤنٹ بند نہیں کیے جا سکتے';
+
+  @override
+  String get sm104 => 'کام نہیں ملا';
+
+  @override
+  String get sm105 => 'یہ اکاؤنٹ گھریلو اکاؤنٹ نہیں';
+
+  @override
+  String get sm106 => 'یہ ای میل پہلے سے استعمال میں ہے';
+
+  @override
+  String get sm107 => 'سپر ایڈمن مالک کا اکاؤنٹ بند نہیں کیا جا سکتا';
+
+  @override
+  String get sm108 => 'سپر ایڈمن مالک کا کردار یہاں نہیں بدلا جا سکتا';
+
+  @override
+  String get sm109 =>
+      'بیک اپ مکمل نہیں ہو سکا۔ تفصیل کے لیے بیک اپ کی فہرست دیکھیں۔';
+
+  @override
+  String get sm110 => 'ماں اب فارم پر فعال نہیں';
+
+  @override
+  String get sm111 => 'جس نے یہ شیڈول بنایا وہ اب یہ رپورٹ نہیں کھول سکتا';
+
+  @override
+  String get sm112 => 'بحالی ناکام رہی اور کچھ نہیں بدلا';
+
+  @override
+  String get sm113 => 'ورک اسپیس کا مالک ہٹایا نہیں جا سکتا';
+
+  @override
+  String get sm114 =>
+      'ورک اسپیس کے مالک کا کردار یہاں نہیں بدلا جا سکتا — ملکیت کی منتقلی الگ عمل ہے';
+
+  @override
+  String get sm115 => 'یہ کوڈ پہلے کسی دوسری درخواست کے لیے استعمال ہو چکا ہے';
+
+  @override
+  String get sm116 => 'یہ واٹس ایپ نمبر پہلے ہی کسی دوسرے ورک اسپیس سے جڑا ہے';
+
+  @override
+  String get sm117 =>
+      'اس کام کے لیے آپ کے اکاؤنٹ پر دو مرحلہ تصدیق چالو ہونا ضروری ہے';
+
+  @override
+  String get sm118 =>
+      'اس جانور کے لین دین، افزائش کے ریکارڈ، بچے یا دستاویزات ہیں، اس لیے حذف نہیں ہو سکتا۔ اسے فروخت یا فوت شدہ لکھ دیں۔';
+
+  @override
+  String get sm119 =>
+      'آپ کے کھولنے کے بعد کسی اور نے اس جانور میں تبدیلی کی۔ دوبارہ لوڈ کر کے اپنی تبدیلی دوبارہ کریں۔';
+
+  @override
+  String get sm120 => 'یہ بیک اپ مکمل نہیں ہوا';
+
+  @override
+  String get sm121 => 'یہ بیک اپ ابھی چل رہا ہے';
+
+  @override
+  String get sm122 =>
+      'اس رابطے کے لین دین یا انوائس ہیں، اس لیے حذف نہیں ہو سکتا۔ اسے غیر فعال لکھ دیں۔';
+
+  @override
+  String get sm123 => 'اس ماں کا افزائش کا ریکارڈ پہلے سے کھلا ہے';
+
+  @override
+  String get sm124 => 'یہ دستاویز پڑھی نہیں جا سکی';
+
+  @override
+  String get sm125 => 'یہ دستاویز سالمیت کی جانچ میں ناکام رہی';
+
+  @override
+  String get sm126 => 'اس مسودے کا جائزہ پہلے ہو چکا ہے';
+
+  @override
+  String get sm127 => 'اس مسودے کا جائزہ ابھی کسی اور نے لیا ہے';
+
+  @override
+  String get sm128 => 'اس مقررہ تاریخ کا اندراج ابھی ہوا ہے؛ دوبارہ کوشش کریں';
+
+  @override
+  String get sm129 => 'یہ اندراج پہلے ہی الٹایا جا چکا ہے';
+
+  @override
+  String get sm130 => 'یہ اندراج منظوری کا منتظر نہیں';
+
+  @override
+  String get sm131 =>
+      'آپ کے کھولنے کے بعد کسی اور نے یہ زمین کا ریکارڈ بدلا۔ دوبارہ لوڈ کر کے اپنی تبدیلی دوبارہ کریں۔';
+
+  @override
+  String get sm132 => 'یہ فون نمبر کسی دوسرے رکن سے جڑا ہے';
+
+  @override
+  String get sm133 => 'یہ بار بار ہونے والا سانچہ غیر فعال ہے';
+
+  @override
+  String get sm134 => 'یہ کردار صرف دیکھنے کا ہے اور کام کی حالت نہیں بدل سکتا';
+
+  @override
+  String get sm135 => 'یہ کوڈ اس مقصد کے لیے استعمال نہیں ہو سکتا';
+
+  @override
+  String get sm136 => 'یہ صارف پہلے ہی ورک اسپیس کا رکن ہے';
+
+  @override
+  String get sm137 => 'مشورہ نہیں ملا';
+
+  @override
+  String get sm138 => 'وقت کا علاقہ معلوم نہیں';
+
+  @override
+  String get sm139 => 'صارف نہیں ملا';
+
+  @override
+  String get sm140 => 'تصدیق ناکام رہی';
+
+  @override
+  String get sm141 => 'اس ورک اسپیس کے لیے واٹس ایپ ابھی نہیں جڑا';
+
+  @override
+  String get sm142 => 'ورک اسپیس نہیں ملا';
+
+  @override
+  String get sm143 => 'آپ اپنی اجازتیں نہیں بدل سکتے';
+
+  @override
+  String get sm144 => 'آپ اپنا پلیٹ فارم کردار نہیں بدل سکتے';
+
+  @override
+  String get sm145 => 'آپ اپنا کردار نہیں بدل سکتے';
+
+  @override
+  String get sm146 => 'آپ اپنا اکاؤنٹ بند نہیں کر سکتے';
+
+  @override
+  String get sm147 => 'آپ خود کو ورک اسپیس سے نہیں ہٹا سکتے';
+
+  @override
+  String get sm148 => 'آپ کو اس ورک اسپیس تک رسائی نہیں';
+
+  @override
+  String get sm149 => 'آپ کو یہ کام کرنے کی اجازت نہیں';
+
+  @override
+  String get sm150 => 'آپ صرف اپنے کاموں کی حالت بدل سکتے ہیں';
+
+  @override
+  String get sm151 => 'آپ صرف اپنے کام دیکھ سکتے ہیں';
+
+  @override
+  String get sm152 => 'آپ کا کردار یہ رپورٹ نہیں کھول سکتا';
+
+  @override
+  String get sm153 => 'آپ کا کردار اس کام کی اجازت نہیں دیتا';
+
+  @override
+  String get sm154 => 'رقم اعشاریہ والا عدد ہو، مثلاً 100.00 یا -100.00';
+
+  @override
+  String get sm155 => 'رقم مثبت اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm156 => 'رقم مثبت اعشاریہ والا عدد ہو، مثلاً 1250.00';
+
+  @override
+  String get sm157 => 'رقبہ زیادہ سے زیادہ 4 اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm158 => 'رقبہ مثبت عدد ہو، مثلاً 12.5';
+
+  @override
+  String get sm159 => 'رقبہ صفر سے زیادہ ہو';
+
+  @override
+  String get sm160 => 'تاریخ درست ہو (سال-ماہ-دن)';
+
+  @override
+  String get sm161 =>
+      'کوڈ حروف اور ہندسوں پر مشتمل ہو (درمیان میں ڈیش ہو سکتا ہے)';
+
+  @override
+  String get sm162 => 'کوڈ 6 ہندسوں کا ری سیٹ کوڈ ہو';
+
+  @override
+  String get sm163 => 'متوقع بچے کی تاریخ ملاپ کی تاریخ کے بعد ہو';
+
+  @override
+  String get sm164 => 'فارمیٹ سی ایس وی، ایکسل یا پی ڈی ایف ہو';
+
+  @override
+  String get sm165 => 'شروع اور اختتام کی تاریخیں درست ہوں';
+
+  @override
+  String get sm166 =>
+      'شروع اور اختتام کی تاریخیں درست ہوں، اور شروع اختتام سے پہلے یا اسی دن ہو';
+
+  @override
+  String get sm167 => 'انوائس جاری کرنے کے لیے آمدنی کا اکاؤنٹ درکار ہے';
+
+  @override
+  String get sm168 =>
+      'بچے کی پیدائش کی تاریخ ملاپ کی تاریخ سے پہلے نہیں ہو سکتی';
+
+  @override
+  String get sm169 => 'ٹھیکہ ختم ہونے کی تاریخ شروع ہونے سے پہلے نہیں ہو سکتی';
+
+  @override
+  String get sm170 => 'کم اسٹاک کی حد زیادہ سے زیادہ 3 اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm171 => 'ماڈل کی شناخت درست ہو';
+
+  @override
+  String get sm172 => 'اگلی مقررہ تاریخ ریکارڈ کی تاریخ سے پہلے نہیں ہو سکتی';
+
+  @override
+  String get sm173 => 'ابھی ادا شدہ رقم 0 اور قیمت کے درمیان ہو';
+
+  @override
+  String get sm174 => 'قیمت صفر سے زیادہ ہو';
+
+  @override
+  String get sm175 => 'مقدار زیادہ سے زیادہ 3 اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm176 => 'مقدار مثبت عدد ہو';
+
+  @override
+  String get sm177 => 'مقدار (کلو) زیادہ سے زیادہ 2 اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm178 => 'مقدار (لیٹر) زیادہ سے زیادہ 2 اعشاریہ والا عدد ہو';
+
+  @override
+  String get sm179 =>
+      'شناختی نام صرف چھوٹے انگریزی حروف، ہندسوں اور اکیلے ڈیش پر مشتمل ہو';
+
+  @override
+  String get sm180 =>
+      'ٹیگ نمبر 1 سے 40 حروف یا ہندسوں کا ہو (ڈیش، سلیش، نقطہ جائز)';
+
+  @override
+  String get sm181 => 'وقت درست ہو، مثلاً 21:00';
+
+  @override
+  String get sm182 => 'فی اکائی قیمت مثبت عدد ہو';
+
+  @override
+  String get sm183 =>
+      'وزن (کلو) مثبت عدد ہو، زیادہ سے زیادہ 3 اعشاریہ، مثلاً 32.500';
+
+  @override
+  String get sm184 => 'وزن صفر سے زیادہ ہو';
+
+  @override
+  String get sm185 => 'پیداوار کی مقدار زیادہ سے زیادہ 4 اعشاریہ والا عدد ہو';
+
+  @override
+  String smp00(String a) {
+    return '$a خودکار قاعدہ نہیں';
+  }
+
+  @override
+  String smp01(String a, String b) {
+    return '$a حالت کا کام $b میں نہیں جا سکتا';
+  }
+
+  @override
+  String smp02(String a) {
+    return 'اکاؤنٹ کوڈ $a پہلے سے دوسری قسم کے اکاؤنٹ کے لیے استعمال میں ہے';
+  }
+
+  @override
+  String smp03(String a, String b) {
+    return 'حالت $a سے $b نہیں بدلی جا سکتی';
+  }
+
+  @override
+  String smp04(String a) {
+    return '$a حالت کے افزائشی ریکارڈ پر بچے کی پیدائش درج نہیں ہو سکتی';
+  }
+
+  @override
+  String smp05(String a) {
+    return 'اسے ریکارڈ میں نہیں بدلا جا سکا: $a';
+  }
+
+  @override
+  String smp06(String a) {
+    return 'اندراج متوازن نہیں: سطروں کا مجموعہ $a ہے، مطلوب 0';
+  }
+
+  @override
+  String get smp07 => 'ادائیگیوں کا اکاؤنٹ نہیں ملا';
+
+  @override
+  String get smp08 => 'وصولیوں کا اکاؤنٹ نہیں ملا';
+
+  @override
+  String smp09(String a) {
+    return 'کوئی اے آئی فراہم کنندہ درخواست پوری نہ کر سکا ($a)۔ ہاتھ سے اندراج اب بھی چلتا ہے۔';
+  }
+
+  @override
+  String smp10(String a) {
+    return '«$a» سے ملتا کوئی مقام نہیں ملا';
+  }
+
+  @override
+  String smp11(String a) {
+    return 'ٹیگ نمبر $a پہلے سے استعمال میں ہے';
+  }
+
+  @override
+  String smp12(String a) {
+    return '$a نر ہونا چاہیے';
+  }
+
+  @override
+  String smp13(String a) {
+    return '$a مادہ ہونا چاہیے';
+  }
+
+  @override
+  String smp14(String a) {
+    return 'یہ جانور پہلے ہی $a لکھا ہے';
+  }
+
+  @override
+  String smp15(String a) {
+    return 'یہ مسودہ پہلے ہی $a ہو چکا ہے';
+  }
+
+  @override
+  String smp16(String a) {
+    return 'نامعلوم فیچر: $a';
+  }
+
+  @override
+  String smp17(String a) {
+    return 'تصویر کی جگہ «$a» معلوم نہیں';
+  }
+
+  @override
+  String smp18(String a) {
+    return 'رپورٹ «$a» معلوم نہیں';
+  }
+
+  @override
+  String smp19(String a) {
+    return '$a دستاویزات کے لیے ریکارڈ کی شناخت درکار ہے';
+  }
+
+  @override
+  String smp20(String a) {
+    return 'حالت ان میں سے ایک ہو: $a';
+  }
+
+  @override
+  String smp21(String a) {
+    return 'قدر مثبت عدد ہو اور اکائی ان میں سے ایک: $a';
+  }
+
+  @override
+  String smp22(String a) {
+    return '$a درست نہیں';
+  }
+
+  @override
+  String get sm186 =>
+      'یہ ورک اسپیس بند کر دیا گیا ہے۔ اپنے فراہم کنندہ سے رابطہ کریں۔';
+
+  @override
+  String get sm187 =>
+      'اس ورک اسپیس کے لائسنس کی مدت ختم ہو گئی ہے۔ اپنے فراہم کنندہ سے رابطہ کریں۔';
+
+  @override
+  String get sm188 => 'ترتیب معلوم نہیں';
+
+  @override
+  String get sm189 => 'اس ترتیب کے لیے قدر درست نہیں';
+
+  @override
+  String get sm190 => 'اس ورک اسپیس کا لائسنس پہلے سے موجود ہے';
+
+  @override
+  String get sm191 => 'لائسنس نہیں ملا';
+
+  @override
+  String get sm192 => 'کلائنٹ کا نام لکھیں';
+
+  @override
+  String get sm193 => 'ختم ہونے کی تاریخ چنیں';
+
+  @override
+  String get sm194 => 'اجازت نہیں: یہ فیچر آپ کے لیے بند ہے';
+
+  @override
+  String get saLicenses => 'کلائنٹ لائسنس';
+
+  @override
+  String get saLicensesSub =>
+      'کلائنٹ بنائیں، اس کی مدت طے کریں، بند یا دوبارہ کھولیں';
+
+  @override
+  String get saProviders => 'اے پی آئی اور فراہم کنندہ کی ترتیبات';
+
+  @override
+  String get saProvidersSub =>
+      'طے شدہ اے آئی کلید اور ماڈل، اور واٹس ایپ کا ورژن';
+
+  @override
+  String get saTheme => 'تھیم کا انتظام';
+
+  @override
+  String get saThemeSub => 'تمام کلائنٹس کے لیے چمڑے کا رنگ طے کریں';
+
+  @override
+  String get saAddClient => 'کلائنٹ شامل کریں';
+
+  @override
+  String get saNoLicenses =>
+      'ابھی کوئی کلائنٹ نہیں۔ پہلا کلائنٹ لائسنس شامل کریں۔';
+
+  @override
+  String get saClientName => 'کلائنٹ کا نام';
+
+  @override
+  String get saClientEmail => 'رابطے کی ای میل (اختیاری)';
+
+  @override
+  String get saClientWorkspace => 'ورک اسپیس (اختیاری)';
+
+  @override
+  String get saNoWorkspace => 'ابھی کوئی ورک اسپیس نہیں';
+
+  @override
+  String get saExpiry => 'لائسنس ختم ہونے کی تاریخ';
+
+  @override
+  String get saNotes => 'نوٹس (اختیاری)';
+
+  @override
+  String get saNeedName => 'کلائنٹ کا نام لکھیں۔';
+
+  @override
+  String get saNeedExpiry => 'لائسنس ختم ہونے کی تاریخ چنیں۔';
+
+  @override
+  String get saStatusActive => 'فعال';
+
+  @override
+  String get saStatusBlocked => 'بند';
+
+  @override
+  String get saStatusExpired => 'مدت ختم';
+
+  @override
+  String saEndsOn(String date) {
+    return 'ختم: $date';
+  }
+
+  @override
+  String get saBlock => 'بند کریں';
+
+  @override
+  String get saReopen => 'دوبارہ کھولیں';
+
+  @override
+  String get saExtend => 'آخری تاریخ بدلیں';
+
+  @override
+  String get saLicenseSaved => 'لائسنس محفوظ ہو گیا۔';
+
+  @override
+  String get saLicenseFailed => 'لائسنس محفوظ نہیں ہو سکا۔';
+
+  @override
+  String get saLoadFailed => 'یہ صفحہ لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get saSettingAiKey => 'طے شدہ اے آئی کلید';
+
+  @override
+  String get saSettingAiKeyHelp =>
+      'ان ورک اسپیسز کے لیے جن کی اپنی اے آئی کلید نہیں۔';
+
+  @override
+  String get saSettingAiModel => 'طے شدہ اے آئی ماڈل';
+
+  @override
+  String get saSettingAiModelHelp => 'طے شدہ کلید جو ماڈل استعمال کرتی ہے۔';
+
+  @override
+  String get saSettingWhatsapp => 'واٹس ایپ گراف اے پی آئی کا ورژن';
+
+  @override
+  String get saSettingWhatsappHelp =>
+      'ہر ورک اسپیس کے واٹس ایپ کے لیے، مثلاً 21.0 والا ورژن۔';
+
+  @override
+  String get saNotSet => 'طے نہیں';
+
+  @override
+  String get saSet => 'طے کریں';
+
+  @override
+  String get saChange => 'بدلیں';
+
+  @override
+  String get saClear => 'ہٹائیں';
+
+  @override
+  String get saValue => 'قدر';
+
+  @override
+  String get saSettingSaved => 'ترتیب محفوظ ہو گئی۔';
+
+  @override
+  String get saSettingFailed => 'ترتیب محفوظ نہیں ہو سکی۔';
+
+  @override
+  String get saThemeHelp =>
+      'وہ چمڑے کا رنگ جو ہر کلائنٹ دیکھتا ہے۔ \"سب پر لاگو\" کے بغیر، جس نے اپنا رنگ چنا ہو اس کا رنگ رہتا ہے۔';
+
+  @override
+  String get saThemeNone => 'کوئی پلیٹ فارم تھیم نہیں';
+
+  @override
+  String get saThemeForce => 'ہر کلائنٹ پر لاگو کریں';
+
+  @override
+  String get saThemeForced =>
+      'آپ کے فراہم کنندہ نے سب کے لیے چمڑے کا رنگ طے کیا ہے۔';
+
+  @override
+  String get navOldDashboard => 'پرانا ڈیش بورڈ';
+
+  @override
+  String get odSubtitle =>
+      'مکمل ڈیش بورڈ کے تمام ویجٹس۔ کسی ویجٹ کو دیر تک دبا کر منتقل، چھوٹا بڑا یا چھپائیں۔';
+
+  @override
+  String get odTipTitle => 'کاشتکاری کا مشورہ';
+
+  @override
+  String get odTipEmpty =>
+      'ابھی کوئی مشورہ محفوظ نہیں۔ ترتیبات، ورک اسپیس میں شامل کریں۔';
+
+  @override
+  String get odNoWorkspace => 'ڈیش بورڈ دیکھنے کے لیے ورک اسپیس چنیں۔';
+
+  @override
+  String get homeNoNotifications => 'کوئی نئی اطلاع نہیں';
+
+  @override
+  String get homeNotifLoading => 'اطلاعات لوڈ ہو رہی ہیں...';
+
+  @override
+  String get homeNotifError =>
+      'اطلاعات لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کے لیے دبائیں۔';
+
+  @override
+  String get homeBankNone => 'ابھی کوئی بینک اکاؤنٹ نہیں';
+
+  @override
+  String get homeBankLoading => 'بیلنس لوڈ ہو رہے ہیں...';
+
+  @override
+  String get homeBankError =>
+      'بیلنس لوڈ نہیں ہو سکے۔ دوبارہ کوشش کے لیے دبائیں۔';
+
+  @override
+  String get homeBankNoAccess => 'اکاؤنٹس آپ کے لیے بند ہیں';
+
+  @override
+  String homeBankTotalCount(int count) {
+    return 'کل ($count اکاؤنٹس)';
+  }
+
+  @override
+  String get homeWeatherNoLocation => 'مقام مقرر نہیں';
+
+  @override
+  String get homeWeatherSetIn => 'ترتیبات میں مقرر کریں';
+
+  @override
+  String get homeWeatherAskOwner => 'مالک سے کہیں';
+
+  @override
+  String get homeWeatherLoading => 'لوڈ ہو رہا ہے...';
+
+  @override
+  String get homeWeatherUnavailable => 'موسم دستیاب نہیں';
+
+  @override
+  String get homeWeatherRetry => 'دوبارہ کوشش کے لیے دبائیں';
+
+  @override
+  String homeWeatherLine(String temp, String condition) {
+    return '$temp • $condition';
+  }
+
+  @override
+  String homeWeatherHumidity(int percent) {
+    return 'نمی $percent%';
+  }
+
+  @override
+  String get homeWeatherDetails => 'موسم کی تفصیل';
+
+  @override
+  String get homeTipsAll => 'کاشتکاری کے مشورے';
+
+  @override
+  String get homeTipsDefaultNote =>
+      'یہ پہلے سے موجود مشورہ ہے۔ اپنا مشورہ ترتیبات، ورک اسپیس میں شامل کریں۔';
+
+  @override
+  String get homeClose => 'بند کریں';
+
+  @override
+  String get wsWeatherTitle => 'ہوم پر موسم';
+
+  @override
+  String get wsWeatherSubtitle =>
+      'ہوم پر موسم کا کارڈ دکھائیں اور وہ فارم کا مقام چنیں جو وہ استعمال کرے۔';
+
+  @override
+  String get wsWeatherSwitch => 'ہوم پر موسم دکھائیں';
+
+  @override
+  String get wsWeatherLocation => 'فارم کا مقام';
+
+  @override
+  String get wsWeatherNoLocation => 'ابھی کوئی مقام مقرر نہیں';
+
+  @override
+  String get wsWeatherSave => 'مقام محفوظ کریں';
+
+  @override
+  String wsWeatherSaved(String location) {
+    return 'مقام محفوظ ہو گیا: $location';
+  }
+
+  @override
+  String get wsWeatherClear => 'مقام ہٹائیں';
+
+  @override
+  String get wsWeatherCleared => 'مقام ہٹا دیا گیا';
+
+  @override
+  String get wsWeatherOwnerOnly => 'مقام صرف مالک یا ایڈمن بدل سکتا ہے۔';
+
+  @override
+  String wsWeatherNow(String temp, String condition) {
+    return 'ابھی: $temp، $condition';
+  }
+
+  @override
+  String get wsWeatherEnterLocation => 'پہلے شہر لکھیں';
+
+  @override
+  String get waNumberTitle => 'واٹس ایپ بزنس نمبر';
+
+  @override
+  String get waNumberField => 'واٹس ایپ بزنس نمبر درج کریں';
+
+  @override
+  String get waNumberHint => '+92 300 1234567';
+
+  @override
+  String get waNumberSave => 'نمبر محفوظ کریں';
+
+  @override
+  String get waNumberSaved => 'نمبر محفوظ ہو گیا';
+
+  @override
+  String get waNumberRemove => 'نمبر ہٹائیں';
+
+  @override
+  String get waNumberRemoved => 'نمبر ہٹا دیا گیا';
+
+  @override
+  String get waNumberMissing => 'جوڑنے کے لیے اپنا واٹس ایپ بزنس نمبر درج کریں';
+
+  @override
+  String get waNumberNeedsMeta =>
+      'نمبر محفوظ ہے۔ جوڑنا مکمل کرنے کے لیے ترتیبات، اطلاعات میں میٹا کی تفصیل شامل کریں۔';
+
+  @override
+  String waNumberConnected(String number) {
+    return '$number پر جڑا ہوا ہے';
+  }
+
+  @override
+  String waNumberNotConnected(String number) {
+    return '$number محفوظ ہے، مگر ابھی جڑا نہیں';
+  }
+
+  @override
+  String get waNumberAddMeta => 'میٹا کی تفصیل شامل کریں';
+
+  @override
+  String get waNumberEnterFirst => 'پہلے نمبر لکھیں';
+
+  @override
+  String get acKindField => 'قسم';
+
+  @override
+  String get acKindGeneral => 'عام';
+
+  @override
+  String get acKindCash => 'نقد';
+
+  @override
+  String get acKindBank => 'بینک';
+
+  @override
+  String get acLastFourField => 'آخری 4 ہندسے';
+
+  @override
+  String get acLastFourTitle => 'آخری 4 ہندسے';
+
+  @override
+  String get acLastFourHint => '1234';
+
+  @override
+  String get acLastFourInvalid => 'بالکل 4 ہندسے درج کریں';
+
+  @override
+  String get acLastFourNone => 'درج نہیں';
+
+  @override
+  String get acLastFourSaved => 'محفوظ ہو گیا';
+
+  @override
+  String get acLastFourClear => 'ہٹائیں';
+
+  @override
+  String get waNumberLoadError => 'محفوظ نمبر لوڈ نہیں ہو سکا۔ کنکشن جانچیں۔';
+
+  @override
+  String get homeNotifSubtitle => 'آپ کے فارم کی اطلاعات اور کم ذخیرہ';
+
+  @override
+  String get mkEditTitle => 'دودھ کا ریکارڈ ترمیم کریں';
+
+  @override
+  String get sm195 => 'آخری 4 ہندسے صرف بینک اکاؤنٹ پر محفوظ ہو سکتے ہیں';
+
+  @override
+  String get sm196 =>
+      'موسم کی سروس تک رسائی نہیں ہو سکی۔ انٹرنیٹ کنکشن جانچیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get sm197 => 'درست واٹس ایپ بزنس نمبر درج کریں، مثلاً +92 300 1234567';
+
+  @override
+  String get bdTitle => 'بیک اپ کی منزلیں';
+
+  @override
+  String get bdHelp =>
+      'ہر بیک اپ سرور پر رہتا ہے۔ اضافی کاپیاں کلاؤڈ ڈرائیو، اپنے نیٹ ورک اسٹوریج یا سرور، یا اس ڈیوائس پر رکھیں۔ کاپیاں سرور سے نکلنے سے پہلے انکرپٹ ہو جاتی ہیں۔';
+
+  @override
+  String get bdAutoNote =>
+      'روزانہ خودکار بیک اپ (رات 02:00) بھی ہر فعال منزل پر کاپی ہوتے ہیں۔';
+
+  @override
+  String get bdNone => 'ابھی کوئی اضافی منزل نہیں۔';
+
+  @override
+  String get bdAdd => 'منزل شامل کریں';
+
+  @override
+  String get bdAddTitle => 'بیک اپ کی کاپی کہاں رکھنی ہے؟';
+
+  @override
+  String get bdLoadFailed => 'منزلیں لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get bdThisDevice => 'یہ ڈیوائس';
+
+  @override
+  String get bdDeviceHelp =>
+      'اس فون یا کمپیوٹر پر ایک فولڈر۔ جب آپ «ابھی بیک اپ» یا «تازہ بیک اپ یہاں کاپی کریں» دبائیں تو کاپی بنتی ہے۔';
+
+  @override
+  String get bdDeviceWeb =>
+      'ویب ایپ میں اس ڈیوائس کے فولڈر دستیاب نہیں۔ اس کی بجائے ڈاؤن لوڈ استعمال کریں۔';
+
+  @override
+  String get bdFolderNone => 'کوئی فولڈر منتخب نہیں۔';
+
+  @override
+  String get bdChooseFolder => 'فولڈر منتخب کریں';
+
+  @override
+  String get bdClearFolder => 'یہ فولڈر استعمال کرنا بند کریں';
+
+  @override
+  String get bdCopyLatestHere => 'تازہ بیک اپ یہاں کاپی کریں';
+
+  @override
+  String get bdRestoreHere => 'اس فولڈر سے بحال کریں';
+
+  @override
+  String get bdSaveToCard => 'ایس ڈی کارڈ / یو ایس بی پر کاپی محفوظ کریں…';
+
+  @override
+  String get bdNoBackupYet => 'پہلے بیک اپ بنائیں۔';
+
+  @override
+  String get bdFolderOk => 'فولڈر درست کام کر رہا ہے۔ بیک اپ وہاں کاپی ہوں گے۔';
+
+  @override
+  String get bdFolderBad => 'یہ فولڈر استعمال نہیں ہو سکتا';
+
+  @override
+  String get bdFolderBadBody =>
+      'ایپ اس فولڈر میں نہیں لکھ سکی۔ اینڈرائیڈ پر ایس ڈی کارڈ اور یو ایس بی کے لیے عموماً «ایس ڈی کارڈ / یو ایس بی پر کاپی محفوظ کریں» استعمال کریں۔';
+
+  @override
+  String bdFolderBadDetail(String error) {
+    return 'تفصیل: $error';
+  }
+
+  @override
+  String bdCopiedDevice(String path) {
+    return '$path میں کاپی ہو گیا۔';
+  }
+
+  @override
+  String get bdSavedCard => 'کاپی محفوظ ہو گئی۔';
+
+  @override
+  String get bdStatusConnected => 'جڑا ہوا';
+
+  @override
+  String get bdStatusNeedsSignIn => 'سائن اِن درکار';
+
+  @override
+  String get bdStatusNotTested => 'ابھی جانچ نہیں ہوئی';
+
+  @override
+  String get bdStatusProblem => 'مسئلہ';
+
+  @override
+  String get bdPaused => 'رکا ہوا';
+
+  @override
+  String get bdTest => 'کنکشن جانچیں';
+
+  @override
+  String get bdTestOk => 'کنکشن درست کام کر رہا ہے۔';
+
+  @override
+  String get bdTestFailed => 'کنکشن ناکام رہا۔';
+
+  @override
+  String bdTestFailedDetail(String error) {
+    return 'کنکشن ناکام رہا: $error';
+  }
+
+  @override
+  String get bdEdit => 'سیٹنگز بدلیں';
+
+  @override
+  String get bdSignIn => 'سائن اِن کریں';
+
+  @override
+  String get bdSignInAgain => 'دوبارہ سائن اِن کریں';
+
+  @override
+  String get bdBrowse => 'دیکھیں اور بحال کریں';
+
+  @override
+  String get bdSendLatest => 'تازہ بیک اپ یہاں بھیجیں';
+
+  @override
+  String get bdSent => 'بیک اپ بھیج دیا گیا۔';
+
+  @override
+  String get bdPause => 'کاپیاں روکیں';
+
+  @override
+  String get bdResume => 'کاپیاں دوبارہ شروع کریں';
+
+  @override
+  String get bdDisconnect => 'منقطع کریں';
+
+  @override
+  String get bdDisconnectTitle => 'یہ منزل منقطع کریں؟';
+
+  @override
+  String get bdDisconnectBody =>
+      'نئے بیک اپ یہاں کاپی نہیں ہوں گے۔ جو فائلیں پہلے سے وہاں ہیں وہ حذف نہیں ہوں گی۔';
+
+  @override
+  String get bdDisconnected => 'منزل منقطع کر دی گئی۔';
+
+  @override
+  String get bdSaved => 'منزل محفوظ ہو گئی۔';
+
+  @override
+  String get bdSavedAndWorks => 'محفوظ ہو گیا۔ کنکشن درست ہے۔';
+
+  @override
+  String get bdSavedButFailed =>
+      'محفوظ ہو گیا، مگر کنکشن ناکام رہا۔ سیٹنگز دیکھیں۔';
+
+  @override
+  String get bdSaveAndTest => 'محفوظ کریں اور جانچیں';
+
+  @override
+  String get bdKeepSecret => 'محفوظ شدہ قدر رکھنے کے لیے خالی چھوڑیں';
+
+  @override
+  String get bdFieldRequired => 'یہ ضروری ہے';
+
+  @override
+  String get bdFieldInvalid => 'اس قدر کو دیکھیں';
+
+  @override
+  String get bdUnavailable => 'اس سرور پر سیٹ نہیں';
+
+  @override
+  String get bdOauthTitle => 'سائن اِن مکمل کریں';
+
+  @override
+  String get bdOauthBody =>
+      'براؤزر کھل گیا ہے۔ وہاں سائن اِن کریں، رسائی کی اجازت دیں، پھر یہاں واپس آ کر «مکمل» دبائیں۔';
+
+  @override
+  String get bdOauthDone => 'مکمل';
+
+  @override
+  String get bdOauthOpenFailed => 'براؤزر نہیں کھل سکا۔';
+
+  @override
+  String get bdRemoteTitle => 'اس منزل پر موجود بیک اپ';
+
+  @override
+  String get bdRemoteEmpty => 'یہاں کوئی بیک اپ نہیں ملا۔';
+
+  @override
+  String get bdRemoteFailed => 'اس منزل کو پڑھا نہیں جا سکا۔';
+
+  @override
+  String get bdRestoreHint =>
+      'بحالی ہمیشہ ایک نئی ورک اسپیس بناتی ہے۔ آپ کی موجودہ ورک اسپیس نہیں بدلتی۔';
+
+  @override
+  String bdCopiedTo(int n) {
+    return '$n منزل پر کاپی ہوا';
+  }
+
+  @override
+  String bdCopyFailedCount(int n) {
+    return '$n کاپی ناکام';
+  }
+
+  @override
+  String bdBackupDoneCopies(int ok, int total) {
+    return 'بیک اپ مکمل۔ $total میں سے $ok منزلوں پر کاپی ہوا۔';
+  }
+
+  @override
+  String bdBackupDoneSomeFailed(int failed) {
+    return 'بیک اپ مکمل، مگر $failed کاپی ناکام رہی۔ بیک اپ کی منزلیں دیکھیں۔';
+  }
+
+  @override
+  String get bdPGoogleDrive => 'گوگل ڈرائیو';
+
+  @override
+  String get bdPDropbox => 'ڈراپ باکس';
+
+  @override
+  String get bdPOneDrive => 'مائیکروسافٹ ون ڈرائیو';
+
+  @override
+  String get bdPS3 => 'ایمیزون ایس تھری / کلاؤڈ فلیئر آر ٹو';
+
+  @override
+  String get bdPWebdav => 'نیٹ ورک اسٹوریج (ویب ڈیو)';
+
+  @override
+  String get bdPFtp => 'ایف ٹی پی / ایف ٹی پی ایس سرور';
+
+  @override
+  String get bdPSftp => 'ایس ایف ٹی پی سرور';
+
+  @override
+  String get bdPSmb => 'نیٹ ورک شیئر (ایس ایم بی)';
+
+  @override
+  String get bdPFolder => 'سرور فولڈر / بیرونی ڈرائیو';
+
+  @override
+  String get bdFEndpoint => 'اینڈ پوائنٹ کا پتہ';
+
+  @override
+  String get bdFRegion => 'علاقہ';
+
+  @override
+  String get bdFBucket => 'بکٹ کا نام';
+
+  @override
+  String get bdFAccessKey => 'ایکسیس کی آئی ڈی';
+
+  @override
+  String get bdFSecretKey => 'خفیہ ایکسیس کی';
+
+  @override
+  String get bdFPrefix => 'فولڈر کا سابقہ';
+
+  @override
+  String get bdFPathStyle => 'پاتھ اسٹائل ایڈریسنگ';
+
+  @override
+  String get bdFUrl => 'سرور کا پتہ';
+
+  @override
+  String get bdFUsername => 'صارف نام';
+
+  @override
+  String get bdFPassword => 'پاس ورڈ';
+
+  @override
+  String get bdFFolder => 'فولڈر';
+
+  @override
+  String get bdFHost => 'سرور کا نام یا پتہ';
+
+  @override
+  String get bdFPort => 'پورٹ';
+
+  @override
+  String get bdFSecure => 'محفوظ کنکشن (ایف ٹی پی ایس)';
+
+  @override
+  String get bdFSelfSigned => 'خود دستخط شدہ سرٹیفکیٹ قبول کریں';
+
+  @override
+  String get bdFPath => 'فولڈر کا راستہ';
+
+  @override
+  String get bdFShare => 'شیئر کا نام';
+
+  @override
+  String get sm198 => 'بیک اپ کی منزل نہیں ملی';
+
+  @override
+  String get sm199 => 'اس قسم کی بیک اپ منزل معاون نہیں ہے';
+
+  @override
+  String get sm200 => 'کچھ سیٹنگز درست کرنی ہیں';
+
+  @override
+  String get sm201 => 'اس منزل میں براؤزر سے سائن اِن نہیں ہوتا';
+
+  @override
+  String get sm202 =>
+      'یہ سائن اِن ابھی سرور پر سیٹ نہیں ہوا۔ سرور کے منتظم سے پوچھیں۔';
+
+  @override
+  String get sm203 => 'پہلے اس منزل سے سائن اِن کریں';
+
+  @override
+  String get sm204 => 'بیک اپ کی منزل سے رابطہ نہیں ہو سکا';
 }

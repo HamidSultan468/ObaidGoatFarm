@@ -7,8 +7,10 @@ import { RECORD_MANAGERS, RECORD_WRITERS } from '../../common/roles/record-roles
 import { CreateCropDto } from './dto/create-crop.dto.js';
 import { UpdateCropDto } from './dto/update-crop.dto.js';
 import { CropsService } from './crops.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 /** Agriculture — crops (2026-11-07). */
+@Feature('AGRICULTURE')
 @Controller('workspaces/:workspaceId/crops')
 @UseGuards(WorkspaceGuard)
 export class CropsController {

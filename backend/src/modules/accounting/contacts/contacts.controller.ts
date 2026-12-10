@@ -10,7 +10,9 @@ import { CreateContactDto } from './dto/create-contact.dto.js';
 import { CreateDeliveryDto } from './dto/create-delivery.dto.js';
 import { UpdateContactDto } from './dto/update-contact.dto.js';
 import { UpdateDeliveryDto } from './dto/update-delivery.dto.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/contacts')
 @UseGuards(WorkspaceGuard)
 export class ContactsController {

@@ -7,8 +7,10 @@ import { RECORD_MANAGERS, RECORD_WRITERS } from '../../common/roles/record-roles
 import { CreateInventoryItemDto } from './dto/create-inventory-item.dto.js';
 import { UpdateInventoryItemDto } from './dto/update-inventory-item.dto.js';
 import { InventoryService } from './inventory.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 /** Feed/medicine/supply stock with a low-stock threshold (2026-11-07). */
+@Feature('INVENTORY')
 @Controller('workspaces/:workspaceId/inventory')
 @UseGuards(WorkspaceGuard)
 export class InventoryController {

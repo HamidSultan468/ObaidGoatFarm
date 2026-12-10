@@ -3,17 +3,50 @@ import { AuditAction } from '../../common/decorators/audit-action.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
-import { RECORD_WRITERS } from '../../common/roles/record-roles.js';
+import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
+import { RECORD_MANAGERS, RECORD_WRITERS } from '../../common/roles/record-roles.js';
 import { AREA_UNITS, convertArea, toSquareFeet, type AreaUnitValue } from './area.util.js';
+import { BuyLandDto, LeaseLandDto, SellLandDto } from './dto/land-deal.dto.js';
 import { CreateLandParcelDto, UpdateLandParcelDto } from './dto/land.dto.js';
+import { LandDealsService } from './land-deals.service.js';
 import { LandService } from './land.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 const STATUS_FILTERS = ['ACTIVE', 'SOLD', 'LEASE_ENDED', 'ALL'];
 
+@Feature('LAND')
 @Controller('workspaces/:workspaceId/land')
 @UseGuards(WorkspaceGuard)
 export class LandController {
-  constructor(private readonly landService: LandService) {}
+  constructor(
+    private readonly landService: LandService,
+    private readonly landDeals: LandDealsService,
+  ) {}
+
+  /** Land templates (D075): the parcel and its ledger entry in one step. Money moves, so managers only. */
+  @Post('deals/buy')
+  @UseGuards(RolesGuard)
+  @Roles(...RECORD_MANAGERS)
+  @AuditAction('land.deal.buy')
+  buy(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser, @Body() dto: BuyLandDto) {
+    return this.landDeals.buy(workspaceId, user.userId, dto);
+  }
+
+  @Post('deals/sell')
+  @UseGuards(RolesGuard)
+  @Roles(...RECORD_MANAGERS)
+  @AuditAction('land.deal.sell')
+  sell(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser, @Body() dto: SellLandDto) {
+    return this.landDeals.sell(workspaceId, user.userId, dto);
+  }
+
+  @Post('deals/lease')
+  @UseGuards(RolesGuard)
+  @Roles(...RECORD_MANAGERS)
+  @AuditAction('land.deal.lease')
+  lease(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser, @Body() dto: LeaseLandDto) {
+    return this.landDeals.lease(workspaceId, user.userId, dto);
+  }
 
   @Post()
   @UseGuards(RolesGuard)

@@ -31,6 +31,8 @@ import { StaffTasksModule } from './modules/staff-tasks/staff-tasks.module.js';
 import { FarmingTipsModule } from './modules/farming-tips/farming-tips.module.js';
 import { DashboardLayoutModule } from './modules/dashboard-layout/dashboard-layout.module.js';
 import { MilkRecordsModule } from './modules/milk-records/milk-records.module.js';
+import { FeedLogsModule } from './modules/feed-logs/feed-logs.module.js';
+import { PlatformModule } from './modules/platform/platform.module.js';
 import { CropsModule } from './modules/crops/crops.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { WeatherModule } from './modules/weather/weather.module.js';
@@ -67,6 +69,8 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
     FarmingTipsModule,
     DashboardLayoutModule,
     MilkRecordsModule,
+    FeedLogsModule,
+    PlatformModule,
     CropsModule,
     InventoryModule,
     WeatherModule,

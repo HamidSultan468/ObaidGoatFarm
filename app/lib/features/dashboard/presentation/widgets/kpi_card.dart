@@ -102,8 +102,9 @@ class KpiCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: SizedBox(width: 36, height: 36, child: imageFile == null ? iconTile : BrandImage(imageFile!, fallback: iconTile)),
               ),
-              const SizedBox(width: 10),
-              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: mutedColor, fontSize: 13, fontWeight: FontWeight.w600, height: 1.2))),
+              const SizedBox(width: 8),
+              // 12 px so a single long word such as "Agriculture" fits the half-width card instead of breaking mid-word on a 360 dp phone.
+              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: mutedColor, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2))),
             ],
           ),
           isLoading

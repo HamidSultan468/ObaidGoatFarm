@@ -9,6 +9,8 @@ import '../../../core/api/api_error.dart';
 import '../../../core/saved_reports/saved_reports.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
+import 'widgets/report_schedules_section.dart';
 
 /// Each entry is just a name + report type + the query params that were on
 /// screen — opening one re-runs the real, already role-gated report, never
@@ -37,48 +39,48 @@ class SavedReportsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final savedAsync = ref.watch(savedReportsProvider);
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(context.l10n.srTitle, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 4),
-          Text(context.l10n.srSubtitle, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 16),
-          Expanded(
-            child: savedAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.srLoadFailed), onRetry: () => ref.invalidate(savedReportsProvider), busy: savedAsync.isLoading),
-              data: (reports) {
-                if (reports.isEmpty) {
-                  return Center(child: Text(context.l10n.srEmpty));
-                }
-                return ListView.separated(
-                  itemCount: reports.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final report = reports[index];
-                    return ListTile(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        ChawliPageHeader(title: context.l10n.srTitle, subtitle: context.l10n.srSubtitle),
+        const SizedBox(height: 16),
+        savedAsync.when(
+          loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+          error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.srLoadFailed), onRetry: () => ref.invalidate(savedReportsProvider), busy: savedAsync.isLoading),
+          data: (reports) {
+            if (reports.isEmpty) {
+              return ChawliEmptyState(icon: Icons.bookmark_rounded, message: context.l10n.srEmpty);
+            }
+            return ChawliListPanel(
+              child: Column(
+                children: [
+                  for (var index = 0; index < reports.length; index++) ...[
+                    if (index > 0) const Divider(height: 1),
+                    ListTile(
                       leading: const Icon(Icons.bookmark_rounded),
-                      title: Text(report.name),
-                      subtitle: Text(context.l10n.srSubtitleRow(reportNameLabel(context.l10n, report.reportType), formatDateL10n(context.l10n.localeName, report.createdAt))),
-                      onTap: () => _open(context, ref, report),
+                      title: Text(reports[index].name),
+                      subtitle: Text(context.l10n.srSubtitleRow(reportNameLabel(context.l10n, reports[index].reportType), formatDateL10n(context.l10n.localeName, reports[index].createdAt))),
+                      onTap: () => _open(context, ref, reports[index]),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          TextButton(onPressed: () => _open(context, ref, report), child: Text(context.l10n.srOpen)),
-                          IconButton(tooltip: context.l10n.commonDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref, report)),
+                          TextButton(onPressed: () => _open(context, ref, reports[index]), child: Text(context.l10n.srOpen)),
+                          IconButton(tooltip: context.l10n.commonDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref, reports[index])),
                         ],
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        // Reports that make themselves (D077), and the files they made.
+        const ReportSchedulesSection(),
+        const SizedBox(height: 24),
+        const GeneratedFilesSection(),
+      ],
     );
   }
 }

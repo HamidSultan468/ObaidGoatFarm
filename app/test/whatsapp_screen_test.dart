@@ -29,7 +29,7 @@ Widget _app(Locale locale, FutureOr<WhatsAppHealth> Function() health) => Provid
 
 /// Phone width (360 dp) — overflow shows up as a test exception.
 void _phone(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.physicalSize = const Size(1080, 3600);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }
@@ -63,6 +63,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Not connected'), findsOneWidget);
     expect(find.text('Open WhatsApp settings'), findsOneWidget);
+  });
+
+  testWidgets('Urdu: the server\'s fixed check sentences are shown in Urdu, dynamic details as sent', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      _app(
+        const Locale('ur'),
+        () => _health('DISCONNECTED', [
+          ('CONFIG', 'FAIL', 'WhatsApp Business details have not been entered'),
+          ('MY_LINK', 'INFO', 'Your phone is not linked yet'),
+          ('GRAPH', 'FAIL', 'Graph API 500: upstream error'),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('WhatsApp Business details have not been entered'), findsNothing);
+    expect(find.text('Your phone is not linked yet'), findsNothing);
+    expect(find.text('واٹس ایپ بزنس کی تفصیلات ابھی درج نہیں کی گئیں'), findsOneWidget);
+    expect(find.text('آپ کا فون ابھی منسلک نہیں'), findsOneWidget);
+    expect(find.text('Graph API 500: upstream error'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('checking state while the server answers', (tester) async {

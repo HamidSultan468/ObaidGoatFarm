@@ -1,37 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../api/secure_storage_provider.dart';
+import '../layout/tab_layout.dart' show readSavedSetting, saveSetting;
 
 const _storageKey = 'locale';
+const startInEnglishStorageKey = 'start_in_english';
 
-/// Null means "follow the system locale" (resolved against supportedLocales
-/// by Flutter itself). A non-null value is an explicit user choice made in
-/// Settings, which overrides the system default for this app only.
-/// Persisted (see [_storageKey]) so it survives a reload in the same
-/// browser profile — a fresh incognito window or a different profile still
-/// starts from the system default, since that storage is never shared
-/// across browser profiles by design.
-final localeProvider = NotifierProvider<LocaleController, Locale?>(LocaleController.new);
+/// English is the base / home language of the app.
+const baseLocale = Locale('en');
 
-class LocaleController extends Notifier<Locale?> {
+/// The interface language. The app always opens in English (the base
+/// language) unless the user turned off "Start in English" in Settings ->
+/// Language, in which case the language chosen last time is restored. The
+/// device language is never used on its own, so a phone set to another
+/// language still opens in English.
+final localeProvider = NotifierProvider<LocaleController, Locale>(LocaleController.new);
+
+class LocaleController extends Notifier<Locale> {
   @override
-  Locale? build() {
+  Locale build() {
     _loadSaved();
-    return null;
+    return baseLocale;
   }
 
   Future<void> _loadSaved() async {
-    final saved = await ref.read(secureStorageProvider).read(_storageKey);
-    if (saved != null && saved.isNotEmpty) state = Locale(saved);
+    if (await readSavedSetting(ref, startInEnglishStorageKey) != '0') return;
+    final saved = await readSavedSetting(ref, _storageKey);
+    if ((saved == 'en' || saved == 'ur') && ref.mounted) state = Locale(saved!);
   }
 
-  void setLocale(Locale? locale) {
+  void setLocale(Locale locale) {
     state = locale;
-    final storage = ref.read(secureStorageProvider);
-    if (locale == null) {
-      storage.delete(_storageKey);
-    } else {
-      storage.write(_storageKey, locale.languageCode);
-    }
+    saveSetting(ref, _storageKey, locale.languageCode);
+  }
+}
+
+/// Settings -> Language -> "Start in English" (on by default).
+final startInEnglishProvider = NotifierProvider<StartInEnglishController, bool>(StartInEnglishController.new);
+
+class StartInEnglishController extends Notifier<bool> {
+  @override
+  bool build() {
+    _load();
+    return true;
+  }
+
+  Future<void> _load() async {
+    final saved = await readSavedSetting(ref, startInEnglishStorageKey);
+    if (ref.mounted) state = saved != '0';
+  }
+
+  void set(bool value) {
+    state = value;
+    saveSetting(ref, startInEnglishStorageKey, value ? '1' : '0');
   }
 }

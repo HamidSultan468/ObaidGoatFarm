@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/accounting/accounting_controller.dart' show requireWorkspaceIdFromWidget;
 import '../../../core/analytics/analytics_controller.dart';
@@ -15,6 +16,8 @@ import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/monthly_trend_chart.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
+import 'widgets/report_extras.dart';
 
 const _exportFormats = ['csv', 'xlsx', 'pdf'];
 const _exportMimeTypes = {
@@ -72,34 +75,42 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       });
     });
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.rpScreenTitle, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
-          Expanded(
-            child: availableAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.rpListFailed), onRetry: () => ref.invalidate(availableReportsProvider), busy: availableAsync.isLoading),
-              data: (available) {
-                if (available.isEmpty) {
-                  return Center(child: Text(context.l10n.rpNoneAvailable));
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _FilterBar(available: available, selection: selection, exportingFormat: _exportingFormat, onExport: _export),
-                    const SizedBox(height: 16),
-                    Expanded(child: _ReportBody(reportId: selection.report)),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+    final header = ChawliPageHeader(
+      title: context.l10n.rpScreenTitle,
+      actions: [
+        OutlinedButton.icon(
+          onPressed: () => context.go('/saved-reports'),
+          icon: const Icon(Icons.event_repeat_rounded),
+          label: Text(context.l10n.raSavedReportsLink),
+        ),
+      ],
+    );
+
+    // One scrolling page: header, filters and the report, so a phone never
+    // runs out of room (D077 added buttons above the report).
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        header,
+        const SizedBox(height: 16),
+        availableAsync.when(
+          loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+          error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.rpListFailed), onRetry: () => ref.invalidate(availableReportsProvider), busy: availableAsync.isLoading),
+          data: (available) {
+            if (available.isEmpty) {
+              return ChawliEmptyState(icon: Icons.insights_rounded, message: context.l10n.rpNoneAvailable);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _FilterBar(available: available, selection: selection, exportingFormat: _exportingFormat, onExport: _export),
+                const SizedBox(height: 16),
+                _ReportBody(reportId: selection.report),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -178,8 +189,18 @@ class _FilterBar extends ConsumerWidget {
               icon: const Icon(Icons.bookmark_add_outlined, size: 18),
               label: Text(context.l10n.rpSaveThis),
             ),
+            OutlinedButton.icon(
+              onPressed: () {
+                final document = ref.read(reportResultProvider).value?.document;
+                if (document == null) return;
+                showDialog<void>(context: context, builder: (_) => SaveExportTemplateDialog(selection: selection, document: document));
+              },
+              icon: const Icon(Icons.playlist_add_check_rounded, size: 18),
+              label: Text(context.l10n.raSaveTemplate),
+            ),
           ],
         ),
+        const ExportTemplatesBar(),
       ],
     );
     });
@@ -195,15 +216,18 @@ class _ReportBody extends ConsumerWidget {
     final resultAsync = ref.watch(reportResultProvider);
 
     return resultAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
       error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.rpLoadFailed), onRetry: () => ref.invalidate(reportResultProvider), busy: resultAsync.isLoading),
       data: (result) {
         final trend = reportId == 'financial-summary' ? result.data['trend'] as List<dynamic>? : null;
-        return ListView(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(reportPeriodLabel(context.l10n, result.document.period), style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 16),
             if (trend != null && trend.isNotEmpty) ...[_TrendChart(trend: trend.cast<Map<String, dynamic>>()), const SizedBox(height: 16)],
+            // Every other report has its own chart too (D077), from the same rows as its tables.
+            if (reportId != 'financial-summary') ReportChartCard(chart: result.chart),
             for (final section in result.document.sections) _ReportSectionCard(section: section),
           ],
         );
@@ -225,7 +249,7 @@ class _ReportSectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(reportText(context.l10n, section.title), style: Theme.of(context).textTheme.titleMedium),
+            Text(reportText(context.l10n, section.title), style: chawliSectionTitleStyle(Theme.of(context))),
             const SizedBox(height: 12),
             if (section.rows.isEmpty && section.totals == null)
               Text(context.l10n.rpNoDataPeriod)
@@ -269,14 +293,16 @@ class _TrendChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            // Title on its own line, legend wraps below it: never overflows
+            // on a phone or with longer Urdu labels.
+            Text(context.l10n.rpMonthlyTrend, style: chawliSectionTitleStyle(Theme.of(context))),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
               children: [
-                Text(context.l10n.rpMonthlyTrend, style: Theme.of(context).textTheme.titleMedium),
-                const Spacer(),
                 TrendLegend(color: brand.income, label: context.l10n.rpIncome),
-                const SizedBox(width: 12),
                 TrendLegend(color: brand.expense, label: context.l10n.rpExpenses),
-                const SizedBox(width: 12),
                 TrendLegend(color: brand.profit, label: context.l10n.rpNet),
               ],
             ),

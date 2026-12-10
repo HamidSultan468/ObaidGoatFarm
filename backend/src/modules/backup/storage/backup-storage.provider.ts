@@ -4,12 +4,13 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 
 /**
- * Where encrypted backup files live. Files are already encrypted before a
- * provider ever sees them, so a provider never needs to be trusted with
- * plaintext. Cloud adapters (Google Drive, OneDrive, Dropbox, S3) implement
- * this same interface once their OAuth apps/credentials exist.
+ * The PRIMARY store: where the server keeps its own copy of every encrypted
+ * backup. Files are already encrypted before a store ever sees them. Extra
+ * copies on Google Drive, Dropbox, OneDrive, S3/R2, a NAS, FTP/SFTP or a
+ * folder go through the richer `BackupStorageProvider` interface in
+ * `../destinations/provider.types.ts` (see BACKUP_STORAGE.md).
  */
-export interface BackupStorageProvider {
+export interface BackupBlobStore {
   readonly id: string;
   put(key: string, content: Buffer): Promise<void>;
   get(key: string): Promise<Buffer>;
@@ -20,7 +21,7 @@ export const BACKUP_STORAGE_PROVIDER = Symbol('BACKUP_STORAGE_PROVIDER');
 
 /** Local disk under STORAGE_DIR/backups. */
 @Injectable()
-export class LocalDiskBackupProvider implements BackupStorageProvider {
+export class LocalDiskBackupProvider implements BackupBlobStore {
   readonly id = 'LOCAL';
   private readonly root: string;
 

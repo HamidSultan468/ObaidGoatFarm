@@ -7,6 +7,7 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { BrandingService, type BrandingFile } from './branding.service.js';
 import { MAX_BRANDING_BYTES, SetMonogramDto } from './dto/branding.dto.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 /** Only the owner and admins may change how the workspace looks; every member sees it. */
 const BRANDING_EDITORS = ['OWNER', 'ADMIN'] as const;
@@ -20,6 +21,8 @@ export class BrandingController {
   overview(@Param('workspaceId') workspaceId: string) {
     return this.branding.overview(workspaceId);
   }
+
+  @Feature('SETTINGS')
 
   @Put('monogram')
   @UseGuards(RolesGuard)
@@ -42,6 +45,7 @@ export class BrandingController {
   }
 
   /** multipart/form-data with a `file` field. */
+  @Feature('SETTINGS')
   @Post(':slot')
   @UseGuards(RolesGuard)
   @Roles(...BRANDING_EDITORS)
@@ -50,6 +54,8 @@ export class BrandingController {
   upload(@Param('workspaceId') workspaceId: string, @Param('slot') slot: string, @UploadedFile() file?: BrandingFile) {
     return this.branding.upload(workspaceId, slot, file);
   }
+
+  @Feature('SETTINGS')
 
   @Delete(':slot')
   @UseGuards(RolesGuard)

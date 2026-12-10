@@ -12,6 +12,8 @@ import '../../../core/widgets/form_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
+import '../../../core/widgets/chawli_3d.dart';
 
 /// A customer/supplier's own page: contact details plus delivery tracking
 /// (order date, expected delivery date, Pending/Delivered/Late).
@@ -44,9 +46,7 @@ class ContactDetailScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                IconButton(tooltip: context.l10n.commonBack, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.go('/contacts')),
-                const SizedBox(width: 8),
-                Expanded(child: Text(contact.name, style: Theme.of(context).textTheme.headlineSmall)),
+                Expanded(child: GoldText(contact.name, style: chawliPageTitleStyle(Theme.of(context)), maxLines: 2)),
                 Chip(label: Text(enumLabel(context.l10n, contact.type))),
                 IconButton(
                   tooltip: context.l10n.commonDelete,
@@ -139,7 +139,7 @@ class _DeliveriesCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(context.l10n.ctDeliveryTracking, style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(context.l10n.ctDeliveryTracking, style: chawliSectionTitleStyle(Theme.of(context)))),
                 TextButton.icon(
                   onPressed: () => showDialog<bool>(context: context, builder: (_) => _AddDeliveryDialog(contactId: contact.id)),
                   icon: const Icon(Icons.add_rounded),

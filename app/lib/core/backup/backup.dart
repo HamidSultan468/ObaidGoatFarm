@@ -17,6 +17,8 @@ class BackupItem {
     this.counts,
     this.error,
     this.completedAt,
+    this.copies = const [],
+    this.destinationOutcomes = const [],
   });
 
   final String id;
@@ -28,7 +30,15 @@ class BackupItem {
   final DateTime startedAt;
   final DateTime? completedAt;
 
+  /// Where this backup has been copied (from the backup list).
+  final List<BackupCopy> copies;
+
+  /// What happened to each destination right after this backup was made (only in the "backup now" answer).
+  final List<BackupDestinationOutcome> destinationOutcomes;
+
   bool get isCompleted => status == 'COMPLETED';
+  int get copiesOk => copies.where((c) => c.status == 'UPLOADED').length;
+  int get copiesFailed => copies.where((c) => c.status == 'FAILED').length;
 
   /// `12 animals · 48 transactions · 3 documents`.
   String get summary {
@@ -51,6 +61,41 @@ class BackupItem {
     error: json['error'] as String?,
     startedAt: DateTime.parse(json['startedAt'] as String),
     completedAt: json['completedAt'] == null ? null : DateTime.parse(json['completedAt'] as String),
+    copies: (json['copies'] as List? ?? const []).map((c) => BackupCopy.fromJson(c as Map<String, dynamic>)).toList(),
+    destinationOutcomes: (json['destinations'] as List? ?? const []).map((c) => BackupDestinationOutcome.fromJson(c as Map<String, dynamic>)).toList(),
+  );
+}
+
+/// One copy of a backup at a destination.
+class BackupCopy {
+  const BackupCopy({required this.destinationId, required this.providerId, required this.status, this.error});
+  final String destinationId;
+  final String providerId;
+
+  /// UPLOADED | FAILED
+  final String status;
+  final String? error;
+
+  factory BackupCopy.fromJson(Map<String, dynamic> json) => BackupCopy(
+    destinationId: json['destinationId'] as String,
+    providerId: json['providerId'] as String,
+    status: json['status'] as String,
+    error: json['error'] as String?,
+  );
+}
+
+class BackupDestinationOutcome {
+  const BackupDestinationOutcome({required this.destinationId, required this.label, required this.ok, this.error});
+  final String destinationId;
+  final String label;
+  final bool ok;
+  final String? error;
+
+  factory BackupDestinationOutcome.fromJson(Map<String, dynamic> json) => BackupDestinationOutcome(
+    destinationId: json['destinationId'] as String,
+    label: json['label'] as String? ?? '',
+    ok: json['ok'] as bool,
+    error: json['error'] as String?,
   );
 }
 

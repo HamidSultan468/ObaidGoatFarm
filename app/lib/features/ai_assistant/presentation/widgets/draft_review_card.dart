@@ -160,7 +160,7 @@ class _DraftReviewCardState extends ConsumerState<DraftReviewCard> {
               for (final w in (activeLanguageCode == 'en' ? d.warnings : [context.l10n.drCheckValues]))
                 Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: ChawliColors.warn),
+                    Icon(Icons.info_outline_rounded, size: 16, color: ChawliColors.warn),
                     const SizedBox(width: 6),
                     Expanded(child: Text(w, style: Theme.of(context).textTheme.bodySmall)),
                   ],

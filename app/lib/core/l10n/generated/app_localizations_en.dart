@@ -1284,6 +1284,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ntBackupCopyFailedTitle => 'Backup copy failed';
+
+  @override
+  String ntBackupCopyFailedBody(int failed, int total) {
+    return 'Not copied to $failed of $total places';
+  }
+
+  @override
   String get ntBackupRestoredTitle => 'Backup restored';
 
   @override
@@ -1819,7 +1827,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adSexField => 'Sex *';
 
   @override
-  String get adBreedField => 'Breed (e.g. Beetal, Teddy)';
+  String get adBreedField => 'Breed';
+
+  @override
+  String get adBreedHint => 'e.g. Beetal, Teddy';
 
   @override
   String get adDobField => 'Date of birth';
@@ -2216,7 +2227,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lnAddFallback => 'Could not add the land record.';
 
   @override
-  String get lnNameField => 'Name *  (e.g. North field)';
+  String get lnNameField => 'Name *';
+
+  @override
+  String get lnNameHint => 'e.g. North field';
 
   @override
   String get lnAreaField => 'Area *';
@@ -2241,7 +2255,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lnOwnerField => 'Owner name (as on record)';
 
   @override
-  String get lnUseField => 'Land use (e.g. wheat, fodder, orchard)';
+  String get lnUseField => 'Land use';
+
+  @override
+  String get lnUseHint => 'e.g. wheat, fodder, orchard';
 
   @override
   String get lnLandlord => 'Landlord (contact)';
@@ -2434,7 +2451,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crNeedArea => 'Enter the planted area';
 
   @override
-  String get crNameField => 'Crop name (e.g. Wheat)';
+  String get crNameField => 'Crop name';
+
+  @override
+  String get crNameHint => 'e.g. Wheat';
 
   @override
   String get crAreaField => 'Area';
@@ -2521,7 +2541,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ivQuantityField => 'Quantity';
 
   @override
-  String get ivUnitField => 'Unit (e.g. kg, bags)';
+  String get ivUnitField => 'Unit';
+
+  @override
+  String get ivUnitHint => 'e.g. kg, bags';
 
   @override
   String get ivThresholdField => 'Low stock threshold';
@@ -2627,7 +2650,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acCreateFailed => 'Could not create the account.';
 
   @override
-  String get acCodeField => 'Code (e.g. 1050)';
+  String get acCodeField => 'Code';
+
+  @override
+  String get acCodeHint => 'e.g. 1050';
 
   @override
   String get acTypeField => 'Type';
@@ -2784,7 +2810,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acAddTemplateTitle => 'Add recurring template';
 
   @override
-  String get acTemplateName => 'Name (e.g. \"Monthly rent\")';
+  String get acTemplateName => 'Name';
+
+  @override
+  String get acTemplateNameHint => 'e.g. \"Monthly rent\"';
 
   @override
   String get acFromAccount => 'From account';
@@ -4151,7 +4180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seBkManual =>
-      'Manual Cloud Backup: there is no direct Google Drive/OneDrive login yet — download or share the backup file yourself, straight to Drive, WhatsApp or email.';
+      'Tip: add Google Drive, Dropbox, OneDrive, a NAS or a folder under “Backup destinations” to copy every backup there automatically. You can still download or share a backup file yourself.';
 
   @override
   String get seBkStatusFailed => 'Could not load backup status.';
@@ -5324,6 +5353,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waCheckVoice => 'Voice notes';
 
   @override
+  String get waDetailConfigMissing =>
+      'WhatsApp Business details have not been entered';
+
+  @override
+  String get waDetailDisabled => 'Turned off in Settings';
+
+  @override
+  String get waDetailNoWebhook => 'No message has reached the webhook yet';
+
+  @override
+  String get waDetailNoReplies => 'No replies sent yet';
+
+  @override
+  String get waDetailReplyFailed => 'Last reply failed';
+
+  @override
+  String get waDetailNoAi =>
+      'No AI provider: messages that record something cannot become drafts';
+
+  @override
+  String get waDetailNotLinked => 'Your phone is not linked yet';
+
+  @override
+  String get waDetailVoiceOff =>
+      'Voice notes are off (no speech-to-text key on the server)';
+
+  @override
   String get waOwnerOnly =>
       'Only the owner or an admin can check the connection.';
 
@@ -5387,4 +5443,2310 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waTry => 'Try:';
+
+  @override
+  String get tierSuperAdmin => 'Super Admin';
+
+  @override
+  String get tierAdmin => 'Admin';
+
+  @override
+  String get tierManagerialStaff => 'Managerial Staff';
+
+  @override
+  String get tierClient => 'Client';
+
+  @override
+  String get tierSuperAdminDesc =>
+      'Full access to the whole system: every workspace, all users and roles, feature switches and the Super Admin Panel.';
+
+  @override
+  String get tierAdminDesc =>
+      'Runs the workspace: people and their roles, settings, backups and the Admin Panel.';
+
+  @override
+  String get tierManagerialStaffDesc =>
+      'Manages the farm work they are allowed: records, animals, crops, accounts and tasks.';
+
+  @override
+  String get tierClientDesc =>
+      'A view-only account: sees the workspace\'s information but cannot manage people or settings.';
+
+  @override
+  String tierSignedInAs(String tier) {
+    return 'Signed in as $tier';
+  }
+
+  @override
+  String get navAdminPanel => 'Admin Panel';
+
+  @override
+  String get navSuperAdminPanel => 'Super Admin Panel';
+
+  @override
+  String get amSecWorkspaces =>
+      'Every workspace: turn on or off, feature switches';
+
+  @override
+  String get amSecWorkspacesRead => 'Every workspace and its size';
+
+  @override
+  String get amSecUsers =>
+      'All accounts: platform role, on or off, reset codes';
+
+  @override
+  String get amSecUsersRead => 'All accounts and their workspaces';
+
+  @override
+  String get amSecLogs => 'Important actions, newest first';
+
+  @override
+  String get amPlatformOverview => 'Platform overview';
+
+  @override
+  String get amReadOnlyNote =>
+      'View only: changes here are made by the Super Admin.';
+
+  @override
+  String get amStatusActive => 'Active';
+
+  @override
+  String get amStatusInactive => 'Inactive';
+
+  @override
+  String get amChangePlatformRole => 'Change platform role';
+
+  @override
+  String apSubtitle(String workspace) {
+    return 'People and account tiers of $workspace';
+  }
+
+  @override
+  String get apYourAccess => 'Your access';
+
+  @override
+  String get apTier => 'Account tier';
+
+  @override
+  String get apWorkspaceRole => 'Workspace role';
+
+  @override
+  String get apTiers => 'The four account tiers';
+
+  @override
+  String get apTiersHelp =>
+      'What each tier may do. The number is how many people of this workspace are in it.';
+
+  @override
+  String get apPeople => 'People by tier';
+
+  @override
+  String get apPeopleHelpManage =>
+      'Change a person\'s role to move them to another tier. Owners and your own role cannot be changed here.';
+
+  @override
+  String get apPeopleHelpView =>
+      'Only the workspace\'s owner or admins can change roles.';
+
+  @override
+  String get apNoMembers => 'No people in this workspace yet.';
+
+  @override
+  String get apPlatform => 'Platform';
+
+  @override
+  String get apPlatformSuperHelp =>
+      'Workspaces, users, platform roles and feature switches of the whole system.';
+
+  @override
+  String get apPlatformAdminHelp =>
+      'See every workspace and account. Changes are made by the Super Admin.';
+
+  @override
+  String get sxGroupYou => 'You';
+
+  @override
+  String get sxGroupLook => 'Look';
+
+  @override
+  String get sxGroupLayout => 'Layout';
+
+  @override
+  String get sxGroupWorkspace => 'Workspace and security';
+
+  @override
+  String get sxGroupAdmin => 'Administration';
+
+  @override
+  String get sxLanguages => 'Languages';
+
+  @override
+  String get sxStartup => 'Startup and home';
+
+  @override
+  String get sxThemes => 'Themes';
+
+  @override
+  String get sxDayNight => 'Day / Night';
+
+  @override
+  String get sxDesigns => 'Designs';
+
+  @override
+  String get sxDashboard => 'Dashboard customization';
+
+  @override
+  String get sxTouchMove => 'Touch to move tabs';
+
+  @override
+  String get sxAccountSub => 'Name, e-mail, password and your account tier';
+
+  @override
+  String get sxLanguagesSub => 'English or Urdu; English is the base language';
+
+  @override
+  String get sxStartupSub => 'Opens on Home in English, no tab preselected';
+
+  @override
+  String get sxThemesSub => 'Leather colour of the whole app';
+
+  @override
+  String get sxDayNightSub => 'Dark leather or light parchment';
+
+  @override
+  String get sxDesignsSub => '3D depth, leather texture, reset';
+
+  @override
+  String get sxFontsSub => 'Typeface and text size';
+
+  @override
+  String get sxDashboardSub => 'Tile size, order, font and colour';
+
+  @override
+  String get sxTouchMoveSub => 'Rearrange tabs with a long press';
+
+  @override
+  String get sxMenuSub => 'Order of the side menu, hide pages';
+
+  @override
+  String get sxBrandingSub => 'Logo and pictures';
+
+  @override
+  String get sxNotificationsSub => 'Alerts, reminders, WhatsApp';
+
+  @override
+  String get sxWorkspaceSub => 'Backup, AI and farming tips';
+
+  @override
+  String get sxSecuritySub => 'Two-step sign-in and active sessions';
+
+  @override
+  String get sxAdminPanelSub => 'People and account tiers of this workspace';
+
+  @override
+  String get sxSuperAdminPanelSub =>
+      'Workspaces, users, roles and feature switches';
+
+  @override
+  String get sxLanguagesHelp => 'The app changes language at once.';
+
+  @override
+  String get sxBaseLanguage => 'Base language';
+
+  @override
+  String get sxEnglishName => 'English';
+
+  @override
+  String get sxStartInEnglish => 'Start in English';
+
+  @override
+  String get sxStartInEnglishHelp =>
+      'Always open the app in English, the base language. Turn off to keep the language you used last.';
+
+  @override
+  String get sxStartupHelp => 'How the app opens.';
+
+  @override
+  String get sxOpensOn => 'Opens on';
+
+  @override
+  String get sxStartLanguage => 'Language at start';
+
+  @override
+  String get sxLastUsedLanguage => 'The language used last';
+
+  @override
+  String get sxPreselectedTab => 'Selected tab at start';
+
+  @override
+  String get sxNone => 'None';
+
+  @override
+  String get sxSwitchToEnglish => 'Switch to English now';
+
+  @override
+  String get sxThemesHelp =>
+      'Every theme keeps the 3D leather and metallic gold design; only the leather tone changes.';
+
+  @override
+  String get sxThemeEmerald => 'Emerald leather';
+
+  @override
+  String get sxThemeOnyx => 'Onyx leather';
+
+  @override
+  String get sxThemeWalnut => 'Walnut leather';
+
+  @override
+  String get sxThemeEmeraldHelp =>
+      'Dark green-black leather, the approved design';
+
+  @override
+  String get sxThemeOnyxHelp => 'Deep black leather';
+
+  @override
+  String get sxThemeWalnutHelp => 'Warm brown leather';
+
+  @override
+  String get sxDayNightHelp => 'Applies to every screen at once.';
+
+  @override
+  String get sxNight => 'Night';
+
+  @override
+  String get sxNightHelp => 'Dark leather, the approved design';
+
+  @override
+  String get sxDay => 'Day';
+
+  @override
+  String get sxDayHelp => 'Light parchment leather with darker gold';
+
+  @override
+  String get sxDepth => '3D depth';
+
+  @override
+  String get sxDepthHelp => 'How raised the cards, buttons and icons look.';
+
+  @override
+  String get sxDepthRelief => 'Full relief';
+
+  @override
+  String get sxDepthReliefHelp =>
+      'Raised edges, gloss and shadows (the approved design)';
+
+  @override
+  String get sxDepthSoft => 'Soft';
+
+  @override
+  String get sxDepthSoftHelp => 'Lighter relief and softer shadows';
+
+  @override
+  String get sxDepthFlat => 'Flat';
+
+  @override
+  String get sxDepthFlatHelp => 'No relief, gloss or shadows';
+
+  @override
+  String get sxTexture => 'Leather texture';
+
+  @override
+  String get sxTextureHelp => 'The leather grain behind every screen';
+
+  @override
+  String get sxResetLook => 'Reset to the approved design';
+
+  @override
+  String get sxResetLookHelp =>
+      'Emerald leather, Night, full relief, leather texture and the Poppins font.';
+
+  @override
+  String get sxTypeface => 'Typeface';
+
+  @override
+  String get sxTypefaceHelp =>
+      'The letters of the whole app. Urdu always uses the phone\'s Urdu font, so it never breaks.';
+
+  @override
+  String get sxFontPoppins => 'Poppins (default)';
+
+  @override
+  String get sxFontPlayfair => 'Playfair Display (serif)';
+
+  @override
+  String get sxFontSystem => 'System (Roboto)';
+
+  @override
+  String get sxTouchMoveHelp =>
+      'When on, long-press a tab in the bottom bar or a Home tile, then drop it on another to swap places.';
+
+  @override
+  String get sxTouchMoveOn => 'On: long-press a tab to move it';
+
+  @override
+  String get sxTouchMoveOff => 'Off: tabs stay where they are';
+
+  @override
+  String get sxBottomTabs => 'Bottom bar tabs';
+
+  @override
+  String get sxBottomTabsHelp =>
+      'Drag a tab by its handle to change the order.';
+
+  @override
+  String get sxBottomTabsLocked =>
+      'Turn on Touch to move tabs to change the order.';
+
+  @override
+  String get sxDragToMove => 'Drag to move';
+
+  @override
+  String get sxResetTabOrder => 'Reset tab order';
+
+  @override
+  String get sxHomeTiles => 'Home tiles';
+
+  @override
+  String get sxHomeTilesHelp =>
+      'Drag a tile by its handle to change the order. Choose each tile\'s size and colour.';
+
+  @override
+  String get sxSizeSmall => 'Small';
+
+  @override
+  String get sxSizeMedium => 'Medium';
+
+  @override
+  String get sxSizeLarge => 'Large';
+
+  @override
+  String get sxAccentGold => 'Gold';
+
+  @override
+  String get sxAccentSilver => 'Silver';
+
+  @override
+  String get sxAccentCopper => 'Copper';
+
+  @override
+  String get sxAccentEmerald => 'Emerald';
+
+  @override
+  String get sxTileLettering => 'Tile lettering';
+
+  @override
+  String get sxTileLetteringHelp => 'Font and size of the tile names on Home.';
+
+  @override
+  String get sxTileFontReference => 'Reference (condensed)';
+
+  @override
+  String get sxOpenHome => 'Open Home';
+
+  @override
+  String get sxResetDashboard => 'Reset dashboard';
+
+  @override
+  String get sxLeatherColour => 'Leather colour';
+
+  @override
+  String get sxLightOrDark => 'Light or dark';
+
+  @override
+  String get sxAppLanguage => 'App language';
+
+  @override
+  String get sxWhenAppOpens => 'When the app opens';
+
+  @override
+  String get sxRearrangeByTouch => 'Rearrange by touch';
+
+  @override
+  String get navHistoryBack => 'Back';
+
+  @override
+  String get navHistoryForward => 'Forward';
+
+  @override
+  String get flTitle => 'Feed log';
+
+  @override
+  String get flSubtitle => 'What each goat or group ate, and how much';
+
+  @override
+  String get flAdd => 'Add feeding';
+
+  @override
+  String get flEditTitle => 'Edit feeding';
+
+  @override
+  String get flRangeToday => 'Today';
+
+  @override
+  String get flRange7 => '7 days';
+
+  @override
+  String get flRange30 => '30 days';
+
+  @override
+  String get flRangeAll => 'All';
+
+  @override
+  String get flAllGoats => 'All goats and groups';
+
+  @override
+  String get flByDay => 'Per day';
+
+  @override
+  String get flByWeek => 'Per week';
+
+  @override
+  String get flTotalInRange => 'Total in this period';
+
+  @override
+  String flKg(String qty) {
+    return '$qty kg';
+  }
+
+  @override
+  String flEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get flEmpty => 'No feedings recorded for this filter yet.';
+
+  @override
+  String get flLoadFailed => 'Could not load the feed log.';
+
+  @override
+  String get flTargetGoat => 'One goat';
+
+  @override
+  String get flTargetGroup => 'Group';
+
+  @override
+  String get flGoatField => 'Goat';
+
+  @override
+  String get flGroupField => 'Group name';
+
+  @override
+  String get flGroupHint => 'e.g. Kids pen';
+
+  @override
+  String get flFeedType => 'Feed type';
+
+  @override
+  String get flFeedTypeHint => 'e.g. Wanda';
+
+  @override
+  String get flQuantity => 'Quantity (kg)';
+
+  @override
+  String get flGivenBy => 'Given by';
+
+  @override
+  String get flNotes => 'Notes (optional)';
+
+  @override
+  String get flNeedGoat => 'Choose a goat.';
+
+  @override
+  String get flNeedGroup => 'Write the group name.';
+
+  @override
+  String get flNeedFeed => 'Write the feed type.';
+
+  @override
+  String get flNeedQty => 'Write a quantity like 2.5 (kg, up to 2 decimals).';
+
+  @override
+  String get flNeedGivenBy => 'Write who gave the feed.';
+
+  @override
+  String get flDeleteTitle => 'Delete this feeding?';
+
+  @override
+  String flDeleteBody(String qty, String feed, String date) {
+    return '$qty kg of $feed on $date will be removed.';
+  }
+
+  @override
+  String get flDeleteFailed => 'Could not delete the feeding.';
+
+  @override
+  String get flSaveFailed => 'Could not save the feeding.';
+
+  @override
+  String flRowSubtitle(String target, String date, String name) {
+    return '$target · $date · given by $name';
+  }
+
+  @override
+  String get ldTemplates => 'Templates';
+
+  @override
+  String get ldChooseTitle => 'Land templates';
+
+  @override
+  String get ldBuy => 'Buy land';
+
+  @override
+  String get ldBuySub => 'New parcel, price, seller and payment';
+
+  @override
+  String get ldSell => 'Sell land';
+
+  @override
+  String get ldSellSub =>
+      'Sell one of your parcels; the gain or loss is booked';
+
+  @override
+  String get ldLease => 'Lease land';
+
+  @override
+  String get ldLeaseSub => 'Give your land on lease, or take land on lease';
+
+  @override
+  String get ldPrice => 'Price (Rs.)';
+
+  @override
+  String get ldRent => 'Rent for the period (Rs.)';
+
+  @override
+  String get ldSeller => 'Seller name';
+
+  @override
+  String get ldBuyer => 'Buyer name';
+
+  @override
+  String get ldLessee => 'Lessee name (who takes the land)';
+
+  @override
+  String get ldLessor => 'Owner name (who gives the land)';
+
+  @override
+  String get ldPaymentAccount => 'Paid through (cash or bank)';
+
+  @override
+  String get ldReceivedAccount => 'Received in (cash or bank)';
+
+  @override
+  String get ldPaidNow => 'Paid now (Rs., optional)';
+
+  @override
+  String get ldReceivedNow => 'Received now (Rs., optional)';
+
+  @override
+  String get ldPaidNowHint => 'Empty = the full amount';
+
+  @override
+  String get ldDocNumber => 'Registry / agreement no. (optional)';
+
+  @override
+  String get ldParcel => 'Parcel';
+
+  @override
+  String get ldNewLand => 'New land (not in the list)';
+
+  @override
+  String get ldLeaseOut => 'Give on lease';
+
+  @override
+  String get ldLeaseIn => 'Take on lease';
+
+  @override
+  String get ldStart => 'Lease starts';
+
+  @override
+  String get ldEnd => 'Lease ends';
+
+  @override
+  String get ldTerms => 'Terms (optional)';
+
+  @override
+  String get ldDocuments => 'Documents';
+
+  @override
+  String get ldAddDocument => 'Add document';
+
+  @override
+  String get ldNoDocuments =>
+      'No documents yet: add a photo or PDF of the fard, registry or agreement.';
+
+  @override
+  String get ldNeedName => 'Write the land name.';
+
+  @override
+  String get ldNeedKhasra => 'Write the khasra number.';
+
+  @override
+  String get ldNeedArea => 'Write the area, e.g. 8.';
+
+  @override
+  String get ldNeedPrice => 'Write the amount, e.g. 250000.';
+
+  @override
+  String get ldNeedParty => 'Write the other party\'s name.';
+
+  @override
+  String get ldNeedAccount => 'Choose a cash or bank account.';
+
+  @override
+  String get ldNeedParcel => 'Choose the parcel.';
+
+  @override
+  String get ldPaidTooMuch =>
+      'The amount paid now cannot be more than the total.';
+
+  @override
+  String get ldEndBeforeStart => 'The lease cannot end before it starts.';
+
+  @override
+  String get ldSaved => 'Saved, and the ledger entry is posted.';
+
+  @override
+  String get ldSavedPending => 'Saved; the ledger entry waits for approval.';
+
+  @override
+  String get ldSaveFailed => 'Could not save the land deal.';
+
+  @override
+  String ldDocUploadFailed(String count) {
+    return 'Saved, but $count document(s) could not be uploaded. Add them on the parcel page.';
+  }
+
+  @override
+  String get ldNoOwnedParcels =>
+      'You have no active land of your own to sell or lease out.';
+
+  @override
+  String get ldKhasra => 'Khasra no.';
+
+  @override
+  String get ldLandName => 'Land name';
+
+  @override
+  String get rcAutoNote =>
+      'Each one posts by itself on its due date. Run now posts the next one at once.';
+
+  @override
+  String get rcRecentRuns => 'Recent runs';
+
+  @override
+  String get rcAuto => 'Auto';
+
+  @override
+  String get rcManual => 'Manual';
+
+  @override
+  String rcRunRow(String name, String date) {
+    return '$name · due $date';
+  }
+
+  @override
+  String get rcNoRuns =>
+      'No runs yet. The first one appears here on its due date.';
+
+  @override
+  String get raNoChart => 'Nothing to draw for this period.';
+
+  @override
+  String get raSaveTemplate => 'Save as export template';
+
+  @override
+  String get raTemplates => 'Export templates (one tap)';
+
+  @override
+  String get raTemplateName => 'Template name';
+
+  @override
+  String get raColumns => 'Columns';
+
+  @override
+  String get raAllColumnsHint =>
+      'Tick the columns to keep. None ticked = every column.';
+
+  @override
+  String get raRange => 'Date range';
+
+  @override
+  String get raRangeToday => 'Today';
+
+  @override
+  String get raRange7 => 'Last 7 days';
+
+  @override
+  String get raRange30 => 'Last 30 days';
+
+  @override
+  String get raRangeThisMonth => 'This month';
+
+  @override
+  String get raRangeLastMonth => 'Last month';
+
+  @override
+  String get raRangeThisYear => 'This year';
+
+  @override
+  String get raRangeCustom => 'The dates on screen';
+
+  @override
+  String get raFormat => 'Format';
+
+  @override
+  String get raTemplateSaved => 'Export template saved.';
+
+  @override
+  String get raTemplateFailed => 'Could not save the export template.';
+
+  @override
+  String get raNeedName => 'Write a name.';
+
+  @override
+  String get raSchedules => 'Scheduled reports';
+
+  @override
+  String get raSchedulesHelp =>
+      'A schedule makes the report file by itself: daily (yesterday), weekly on Mondays (the last 7 days) or monthly on the 1st (last month).';
+
+  @override
+  String get raAddSchedule => 'Add schedule';
+
+  @override
+  String get raFrequency => 'How often';
+
+  @override
+  String get raDaily => 'Daily';
+
+  @override
+  String get raWeekly => 'Weekly';
+
+  @override
+  String get raMonthly => 'Monthly';
+
+  @override
+  String get raTime => 'Time';
+
+  @override
+  String raScheduleRow(String frequency, String time, String format) {
+    return '$frequency at $time · $format';
+  }
+
+  @override
+  String raNextRun(String date) {
+    return 'Next file: $date';
+  }
+
+  @override
+  String get raLastFailed =>
+      'The last try failed; it will try again at the next time.';
+
+  @override
+  String get raMakeNow => 'Make it now';
+
+  @override
+  String get raMadeNow => 'Report made; it is in the files below.';
+
+  @override
+  String get raNoSchedules => 'No schedules yet.';
+
+  @override
+  String get raFiles => 'Files made by schedules';
+
+  @override
+  String get raNoFiles => 'No files yet. The first one appears after its time.';
+
+  @override
+  String get raScheduleFailed => 'Could not save the schedule.';
+
+  @override
+  String get raLoadFailed => 'Could not load this list.';
+
+  @override
+  String get raActionFailed => 'That did not work. Please try again.';
+
+  @override
+  String raPeriod(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get raSavedReportsLink => 'Saved & scheduled';
+
+  @override
+  String get pmTitle => 'No permission';
+
+  @override
+  String pmBody(String feature) {
+    return '$feature is turned off for you. Ask the workspace owner or an admin to turn it on.';
+  }
+
+  @override
+  String get pmGoHome => 'Go to Home';
+
+  @override
+  String get pmPermissions => 'Permissions';
+
+  @override
+  String pmDialogTitle(String name) {
+    return 'What $name can open';
+  }
+
+  @override
+  String get pmDialogHelp =>
+      'Switch a feature off to block it for this member. Owners and admins always have everything.';
+
+  @override
+  String get pmSaved => 'Permissions saved.';
+
+  @override
+  String get pmSaveFailed => 'Could not save the permissions.';
+
+  @override
+  String get pmGoatFarm => 'Goat Farm';
+
+  @override
+  String get pmAgriculture => 'Agriculture';
+
+  @override
+  String get pmInventory => 'Inventory';
+
+  @override
+  String get pmLand => 'Land';
+
+  @override
+  String get pmAccounts => 'Accounts';
+
+  @override
+  String get pmReports => 'Reports';
+
+  @override
+  String get pmBackup => 'Backup';
+
+  @override
+  String get pmSettings => 'Settings';
+
+  @override
+  String get pmNoPermissionError =>
+      'No permission: this feature is turned off for you.';
+
+  @override
+  String get orBanner => 'Offline - showing last saved data';
+
+  @override
+  String get sm000 => 'A fixed range needs a start and an end on or after it';
+
+  @override
+  String get sm001 => 'A journal entry needs at least two lines';
+
+  @override
+  String get sm002 => 'A non-empty file is required';
+
+  @override
+  String get sm003 => 'A non-empty picture is required';
+
+  @override
+  String get sm004 =>
+      'A request with this Idempotency-Key is still being processed';
+
+  @override
+  String get sm005 =>
+      'A task can only be assigned to an active member of this workspace';
+
+  @override
+  String get sm006 =>
+      'AI is not set up for this workspace. An owner or admin can add an API key in Settings. Manual entry works as usual.';
+
+  @override
+  String get sm007 => 'AI provider not found';
+
+  @override
+  String get sm008 => 'Account is inactive or no longer exists';
+
+  @override
+  String get sm009 => 'Account not found';
+
+  @override
+  String get sm010 => 'An account with this code already exists';
+
+  @override
+  String get sm011 => 'An account with this email already exists';
+
+  @override
+  String get sm012 => 'An animal cannot be its own parent';
+
+  @override
+  String get sm013 => 'An animal with this tag number already exists';
+
+  @override
+  String get sm014 => 'An invoice with this number already exists';
+
+  @override
+  String get sm015 => 'Animal not found';
+
+  @override
+  String get sm016 => 'Backup not found';
+
+  @override
+  String get sm017 => 'Breeding record not found';
+
+  @override
+  String get sm018 => 'Budget not found';
+
+  @override
+  String get sm019 =>
+      'CORS_ORIGIN is required outside development (comma-separated allowed origins) — refusing to start wide open';
+
+  @override
+  String get sm020 => 'Call MFA setup first';
+
+  @override
+  String get sm021 => 'Choose a backup file';
+
+  @override
+  String get sm022 => 'Choose an active cash or bank account';
+
+  @override
+  String get sm023 => 'Choose at least one role or member';
+
+  @override
+  String get sm024 => 'Choose one goat or one group';
+
+  @override
+  String get sm025 => 'Choose which of your parcels is leased out';
+
+  @override
+  String get sm026 => 'Contact not found';
+
+  @override
+  String get sm027 => 'Could not create a unique workspace identifier';
+
+  @override
+  String get sm028 => 'Could not fetch the weather forecast right now.';
+
+  @override
+  String get sm029 =>
+      'Could not generate a unique workspace identifier — try a different name';
+
+  @override
+  String get sm030 =>
+      'Could not look up that location right now. Try again shortly.';
+
+  @override
+  String get sm031 => 'Crop not found';
+
+  @override
+  String get sm032 => 'Current password is incorrect';
+
+  @override
+  String get sm033 => 'Delivery not found';
+
+  @override
+  String get sm034 => 'Document not found';
+
+  @override
+  String get sm035 => 'Draft not found';
+
+  @override
+  String get sm036 =>
+      'ENCRYPTION_KEY must be a 64-character hex string (32 bytes)';
+
+  @override
+  String get sm037 => 'Enter a valid phone number, e.g. +92 300 1234567';
+
+  @override
+  String get sm038 =>
+      'Every recipient must be an active member of this workspace';
+
+  @override
+  String get sm039 => 'Export template not found';
+
+  @override
+  String get sm040 => 'Feed log not found';
+
+  @override
+  String get sm041 => 'Files may be at most 10 MB';
+
+  @override
+  String get sm042 => 'GENERAL documents do not belong to a record';
+
+  @override
+  String get sm043 => 'Give either sireId or externalSire, not both';
+
+  @override
+  String get sm044 => 'Health record not found';
+
+  @override
+  String get sm045 =>
+      'Idempotency-Key must be 8-100 letters, digits, \"-\" or \"_\"';
+
+  @override
+  String get sm046 => 'Invalid MFA challenge token';
+
+  @override
+  String get sm047 => 'Invalid animal';
+
+  @override
+  String get sm048 => 'Invalid contact';
+
+  @override
+  String get sm049 => 'Invalid dam';
+
+  @override
+  String get sm050 => 'Invalid email or password';
+
+  @override
+  String get sm051 => 'Invalid from/to date';
+
+  @override
+  String get sm052 => 'Invalid land parcel';
+
+  @override
+  String get sm053 => 'Invalid or expired code';
+
+  @override
+  String get sm054 => 'Invalid record for this document';
+
+  @override
+  String get sm055 => 'Invalid signature';
+
+  @override
+  String get sm056 => 'Invalid storage key';
+
+  @override
+  String get sm057 => 'Invalid verification code';
+
+  @override
+  String get sm058 => 'Inventory item not found';
+
+  @override
+  String get sm059 => 'Invoice not found';
+
+  @override
+  String get sm060 => 'Journal entry not found';
+
+  @override
+  String get sm061 => 'Journal line not found on this account';
+
+  @override
+  String get sm062 => 'Kid tag numbers must be unique';
+
+  @override
+  String get sm063 => 'Land parcel not found';
+
+  @override
+  String get sm064 => 'Land you lease in cannot be leased out here';
+
+  @override
+  String get sm065 => 'Link not found';
+
+  @override
+  String get sm066 => 'MFA challenge has expired — please log in again';
+
+  @override
+  String get sm067 => 'MFA is already enabled on this account';
+
+  @override
+  String get sm068 => 'MFA is not enabled on this account';
+
+  @override
+  String get sm069 => 'Member not found';
+
+  @override
+  String get sm070 => 'Milk record not found';
+
+  @override
+  String get sm071 => 'More kids registered than were born';
+
+  @override
+  String get sm072 => 'Name, khasra and area of the leased land are needed';
+
+  @override
+  String get sm073 => 'No Accounts Receivable account found for this workspace';
+
+  @override
+  String get sm074 =>
+      'No account exists for that email yet — they must register first';
+
+  @override
+  String get sm075 => 'No custom picture for this slot';
+
+  @override
+  String get sm076 => 'No location set for this workspace yet';
+
+  @override
+  String get sm077 => 'No verified receipt found for this code';
+
+  @override
+  String get sm078 => 'No workspace specified for this request';
+
+  @override
+  String get sm079 => 'Notification not found';
+
+  @override
+  String get sm080 => 'One or more accounts are invalid or inactive';
+
+  @override
+  String get sm081 => 'One or more users do not exist or are inactive';
+
+  @override
+  String get sm082 => 'Only JPEG, PNG or WEBP pictures are allowed';
+
+  @override
+  String get sm083 =>
+      'Only JPEG, PNG, WEBP images and PDF documents are allowed';
+
+  @override
+  String get sm084 =>
+      'Only a draft invoice can be deleted — an issued one must stay for the audit trail';
+
+  @override
+  String get sm085 => 'Only a draft invoice can be issued';
+
+  @override
+  String get sm086 => 'Only a posted entry can be reversed';
+
+  @override
+  String get sm087 => 'Only active land you own can be sold';
+
+  @override
+  String get sm088 => 'Only an issued invoice can be marked paid';
+
+  @override
+  String get sm089 =>
+      'Only the owner of the workspace this backup came from can restore it';
+
+  @override
+  String get sm090 => 'Owners and admins always have every feature';
+
+  @override
+  String get sm091 => 'Password must be at least 12 characters long';
+
+  @override
+  String get sm092 =>
+      'Photo must be an uploaded attachment belonging to this animal';
+
+  @override
+  String get sm093 => 'Pictures may be at most 1 MB';
+
+  @override
+  String get sm094 => 'Recurring template not found';
+
+  @override
+  String get sm095 => 'Refresh token is invalid or expired';
+
+  @override
+  String get sm096 => 'Report file not found';
+
+  @override
+  String get sm097 => 'Saved report not found';
+
+  @override
+  String get sm098 => 'Schedule not found';
+
+  @override
+  String get sm099 => 'Send areaValue and areaUnit together';
+
+  @override
+  String get sm100 => 'Session not found';
+
+  @override
+  String get sm101 => 'Set both quiet-hours times, or clear both';
+
+  @override
+  String get sm102 => 'Sold land cannot be leased';
+
+  @override
+  String get sm103 => 'System accounts cannot be deactivated';
+
+  @override
+  String get sm104 => 'Task not found';
+
+  @override
+  String get sm105 => 'That account is not a Household account';
+
+  @override
+  String get sm106 => 'That email is already in use';
+
+  @override
+  String get sm107 => 'The Super Admin Owner account cannot be deactivated';
+
+  @override
+  String get sm108 => 'The Super Admin Owner role cannot be reassigned here';
+
+  @override
+  String get sm109 =>
+      'The backup could not be completed. See the backup list for details.';
+
+  @override
+  String get sm110 => 'The dam is no longer active on the farm';
+
+  @override
+  String get sm111 =>
+      'The person who set up this schedule can no longer open this report';
+
+  @override
+  String get sm112 => 'The restore failed and nothing was changed';
+
+  @override
+  String get sm113 => 'The workspace owner cannot be removed';
+
+  @override
+  String get sm114 =>
+      'The workspace owner\'s role cannot be changed here — ownership transfer is a separate operation';
+
+  @override
+  String get sm115 =>
+      'This Idempotency-Key was already used for a different request';
+
+  @override
+  String get sm116 =>
+      'This WhatsApp number is already connected to another workspace';
+
+  @override
+  String get sm117 =>
+      'This action requires multi-factor authentication to be enabled on your account';
+
+  @override
+  String get sm118 =>
+      'This animal has transactions, breeding records, offspring or documents, so it cannot be deleted. Mark it sold or deceased instead.';
+
+  @override
+  String get sm119 =>
+      'This animal was changed by someone else since you opened it. Reload it and apply your change again.';
+
+  @override
+  String get sm120 => 'This backup did not complete';
+
+  @override
+  String get sm121 => 'This backup is still running';
+
+  @override
+  String get sm122 =>
+      'This contact has transactions or invoices, so it cannot be deleted. Mark it inactive instead.';
+
+  @override
+  String get sm123 => 'This dam already has an open breeding record';
+
+  @override
+  String get sm124 => 'This document could not be read';
+
+  @override
+  String get sm125 => 'This document failed its integrity check';
+
+  @override
+  String get sm126 => 'This draft was already reviewed';
+
+  @override
+  String get sm127 => 'This draft was just reviewed by someone else';
+
+  @override
+  String get sm128 => 'This due date was just posted; try again';
+
+  @override
+  String get sm129 => 'This entry has already been reversed';
+
+  @override
+  String get sm130 => 'This entry is not awaiting approval';
+
+  @override
+  String get sm131 =>
+      'This land record was changed by someone else since you opened it. Reload it and apply your change again.';
+
+  @override
+  String get sm132 => 'This phone number is linked to another member';
+
+  @override
+  String get sm133 => 'This recurring template is inactive';
+
+  @override
+  String get sm134 => 'This role is view-only and cannot update task status';
+
+  @override
+  String get sm135 => 'This token cannot be used as a bearer token';
+
+  @override
+  String get sm136 => 'This user is already a member of the workspace';
+
+  @override
+  String get sm137 => 'Tip not found';
+
+  @override
+  String get sm138 => 'Unknown time zone';
+
+  @override
+  String get sm139 => 'User not found';
+
+  @override
+  String get sm140 => 'Verification failed';
+
+  @override
+  String get sm141 => 'WhatsApp is not connected for this workspace yet';
+
+  @override
+  String get sm142 => 'Workspace not found';
+
+  @override
+  String get sm143 => 'You cannot change your own permissions';
+
+  @override
+  String get sm144 => 'You cannot change your own platform role';
+
+  @override
+  String get sm145 => 'You cannot change your own role';
+
+  @override
+  String get sm146 => 'You cannot deactivate your own account';
+
+  @override
+  String get sm147 => 'You cannot remove yourself from the workspace';
+
+  @override
+  String get sm148 => 'You do not have access to this workspace';
+
+  @override
+  String get sm149 => 'You do not have permission to perform this action';
+
+  @override
+  String get sm150 => 'You may only update the status of your own tasks';
+
+  @override
+  String get sm151 => 'You may only view your own tasks';
+
+  @override
+  String get sm152 => 'Your role cannot open this report';
+
+  @override
+  String get sm153 => 'Your role does not permit this action';
+
+  @override
+  String get sm154 =>
+      'amount must be a decimal string, e.g. \"100.00\" or \"-100.00\"';
+
+  @override
+  String get sm155 => 'amount must be a positive decimal string';
+
+  @override
+  String get sm156 =>
+      'amount must be a positive decimal string, e.g. \"1250.00\"';
+
+  @override
+  String get sm157 => 'areaValue must be a decimal with up to 4 places';
+
+  @override
+  String get sm158 =>
+      'areaValue must be a positive decimal string, e.g. \"12.5\"';
+
+  @override
+  String get sm159 => 'areaValue must be greater than zero';
+
+  @override
+  String get sm160 => 'asOf must be a date (YYYY-MM-DD)';
+
+  @override
+  String get sm161 => 'code must be alphanumeric (hyphens allowed)';
+
+  @override
+  String get sm162 => 'code must be the 6-digit reset code';
+
+  @override
+  String get sm163 => 'expectedKiddingDate must be after matingDate';
+
+  @override
+  String get sm164 => 'format must be csv, xlsx or pdf';
+
+  @override
+  String get sm165 => 'from/to must be ISO dates';
+
+  @override
+  String get sm166 =>
+      'from/to must be dates (YYYY-MM-DD) with from on or before to';
+
+  @override
+  String get sm167 => 'incomeAccountId is required to issue an invoice';
+
+  @override
+  String get sm168 => 'kiddingDate cannot be before matingDate';
+
+  @override
+  String get sm169 => 'leaseEndDate cannot be before leaseStartDate';
+
+  @override
+  String get sm170 => 'lowStockThreshold must be a decimal with up to 3 places';
+
+  @override
+  String get sm171 => 'model must be a Claude model id, e.g. claude-opus-5-5';
+
+  @override
+  String get sm172 => 'nextDueDate cannot be before recordDate';
+
+  @override
+  String get sm173 => 'paidNow must be between 0 and the price';
+
+  @override
+  String get sm174 => 'price must be greater than zero';
+
+  @override
+  String get sm175 => 'quantity must be a decimal with up to 3 places';
+
+  @override
+  String get sm176 => 'quantity must be a positive decimal string';
+
+  @override
+  String get sm177 => 'quantityKg must be a decimal with up to 2 places';
+
+  @override
+  String get sm178 => 'quantityL must be a decimal with up to 2 places';
+
+  @override
+  String get sm179 =>
+      'slug must be lowercase letters, numbers, and single hyphens only';
+
+  @override
+  String get sm180 =>
+      'tagNumber must be 1-40 letters/digits (dash, slash, dot allowed)';
+
+  @override
+  String get sm181 => 'timeOfDay must be HH:mm';
+
+  @override
+  String get sm182 => 'unitPrice must be a positive decimal string';
+
+  @override
+  String get sm183 =>
+      'weightKg must be a positive decimal string with up to 3 decimals, e.g. \"32.500\"';
+
+  @override
+  String get sm184 => 'weightKg must be greater than zero';
+
+  @override
+  String get sm185 => 'yieldQuantity must be a decimal with up to 4 places';
+
+  @override
+  String smp00(String a) {
+    return '$a is not an automatic rule';
+  }
+
+  @override
+  String smp01(String a, String b) {
+    return 'A task in $a status cannot move to $b';
+  }
+
+  @override
+  String smp02(String a) {
+    return 'Account code $a is already used for another kind of account';
+  }
+
+  @override
+  String smp03(String a, String b) {
+    return 'Cannot change status from $a to $b';
+  }
+
+  @override
+  String smp04(String a) {
+    return 'Cannot record kidding for a $a breeding record';
+  }
+
+  @override
+  String smp05(String a) {
+    return 'Could not turn this into a record: $a';
+  }
+
+  @override
+  String smp06(String a) {
+    return 'Journal entry is not balanced: lines sum to $a, expected 0';
+  }
+
+  @override
+  String get smp07 => 'No Accounts Payable account';
+
+  @override
+  String get smp08 => 'No Accounts Receivable account';
+
+  @override
+  String smp09(String a) {
+    return 'No AI provider could handle the request ($a). Manual entry still works.';
+  }
+
+  @override
+  String smp10(String a) {
+    return 'No location found matching \"$a\"';
+  }
+
+  @override
+  String smp11(String a) {
+    return 'Tag number $a is already in use';
+  }
+
+  @override
+  String smp12(String a) {
+    return 'The $a must be male';
+  }
+
+  @override
+  String smp13(String a) {
+    return 'The $a must be female';
+  }
+
+  @override
+  String smp14(String a) {
+    return 'This animal is already marked $a';
+  }
+
+  @override
+  String smp15(String a) {
+    return 'This draft was already $a';
+  }
+
+  @override
+  String smp16(String a) {
+    return 'Unknown feature flag: $a';
+  }
+
+  @override
+  String smp17(String a) {
+    return 'Unknown picture slot \"$a\"';
+  }
+
+  @override
+  String smp18(String a) {
+    return 'Unknown report \"$a\"';
+  }
+
+  @override
+  String smp19(String a) {
+    return 'recordId is required for $a documents';
+  }
+
+  @override
+  String smp20(String a) {
+    return 'status must be one of $a';
+  }
+
+  @override
+  String smp21(String a) {
+    return 'value must be a positive decimal and unit one of $a';
+  }
+
+  @override
+  String smp22(String a) {
+    return 'Invalid $a';
+  }
+
+  @override
+  String get sm186 => 'This workspace is blocked. Contact your provider.';
+
+  @override
+  String get sm187 =>
+      'This workspace licence has expired. Contact your provider.';
+
+  @override
+  String get sm188 => 'Unknown setting';
+
+  @override
+  String get sm189 => 'Invalid value for this setting';
+
+  @override
+  String get sm190 => 'A licence for this workspace already exists';
+
+  @override
+  String get sm191 => 'Licence not found';
+
+  @override
+  String get sm192 => 'Write the client name';
+
+  @override
+  String get sm193 => 'Choose the expiry date';
+
+  @override
+  String get sm194 => 'No permission: this feature is turned off for you';
+
+  @override
+  String get saLicenses => 'Client licences';
+
+  @override
+  String get saLicensesSub =>
+      'Create a client, set its expiry, block or reopen it';
+
+  @override
+  String get saProviders => 'API and provider settings';
+
+  @override
+  String get saProvidersSub =>
+      'The default AI key and model, and the WhatsApp version';
+
+  @override
+  String get saTheme => 'Theme management';
+
+  @override
+  String get saThemeSub => 'Set the leather colour for all clients';
+
+  @override
+  String get saAddClient => 'Add client';
+
+  @override
+  String get saNoLicenses => 'No clients yet. Add the first client licence.';
+
+  @override
+  String get saClientName => 'Client name';
+
+  @override
+  String get saClientEmail => 'Contact e-mail (optional)';
+
+  @override
+  String get saClientWorkspace => 'Workspace (optional)';
+
+  @override
+  String get saNoWorkspace => 'No workspace yet';
+
+  @override
+  String get saExpiry => 'Licence ends on';
+
+  @override
+  String get saNotes => 'Notes (optional)';
+
+  @override
+  String get saNeedName => 'Write the client name.';
+
+  @override
+  String get saNeedExpiry => 'Choose the date the licence ends.';
+
+  @override
+  String get saStatusActive => 'Active';
+
+  @override
+  String get saStatusBlocked => 'Blocked';
+
+  @override
+  String get saStatusExpired => 'Expired';
+
+  @override
+  String saEndsOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get saBlock => 'Block';
+
+  @override
+  String get saReopen => 'Reopen';
+
+  @override
+  String get saExtend => 'Change end date';
+
+  @override
+  String get saLicenseSaved => 'Licence saved.';
+
+  @override
+  String get saLicenseFailed => 'Could not save the licence.';
+
+  @override
+  String get saLoadFailed => 'Could not load this page.';
+
+  @override
+  String get saSettingAiKey => 'Default AI key';
+
+  @override
+  String get saSettingAiKeyHelp =>
+      'Used by workspaces that have no AI key of their own.';
+
+  @override
+  String get saSettingAiModel => 'Default AI model';
+
+  @override
+  String get saSettingAiModelHelp => 'The model the default key uses.';
+
+  @override
+  String get saSettingWhatsapp => 'WhatsApp Graph API version';
+
+  @override
+  String get saSettingWhatsappHelp =>
+      'For every workspace\'s WhatsApp, e.g. v21.0.';
+
+  @override
+  String get saNotSet => 'Not set';
+
+  @override
+  String get saSet => 'Set';
+
+  @override
+  String get saChange => 'Change';
+
+  @override
+  String get saClear => 'Clear';
+
+  @override
+  String get saValue => 'Value';
+
+  @override
+  String get saSettingSaved => 'Setting saved.';
+
+  @override
+  String get saSettingFailed => 'Could not save the setting.';
+
+  @override
+  String get saThemeHelp =>
+      'The leather colour every client sees. Without \"force\", a client who chose their own colour keeps it.';
+
+  @override
+  String get saThemeNone => 'No platform theme';
+
+  @override
+  String get saThemeForce => 'Force it on every client';
+
+  @override
+  String get saThemeForced =>
+      'Your provider set the leather colour for everyone.';
+
+  @override
+  String get navOldDashboard => 'Old Dashboard';
+
+  @override
+  String get odSubtitle =>
+      'Every widget of the full dashboard. Long-press a widget to move, resize or hide it.';
+
+  @override
+  String get odTipTitle => 'Farming tip';
+
+  @override
+  String get odTipEmpty => 'No tip saved yet. Add one in Settings, Workspace.';
+
+  @override
+  String get odNoWorkspace => 'Pick a workspace to see the dashboard.';
+
+  @override
+  String get homeNoNotifications => 'No new notifications';
+
+  @override
+  String get homeNotifLoading => 'Loading notifications...';
+
+  @override
+  String get homeNotifError => 'Could not load notifications. Tap to retry.';
+
+  @override
+  String get homeBankNone => 'No bank accounts yet';
+
+  @override
+  String get homeBankLoading => 'Loading balances...';
+
+  @override
+  String get homeBankError => 'Could not load balances. Tap to retry.';
+
+  @override
+  String get homeBankNoAccess => 'Accounts are turned off for you';
+
+  @override
+  String homeBankTotalCount(int count) {
+    return 'Total ($count accounts)';
+  }
+
+  @override
+  String get homeWeatherNoLocation => 'No location set';
+
+  @override
+  String get homeWeatherSetIn => 'Set it in Settings';
+
+  @override
+  String get homeWeatherAskOwner => 'Ask the owner';
+
+  @override
+  String get homeWeatherLoading => 'Loading...';
+
+  @override
+  String get homeWeatherUnavailable => 'Weather unavailable';
+
+  @override
+  String get homeWeatherRetry => 'Tap to retry';
+
+  @override
+  String homeWeatherLine(String temp, String condition) {
+    return '$temp • $condition';
+  }
+
+  @override
+  String homeWeatherHumidity(int percent) {
+    return 'Humidity $percent%';
+  }
+
+  @override
+  String get homeWeatherDetails => 'Weather details';
+
+  @override
+  String get homeTipsAll => 'Farming tips';
+
+  @override
+  String get homeTipsDefaultNote =>
+      'This is the built-in tip. Add your own in Settings, Workspace.';
+
+  @override
+  String get homeClose => 'Close';
+
+  @override
+  String get wsWeatherTitle => 'Weather on Home';
+
+  @override
+  String get wsWeatherSubtitle =>
+      'Show the Weather card on Home and choose the farm location it uses.';
+
+  @override
+  String get wsWeatherSwitch => 'Show Weather on Home';
+
+  @override
+  String get wsWeatherLocation => 'Farm location';
+
+  @override
+  String get wsWeatherNoLocation => 'No location set yet';
+
+  @override
+  String get wsWeatherSave => 'Save location';
+
+  @override
+  String wsWeatherSaved(String location) {
+    return 'Location saved: $location';
+  }
+
+  @override
+  String get wsWeatherClear => 'Remove location';
+
+  @override
+  String get wsWeatherCleared => 'Location removed';
+
+  @override
+  String get wsWeatherOwnerOnly =>
+      'Only the owner or an admin can change the location.';
+
+  @override
+  String wsWeatherNow(String temp, String condition) {
+    return 'Now: $temp, $condition';
+  }
+
+  @override
+  String get wsWeatherEnterLocation => 'Enter a city first';
+
+  @override
+  String get waNumberTitle => 'WhatsApp Business number';
+
+  @override
+  String get waNumberField => 'Enter WhatsApp Business Number';
+
+  @override
+  String get waNumberHint => '+92 300 1234567';
+
+  @override
+  String get waNumberSave => 'Save number';
+
+  @override
+  String get waNumberSaved => 'Number saved';
+
+  @override
+  String get waNumberRemove => 'Remove number';
+
+  @override
+  String get waNumberRemoved => 'Number removed';
+
+  @override
+  String get waNumberMissing =>
+      'Enter your WhatsApp Business number to connect';
+
+  @override
+  String get waNumberNeedsMeta =>
+      'Number saved. To finish connecting, add the Meta details in Settings, Notifications.';
+
+  @override
+  String waNumberConnected(String number) {
+    return 'Connected on $number';
+  }
+
+  @override
+  String waNumberNotConnected(String number) {
+    return 'Saved $number, but not connected yet';
+  }
+
+  @override
+  String get waNumberAddMeta => 'Add Meta details';
+
+  @override
+  String get waNumberEnterFirst => 'Enter a number first';
+
+  @override
+  String get acKindField => 'Kind';
+
+  @override
+  String get acKindGeneral => 'General';
+
+  @override
+  String get acKindCash => 'Cash';
+
+  @override
+  String get acKindBank => 'Bank';
+
+  @override
+  String get acLastFourField => 'Last 4 digits';
+
+  @override
+  String get acLastFourTitle => 'Last 4 digits';
+
+  @override
+  String get acLastFourHint => '1234';
+
+  @override
+  String get acLastFourInvalid => 'Enter exactly 4 digits';
+
+  @override
+  String get acLastFourNone => 'Not set';
+
+  @override
+  String get acLastFourSaved => 'Saved';
+
+  @override
+  String get acLastFourClear => 'Clear';
+
+  @override
+  String get waNumberLoadError =>
+      'Could not load the saved number. Check your connection.';
+
+  @override
+  String get homeNotifSubtitle => 'Alerts and low stock from your farm';
+
+  @override
+  String get mkEditTitle => 'Edit milk record';
+
+  @override
+  String get sm195 => 'The last 4 digits can only be saved on a bank account';
+
+  @override
+  String get sm196 =>
+      'The weather service could not be reached. Check the internet connection and try again.';
+
+  @override
+  String get sm197 =>
+      'Enter a valid WhatsApp Business number, e.g. +92 300 1234567';
+
+  @override
+  String get bdTitle => 'Backup destinations';
+
+  @override
+  String get bdHelp =>
+      'Every backup stays on the server. Add extra copies on a cloud drive, your own NAS or server, or this device. Copies are encrypted before they leave the server.';
+
+  @override
+  String get bdAutoNote =>
+      'Automatic daily backups (02:00) are copied to every active destination too.';
+
+  @override
+  String get bdNone => 'No extra destination yet.';
+
+  @override
+  String get bdAdd => 'Add destination';
+
+  @override
+  String get bdAddTitle => 'Choose where to copy backups';
+
+  @override
+  String get bdLoadFailed => 'Could not load destinations.';
+
+  @override
+  String get bdThisDevice => 'This device';
+
+  @override
+  String get bdDeviceHelp =>
+      'A folder on this phone or computer. Copies are made when you press “Backup now” or “Copy latest backup here”.';
+
+  @override
+  String get bdDeviceWeb =>
+      'Folders on this device are not available in the web app. Use Download instead.';
+
+  @override
+  String get bdFolderNone => 'No folder chosen.';
+
+  @override
+  String get bdChooseFolder => 'Choose folder';
+
+  @override
+  String get bdClearFolder => 'Stop using this folder';
+
+  @override
+  String get bdCopyLatestHere => 'Copy latest backup here';
+
+  @override
+  String get bdRestoreHere => 'Restore from this folder';
+
+  @override
+  String get bdSaveToCard => 'Save copy to SD card / USB…';
+
+  @override
+  String get bdNoBackupYet => 'Make a backup first.';
+
+  @override
+  String get bdFolderOk => 'The folder works. Backups will be copied there.';
+
+  @override
+  String get bdFolderBad => 'This folder cannot be used';
+
+  @override
+  String get bdFolderBadBody =>
+      'The app could not write to this folder. On Android, SD cards and USB drives usually need “Save copy to SD card / USB…” instead.';
+
+  @override
+  String bdFolderBadDetail(String error) {
+    return 'Details: $error';
+  }
+
+  @override
+  String bdCopiedDevice(String path) {
+    return 'Copied to $path.';
+  }
+
+  @override
+  String get bdSavedCard => 'Copy saved.';
+
+  @override
+  String get bdStatusConnected => 'Connected';
+
+  @override
+  String get bdStatusNeedsSignIn => 'Needs sign-in';
+
+  @override
+  String get bdStatusNotTested => 'Not tested yet';
+
+  @override
+  String get bdStatusProblem => 'Problem';
+
+  @override
+  String get bdPaused => 'Paused';
+
+  @override
+  String get bdTest => 'Test connection';
+
+  @override
+  String get bdTestOk => 'The connection works.';
+
+  @override
+  String get bdTestFailed => 'The connection failed.';
+
+  @override
+  String bdTestFailedDetail(String error) {
+    return 'The connection failed: $error';
+  }
+
+  @override
+  String get bdEdit => 'Edit settings';
+
+  @override
+  String get bdSignIn => 'Sign in';
+
+  @override
+  String get bdSignInAgain => 'Sign in again';
+
+  @override
+  String get bdBrowse => 'Browse and restore';
+
+  @override
+  String get bdSendLatest => 'Send latest backup here';
+
+  @override
+  String get bdSent => 'Backup sent.';
+
+  @override
+  String get bdPause => 'Pause copies';
+
+  @override
+  String get bdResume => 'Resume copies';
+
+  @override
+  String get bdDisconnect => 'Disconnect';
+
+  @override
+  String get bdDisconnectTitle => 'Disconnect this destination?';
+
+  @override
+  String get bdDisconnectBody =>
+      'New backups will no longer be copied here. Files already there are not deleted.';
+
+  @override
+  String get bdDisconnected => 'Destination disconnected.';
+
+  @override
+  String get bdSaved => 'Destination saved.';
+
+  @override
+  String get bdSavedAndWorks => 'Saved. The connection works.';
+
+  @override
+  String get bdSavedButFailed =>
+      'Saved, but the connection failed. Check the settings.';
+
+  @override
+  String get bdSaveAndTest => 'Save and test';
+
+  @override
+  String get bdKeepSecret => 'Leave empty to keep the saved value';
+
+  @override
+  String get bdFieldRequired => 'This is required';
+
+  @override
+  String get bdFieldInvalid => 'Check this value';
+
+  @override
+  String get bdUnavailable => 'Not set up on this server';
+
+  @override
+  String get bdOauthTitle => 'Finish signing in';
+
+  @override
+  String get bdOauthBody =>
+      'A browser window was opened. Sign in there, allow access, then come back here and press Done.';
+
+  @override
+  String get bdOauthDone => 'Done';
+
+  @override
+  String get bdOauthOpenFailed => 'Could not open the browser.';
+
+  @override
+  String get bdRemoteTitle => 'Backups at this destination';
+
+  @override
+  String get bdRemoteEmpty => 'No backups found here.';
+
+  @override
+  String get bdRemoteFailed => 'Could not read this destination.';
+
+  @override
+  String get bdRestoreHint =>
+      'Restoring always creates a NEW workspace. Your current one is not changed.';
+
+  @override
+  String bdCopiedTo(int n) {
+    return 'Copied to $n destination(s)';
+  }
+
+  @override
+  String bdCopyFailedCount(int n) {
+    return '$n copy failed';
+  }
+
+  @override
+  String bdBackupDoneCopies(int ok, int total) {
+    return 'Backup completed. Copied to $ok of $total destinations.';
+  }
+
+  @override
+  String bdBackupDoneSomeFailed(int failed) {
+    return 'Backup completed, but $failed copy failed. See Backup destinations.';
+  }
+
+  @override
+  String get bdPGoogleDrive => 'Google Drive';
+
+  @override
+  String get bdPDropbox => 'Dropbox';
+
+  @override
+  String get bdPOneDrive => 'Microsoft OneDrive';
+
+  @override
+  String get bdPS3 => 'Amazon S3 / Cloudflare R2';
+
+  @override
+  String get bdPWebdav => 'LAN / NAS (WebDAV)';
+
+  @override
+  String get bdPFtp => 'FTP / FTPS server';
+
+  @override
+  String get bdPSftp => 'SFTP server';
+
+  @override
+  String get bdPSmb => 'LAN / NAS (SMB share)';
+
+  @override
+  String get bdPFolder => 'Server folder / external drive';
+
+  @override
+  String get bdFEndpoint => 'Endpoint address';
+
+  @override
+  String get bdFRegion => 'Region';
+
+  @override
+  String get bdFBucket => 'Bucket name';
+
+  @override
+  String get bdFAccessKey => 'Access key ID';
+
+  @override
+  String get bdFSecretKey => 'Secret access key';
+
+  @override
+  String get bdFPrefix => 'Folder prefix';
+
+  @override
+  String get bdFPathStyle => 'Path-style addressing';
+
+  @override
+  String get bdFUrl => 'Server address';
+
+  @override
+  String get bdFUsername => 'Username';
+
+  @override
+  String get bdFPassword => 'Password';
+
+  @override
+  String get bdFFolder => 'Folder';
+
+  @override
+  String get bdFHost => 'Server name or address';
+
+  @override
+  String get bdFPort => 'Port';
+
+  @override
+  String get bdFSecure => 'Secure connection (FTPS)';
+
+  @override
+  String get bdFSelfSigned => 'Accept a self-signed certificate';
+
+  @override
+  String get bdFPath => 'Folder path';
+
+  @override
+  String get bdFShare => 'Share name';
+
+  @override
+  String get sm198 => 'Backup destination not found';
+
+  @override
+  String get sm199 => 'This kind of backup destination is not supported';
+
+  @override
+  String get sm200 => 'Some settings need attention';
+
+  @override
+  String get sm201 => 'This destination does not use a browser sign-in';
+
+  @override
+  String get sm202 =>
+      'This sign-in is not set up on the server yet. Ask the server administrator.';
+
+  @override
+  String get sm203 => 'Connect this destination first';
+
+  @override
+  String get sm204 => 'The backup destination could not be reached';
 }

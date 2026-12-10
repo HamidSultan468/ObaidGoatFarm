@@ -163,6 +163,13 @@ class LandRepository {
     );
   }
 
+  /// Land templates (DECISIONS.md D075): buy / sell / lease in one step —
+  /// the parcel record and its balanced ledger entry together.
+  Future<LandDealResult> deal(String workspaceId, LandDealKind kind, Map<String, dynamic> body) async {
+    final response = await _apiClient.raw.post('${_base(workspaceId)}/deals/${kind.name}', data: body);
+    return LandDealResult.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<Profitability> ledger(String workspaceId, String parcelId) async {
     final response = await _apiClient.raw.get('${_base(workspaceId)}/$parcelId/ledger');
     return Profitability.fromJson(response.data as Map<String, dynamic>);
@@ -172,6 +179,20 @@ class LandRepository {
     final response = await _apiClient.raw.get('${_base(workspaceId)}/reports/profitability');
     return LandProfitReport.fromJson(response.data as Map<String, dynamic>);
   }
+}
+
+/// The three land templates.
+enum LandDealKind { buy, sell, lease }
+
+class LandDealResult {
+  const LandDealResult({required this.parcelId, required this.entryStatus});
+  final String parcelId;
+
+  /// POSTED, or PENDING_APPROVAL when the amount is above the workspace's approval limit.
+  final String entryStatus;
+
+  factory LandDealResult.fromJson(Map<String, dynamic> json) =>
+      LandDealResult(parcelId: json['parcelId'] as String, entryStatus: json['entryStatus'] as String);
 }
 
 final landRepositoryProvider = Provider<LandRepository>((ref) => LandRepository(ref.watch(apiClientProvider)));

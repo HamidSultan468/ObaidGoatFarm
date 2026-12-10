@@ -11,6 +11,7 @@ import '../../../../core/whatsapp/whatsapp.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/theme/chawli_theme.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// WhatsApp: owners/admins connect the business number; members link their
 /// own phone with a one-time code. Messages only ever create drafts.
@@ -60,7 +61,7 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
           width: 520,
           height: 420,
           child: messages.isEmpty
-              ? Center(child: Text(context.l10n.seWaNoMessages))
+              ? ChawliEmptyState(icon: Icons.chat_rounded, message: context.l10n.seWaNoMessages)
               : ListView(
                   children: [
                     for (final m in messages)
@@ -92,7 +93,7 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
           data: (c) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.l10n.drSourceWhatsappPlain, style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.drSourceWhatsappPlain, style: chawliSectionTitleStyle(Theme.of(context))),
               const SizedBox(height: 4),
               Text(
                 context.l10n.seWaHelp,
@@ -130,7 +131,7 @@ class _WhatsAppSectionState extends ConsumerState<WhatsAppSection> {
               else if (myLink != null && myLink.verified)
                 Row(
                   children: [
-                    const Icon(Icons.verified_rounded, color: ChawliColors.ok, size: 18),
+                    Icon(Icons.verified_rounded, color: ChawliColors.ok, size: 18),
                     const SizedBox(width: 6),
                     Expanded(child: Text(context.l10n.seWaLinked(myLink.phoneE164))),
                     TextButton(onPressed: _busy ? null : () => _run(() => ref.read(whatsAppRepositoryProvider).unlink(requireWorkspaceIdFromWidget(ref))), child: Text(context.l10n.seWaUnlink)),

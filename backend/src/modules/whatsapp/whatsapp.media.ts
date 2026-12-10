@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { WhatsAppConfig } from '@prisma/client';
+import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { EncryptionService } from '../../common/crypto/encryption.service.js';
 import { MAX_UPLOAD_BYTES } from '../documents/file-type.util.js';
 
@@ -23,14 +24,13 @@ export class VoiceNotConfiguredError extends Error {
  */
 @Injectable()
 export class WhatsAppMediaService {
-  private readonly graphBase: string;
   private readonly stt: { apiUrl: string; apiKey: string; model: string } | null;
 
   constructor(
     private readonly encryption: EncryptionService,
+    private readonly platformSettings: PlatformSettingsService,
     config: ConfigService,
   ) {
-    this.graphBase = `https://graph.facebook.com/${config.get<string>('whatsappGraphVersion') ?? 'v21.0'}`;
     this.stt = config.get<{ apiUrl: string; apiKey: string; model: string } | null>('stt') ?? null;
   }
 
@@ -40,7 +40,7 @@ export class WhatsAppMediaService {
 
   async download(config: WhatsAppConfig, mediaId: string, maxBytes = MAX_UPLOAD_BYTES): Promise<{ buffer: Buffer; mimeType: string }> {
     const token = this.encryption.decrypt(config.accessTokenEncrypted);
-    const metaResponse = await fetch(`${this.graphBase}/${encodeURIComponent(mediaId)}`, {
+    const metaResponse = await fetch(`${await this.platformSettings.whatsappGraphBase()}/${encodeURIComponent(mediaId)}`, {
       headers: { authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(GRAPH_TIMEOUT_MS),
     });

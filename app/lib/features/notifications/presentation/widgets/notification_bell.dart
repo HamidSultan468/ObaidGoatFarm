@@ -14,7 +14,7 @@ const _pollInterval = Duration(seconds: 60);
 
 Icon severityIcon(String severity, ColorScheme scheme) => switch (severity) {
   'CRITICAL' => Icon(Icons.error_rounded, color: scheme.error),
-  'WARNING' => const Icon(Icons.warning_amber_rounded, color: ChawliColors.warn),
+  'WARNING' => Icon(Icons.warning_amber_rounded, color: ChawliColors.warn),
   _ => Icon(Icons.notifications_rounded, color: scheme.primary),
 };
 

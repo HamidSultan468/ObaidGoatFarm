@@ -247,7 +247,7 @@ Every error body is `{ statusCode, code, message, correlationId, details? }`. `d
 | GET | `/workspaces/:id/notifications/deliveries` | OWNER/ADMIN | email delivery log (each row's `notification` carries `title`, `body`, `templateKey`, `templateParams`) |
 | POST | `/admin/notifications/send` | SUPER_ADMIN_OWNER + MFA | platform announcement (`userIds` optional) |
 
-**Notification templates** (`templateKey` → `templateParams`; dates are ISO days, enums raw server values, `amount` a decimal string): `health_due`/`health_overdue` `{type, animal, description, date}` · `kidding_soon`/`kidding_overdue` `{dam, date}` · `lease_soon`/`lease_ended` `{parcel, date}` · `task_overdue` `{task, assignee, date}` · `delivery_late` `{contact, date}` · `approval_pending` `{entryType, memo}` · `task_assigned` `{task, date, priority}` · `task_done` `{assignee, task}` · `contact_added` `{kind: customer|supplier, name}` · `payment_received` `{name, amount}` · `backup_restored` `{workspace, date}`. Announcements typed by an admin have no template and are shown as written. A new key must be added to `notification_texts.dart` with its Urdu text (a contract test checks this).
+**Notification templates** (`templateKey` → `templateParams`; dates are ISO days, enums raw server values, `amount` a decimal string): `health_due`/`health_overdue` `{type, animal, description, date}` · `kidding_soon`/`kidding_overdue` `{dam, date}` · `lease_soon`/`lease_ended` `{parcel, date}` · `task_overdue` `{task, assignee, date}` · `delivery_late` `{contact, date}` · `approval_pending` `{entryType, memo}` · `task_assigned` `{task, date, priority}` · `task_done` `{assignee, task}` · `contact_added` `{kind: customer|supplier, name}` · `payment_received` `{name, amount}` · `backup_restored` `{workspace, date}` · `backup_copy_failed` `{failed, total}` (counts). Announcements typed by an admin have no template and are shown as written. A new key must be added to `notification_texts.dart` with its Urdu text (a contract test checks this).
 
 ## Backup (Phase 10) — implemented
 
@@ -262,6 +262,29 @@ Every error body is `{ statusCode, code, message, correlationId, details? }`. `d
 | DELETE | `/workspaces/:id/backups/:backupId` | OWNER | |
 | POST | `/backups/restore-file` | owner of the source workspace / SUPER_ADMIN_OWNER | multipart `file` (≤ 200 MB) |
 | POST | `/admin/backups/run-scheduled` | SUPER_ADMIN_OWNER + MFA | run the daily job now |
+
+`POST /workspaces/:id/backups` now also returns `destinations: [{destinationId, label, ok, error?}]` (one entry per active destination; a failed destination does not fail the backup). `GET /workspaces/:id/backups` rows carry `copies: [{destinationId, providerId, status, createdAt}]`.
+
+## Backup destinations (Feature 2) — implemented
+
+Base `/workspaces/:id/backup-destinations`. Roles: OWNER/ADMIN read, test, browse, upload; **OWNER only** for save, sign-in start, active switch, restore, delete. A non-member gets 403.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/providers` | catalogue: `{id, label, kind, description, oauth, available, unavailableReason?, fields[{key, label, type, required, secret, defaultValue?}]}` |
+| GET | `/` | the workspace's destinations: `{id, providerId, label, isActive, status, accountLabel, lastTestedAt, lastTestOk, lastError, config (non-secret only), secretsSet[]}` |
+| PUT | `/:providerId` | `{label?, config{}, isActive?}`; secrets sent as typed, an empty secret keeps the stored one; unknown or internal keys are refused (400 with `details` per field) |
+| POST | `/:providerId/oauth/start` | → `{url}` to open in the system browser; 400 when the server has no OAuth app for it |
+| POST | `/:id/test` | → `{ok, message, accountLabel?}` plus the updated destination |
+| POST | `/:id/active` | `{isActive}` |
+| GET | `/:id/backups` | files at the destination, newest first: `{ref, name, sizeBytes, modifiedAt}` |
+| GET | `/:id/download?ref=` | the encrypted `.tsmbak` (owner/admin) |
+| POST | `/:id/upload/:backupId` | send an existing backup there now |
+| POST | `/:id/restore` | `{ref}` → verified restore into a NEW workspace, same result as `/backups/:backupId/restore` |
+| DELETE | `/:id` | disconnect (revokes the sign-in at Google and Dropbox; Microsoft has no public revoke call, so for OneDrive the owner removes the app at account.microsoft.com; files already at the destination are left alone) |
+| GET | `/backup-oauth/callback` | public; the provider's redirect target; returns a small HTML page (CSP `default-src 'none'`) |
+
+Errors: 400 bad settings or refused address/path, 404 file not found, 409 sign-in expired or refused ("sign in again"), 502 the destination is down, 503 any other failure ("The backup destination could not be reached"). The Urdu catalogue for these messages is `server_messages.dart` (sm198 to sm204).
 
 ## AI & drafts (Phase 11) — implemented
 

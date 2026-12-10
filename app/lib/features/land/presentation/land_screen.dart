@@ -9,6 +9,8 @@ import '../../../core/land/land.dart';
 import 'widgets/add_parcel_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
+import 'widgets/land_deal_dialog.dart';
 
 class LandScreen extends ConsumerWidget {
   const LandScreen({super.key});
@@ -24,16 +26,9 @@ class LandScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                context.l10n.lnTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
+          ChawliPageHeader(
+            title: context.l10n.lnTitle,
+            actions: [
               FilledButton.icon(
                 onPressed: () => showDialog<bool>(
                   context: context,
@@ -42,15 +37,21 @@ class LandScreen extends ConsumerWidget {
                 icon: const Icon(Icons.add_rounded),
                 label: Text(context.l10n.lnAdd),
               ),
+              OutlinedButton.icon(
+                onPressed: () => showLandTemplates(context),
+                icon: const Icon(Icons.description_rounded),
+                label: Text(context.l10n.ldTemplates),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           if (report != null)
             Text(
+              // Non-breaking spaces keep "Rs. 0.00" on one line.
               context.l10n.lnAllLandSummary(
-                formatCurrency(report.total.income),
-                formatCurrency(report.total.expense),
-                formatCurrency(report.total.net),
+                formatCurrency(report.total.income).replaceAll(' ', '\u00A0'),
+                formatCurrency(report.total.expense).replaceAll(' ', '\u00A0'),
+                formatCurrency(report.total.net).replaceAll(' ', '\u00A0'),
               ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -81,15 +82,20 @@ class LandScreen extends ConsumerWidget {
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.lnCouldNotLoad), onRetry: () => ref.invalidate(landParcelsProvider), busy: parcels.isLoading),
               data: (list) {
                 if (list.isEmpty) {
-                  return Center(
-                    child: Text(
-                      status == 'ACTIVE'
-                          ? context.l10n.lnEmpty
-                          : context.l10n.lnNoMatch,
-                    ),
+                  return ChawliEmptyState(
+                    icon: Icons.landscape_rounded,
+                    message: status == 'ACTIVE' ? context.l10n.lnEmpty : context.l10n.lnNoMatch,
+                    action: status == 'ACTIVE'
+                        ? FilledButton.icon(
+                            onPressed: () => showDialog<bool>(context: context, builder: (_) => const AddParcelDialog()),
+                            icon: const Icon(Icons.add_rounded),
+                            label: Text(context.l10n.lnAdd),
+                          )
+                        : null,
                   );
                 }
-                return ListView.separated(
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: list.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -117,7 +123,7 @@ class LandScreen extends ConsumerWidget {
                       onTap: () => context.go('/land/parcels/${p.id}'),
                     );
                   },
-                );
+                ));
               },
             ),
           ),

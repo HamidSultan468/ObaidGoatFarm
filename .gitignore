@@ -51,3 +51,11 @@ Thumbs.db
 !app/android/**/*.jks
 credentials.json
 secrets/
+
+# ---- Firebase / signing secrets (added with Feature 2 commit) ----
+app/android/app/google-services.json
+**/google-services.json
+**/GoogleService-Info.plist
+backend/.env
+*.keystore
+*.jks

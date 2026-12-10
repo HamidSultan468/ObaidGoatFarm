@@ -20,25 +20,27 @@ datasource db {
 /// A client/business tenant. Every tenant-scoped record carries a workspaceId
 /// so isolation can be enforced at the query layer (see DECISIONS.md D005).
 model Workspace {
-  id                String   @id @default(uuid())
-  name              String
-  slug              String   @unique
-  isActive          Boolean  @default(true)
+  id                     String   @id @default(uuid())
+  name                   String
+  slug                   String   @unique
+  isActive               Boolean  @default(true)
   /// Entries whose total meets or exceeds this are created PENDING_APPROVAL
   /// instead of POSTED. Null = no approval requirement (CLAUDE.md Phase 05
   /// "recurring transactions, budgets, approvals, reminders").
-  approvalThreshold Decimal? @db.Decimal(18, 4)
+  approvalThreshold      Decimal? @db.Decimal(18, 4)
   /// Daily automatic backup (Phase 10) and how many automatic backups to keep.
-  autoBackupEnabled Boolean  @default(true)
-  backupRetention   Int      @default(7)
+  autoBackupEnabled      Boolean  @default(true)
+  backupRetention        Int      @default(7)
   /// Free-text location (e.g. "Lahore, Pakistan") used to look up live weather (Open-Meteo, no API key) for the dashboard's Weather Forecast card. Null = the card isn't shown.
-  weatherLocation   String?
-  weatherLatitude   Decimal? @db.Decimal(9, 6)
-  weatherLongitude  Decimal? @db.Decimal(9, 6)
+  weatherLocation        String?
+  weatherLatitude        Decimal? @db.Decimal(9, 6)
+  weatherLongitude       Decimal? @db.Decimal(9, 6)
   /// Up to three letters shown in place of the logo until a logo picture is uploaded (Settings -> Branding).
-  monogram          String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  monogram               String?
+  /// The WhatsApp Business number the owner entered (E.164, e.g. +923001234567), kept even before the Meta credentials are added.
+  whatsappBusinessNumber String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   users               WorkspaceMembership[]
   brandingAssets      BrandingAsset[]
@@ -60,6 +62,7 @@ model Workspace {
   notifications       Notification[]
   notificationRules   WorkspaceNotificationRule[]
   backups             Backup[]
+  backupDestinations  BackupDestination[]
   aiProviderConfigs   AiProviderConfig[]
   aiUsageLogs         AiUsageLog[]
   recordDrafts        RecordDraft[]
@@ -72,6 +75,12 @@ model Workspace {
   dashboardLayouts    UserDashboardLayout[]
   defaultLayout       WorkspaceDefaultDashboardLayout[]
   milkRecords         MilkRecord[]
+  feedLogs            FeedLog[]
+  recurringRuns       RecurringRun[]
+  license             ClientLicense?
+  reportSchedules     ReportSchedule[]
+  generatedReports    GeneratedReport[]
+  exportTemplates     ExportTemplate[]
   crops               Crop[]
   inventoryItems      InventoryItem[]
 
@@ -137,13 +146,17 @@ model User {
 
 /// Links a user to a workspace with a specific role (the RBAC boundary).
 model WorkspaceMembership {
-  id          String        @id @default(uuid())
-  userId      String
-  workspaceId String
-  role        WorkspaceRole
-  isActive    Boolean       @default(true)
-  invitedAt   DateTime      @default(now())
-  acceptedAt  DateTime?
+  id             String        @id @default(uuid())
+  userId         String
+  workspaceId    String
+  role           WorkspaceRole
+  isActive       Boolean       @default(true)
+  /// Features turned off for this member (D079): GOAT_FARM, AGRICULTURE,
+  /// INVENTORY, LAND, ACCOUNTS, REPORTS, BACKUP, SETTINGS. Owners and
+  /// admins always have every feature. Enforced by WorkspaceGuard.
+  deniedFeatures String[]      @default([])
+  invitedAt      DateTime      @default(now())
+  acceptedAt     DateTime?
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
@@ -248,6 +261,121 @@ model FeatureFlag {
 /// A saved report preset — a name plus the report type and the exact query
 /// params that were on screen, so opening it re-runs the same real report
 /// through the existing analytics engine rather than storing a snapshot.
+enum ReportFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+/// A report that makes itself (D077): daily (yesterday), weekly on Mondays
+/// (the last 7 days) or monthly on the 1st (last month), at [timeOfDay]
+/// (server time, "HH:mm"), in [format]. Each run stores a GeneratedReport.
+model ReportSchedule {
+  id              String          @id @default(uuid())
+  workspaceId     String
+  reportType      String
+  frequency       ReportFrequency
+  timeOfDay       String
+  /// csv | xlsx | pdf
+  format          String
+  /// en | ur — the language of the file.
+  lang            String          @default("en")
+  isActive        Boolean         @default(true)
+  nextRunAt       DateTime
+  lastRunAt       DateTime?
+  lastError       String?
+  createdByUserId String
+  createdAt       DateTime        @default(now())
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  files     GeneratedReport[]
+
+  @@index([isActive, nextRunAt])
+  @@index([workspaceId])
+  @@map("report_schedules")
+}
+
+/// A file a schedule made. Encrypted at rest like documents and backups.
+model GeneratedReport {
+  id          String   @id @default(uuid())
+  workspaceId String
+  scheduleId  String?
+  reportType  String
+  format      String
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  data        Bytes
+  periodFrom  String?
+  periodTo    String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  schedule  ReportSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@map("generated_reports")
+}
+
+/// A saved export (D078): which report, which columns (empty = all), which
+/// date range (relative, or fixed dates), which format — exported in one tap.
+model ExportTemplate {
+  id              String    @id @default(uuid())
+  workspaceId     String
+  name            String
+  reportType      String
+  columns         Json
+  rangeKind       String
+  rangeFrom       DateTime?
+  rangeTo         DateTime?
+  format          String
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("export_templates")
+}
+
+enum LicenseStatus {
+  ACTIVE
+  BLOCKED
+}
+
+/// A client's licence (D082), made by the Super Admin: one workspace, an
+/// expiry date and a switch. A blocked or expired licence closes the
+/// workspace for every member (WorkspaceGuard); the Super Admin reopens it.
+model ClientLicense {
+  id           String        @id @default(uuid())
+  clientName   String
+  contactEmail String?
+  workspaceId  String?       @unique
+  status       LicenseStatus @default(ACTIVE)
+  expiresAt    DateTime
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+
+  @@index([expiresAt])
+  @@map("client_licenses")
+}
+
+/// Platform-wide settings the Super Admin controls (D082): the default AI key
+/// and model, the WhatsApp Graph API version and the app theme. Secret values
+/// are stored encrypted and only ever shown masked.
+model PlatformSetting {
+  key             String   @id
+  value           String
+  isSecret        Boolean  @default(false)
+  updatedByUserId String?
+  updatedAt       DateTime @updatedAt
+
+  @@map("platform_settings")
+}
+
 model SavedReport {
   id              String   @id @default(uuid())
   workspaceId     String
@@ -300,6 +428,8 @@ model Account {
   /// Accounts Receivable) cannot be deleted — only deactivated.
   isSystemAccount Boolean     @default(false)
   isActive        Boolean     @default(true)
+  /// Last 4 digits of the real bank account number, entered by the owner (never the full number). Shown on Home as "•••• 1234".
+  lastFour        String?
   /// A Household book account (its own seeded category chart) is kept out
   /// of every farm-business account picker and vice versa — same ledger
   /// engine, two separate books, never a parallel bookkeeping system.
@@ -516,23 +646,51 @@ enum RecurrenceFrequency {
 /// unattended cron-based execution needs job-scheduler infrastructure not
 /// yet set up (see RECURRING_AND_BUDGETS.md).
 model RecurringTemplate {
-  id            String              @id @default(uuid())
-  workspaceId   String
-  name          String
-  entryType     JournalEntryType
-  fromAccountId String
-  toAccountId   String
-  contactId     String?
-  amount        Decimal             @db.Decimal(18, 4)
-  memo          String?
-  frequency     RecurrenceFrequency
-  nextRunDate   DateTime
-  isActive      Boolean             @default(true)
-  createdAt     DateTime            @default(now())
+  id              String              @id @default(uuid())
+  workspaceId     String
+  name            String
+  entryType       JournalEntryType
+  fromAccountId   String
+  toAccountId     String
+  contactId       String?
+  amount          Decimal             @db.Decimal(18, 4)
+  memo            String?
+  frequency       RecurrenceFrequency
+  nextRunDate     DateTime
+  isActive        Boolean             @default(true)
+  /// Who set it up; auto runs are posted in their name (D076).
+  createdByUserId String?
+  createdAt       DateTime            @default(now())
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runs      RecurringRun[]
 
   @@map("recurring_templates")
+}
+
+enum RecurringRunMode {
+  AUTO
+  MANUAL
+}
+
+/// One posting of a recurring template for one due date (D076). The unique
+/// (template, due date) pair is the idempotency key: a due date is never
+/// posted twice, whether by the daily worker, the app-start check or Run now.
+model RecurringRun {
+  id             String           @id @default(uuid())
+  workspaceId    String
+  templateId     String
+  dueDate        DateTime
+  mode           RecurringRunMode
+  journalEntryId String?
+  createdAt      DateTime         @default(now())
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  template  RecurringTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, dueDate])
+  @@index([workspaceId, createdAt])
+  @@map("recurring_runs")
 }
 
 /// A planned spending/income limit for one account over one period.
@@ -625,6 +783,7 @@ model Animal {
   healthRecords   AnimalHealthRecord[]
   weightRecords   AnimalWeightRecord[]
   milkRecords     MilkRecord[]
+  feedLogs        FeedLog[]
   breedingsAsDam  BreedingRecord[]     @relation("BreedingDam")
   breedingsAsSire BreedingRecord[]     @relation("BreedingSire")
   journalEntries  JournalEntry[]
@@ -956,6 +1115,32 @@ model MilkRecord {
   @@map("milk_records")
 }
 
+/// Goat feeding log (2026-12-09, DECISIONS.md D074): what was fed, to one
+/// goat or to a named group, how much, by whom. Quantity is an exact
+/// decimal (kg), never a float.
+model FeedLog {
+  id          String   @id @default(uuid())
+  workspaceId String
+  logDate     DateTime
+  /// One goat, or null when the feed went to a group ([groupName]).
+  animalId    String?
+  groupName   String?
+  feedType    String
+  quantityKg  Decimal  @db.Decimal(10, 2)
+  givenBy     String
+  notes       String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  animal    Animal?   @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, logDate])
+  @@index([workspaceId, animalId])
+  @@map("feed_logs")
+}
+
 // ---------------------------------------------------------------------------
 // Agriculture — crops, optionally tied to a land parcel (2026-11-07).
 // ---------------------------------------------------------------------------
@@ -1196,10 +1381,67 @@ model Backup {
   startedAt       DateTime      @default(now())
   completedAt     DateTime?
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace    Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  remoteCopies BackupRemoteCopy[]
 
   @@index([workspaceId, startedAt])
   @@map("backups")
+}
+
+/// Where a workspace ALSO sends its backups (Feature 2): Google Drive, Dropbox,
+/// OneDrive, S3/R2, WebDAV, FTP, SFTP, an SMB share or a server folder. The
+/// primary copy always stays on the server; a destination is an extra copy.
+/// `configEncrypted` holds ALL settings including secrets and OAuth tokens as
+/// AES-256-GCM (EncryptionService); it is never returned by the API.
+model BackupDestination {
+  id              String   @id @default(uuid())
+  workspaceId     String
+  /// Registry id, e.g. GOOGLE_DRIVE, S3, WEBDAV.
+  providerId      String
+  label           String?
+  configEncrypted String
+  /// Upload every new backup here (manual and daily).
+  isActive        Boolean  @default(true)
+  /// PENDING_AUTH (sign-in not finished) | NOT_TESTED (saved, not yet tested) | CONNECTED | ERROR
+  status          String   @default("PENDING_AUTH")
+  /// Non-secret account hint shown in the app, e.g. the Google account email.
+  accountLabel    String?
+  lastTestedAt    DateTime?
+  lastTestOk      Boolean?
+  lastError       String?
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workspace    Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  remoteCopies BackupRemoteCopy[]
+
+  @@unique([workspaceId, providerId])
+  @@index([workspaceId])
+  @@map("backup_destinations")
+}
+
+/// One uploaded copy of a Backup on one destination.
+model BackupRemoteCopy {
+  id            String   @id @default(uuid())
+  backupId      String
+  destinationId String
+  /// Provider-specific reference (file id / key / path). Never exposed to clients.
+  remoteRef     String?
+  /// UPLOADED | FAILED
+  status        String
+  error         String?
+  sizeBytes     Int?
+  /// SHA-256 of the encrypted file as uploaded.
+  sha256        String?
+  createdAt     DateTime @default(now())
+
+  backup      Backup            @relation(fields: [backupId], references: [id], onDelete: Cascade)
+  destination BackupDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([backupId])
+  @@index([destinationId])
+  @@map("backup_remote_copies")
 }
 
 // ---------------------------------------------------------------------------

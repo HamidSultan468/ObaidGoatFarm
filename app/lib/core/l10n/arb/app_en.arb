@@ -914,6 +914,18 @@
       }
     }
   },
+  "ntBackupCopyFailedTitle": "Backup copy failed",
+  "ntBackupCopyFailedBody": "Not copied to {failed} of {total} places",
+  "@ntBackupCopyFailedBody": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ntBackupRestoredTitle": "Backup restored",
   "ntBackupRestoredBody": "\"{workspace}\" was created from the backup of {date}. Your original workspace was not changed.",
   "@ntBackupRestoredBody": {
@@ -1137,7 +1149,8 @@
   "adTagInvalid": "Enter a tag number (letters, digits, - / .).",
   "adTagField": "Tag number *",
   "adSexField": "Sex *",
-  "adBreedField": "Breed (e.g. Beetal, Teddy)",
+  "adBreedField": "Breed",
+  "adBreedHint": "e.g. Beetal, Teddy",
   "adDobField": "Date of birth",
   "adAcquiredBy": "Acquired by",
   "adAcquisitionDate": "Acquisition date",
@@ -1384,7 +1397,8 @@
   "lnAreaInvalid": "Enter the area, e.g. 12 or 2.5",
   "lnLeaseEndBefore": "Lease end cannot be before lease start.",
   "lnAddFallback": "Could not add the land record.",
-  "lnNameField": "Name *  (e.g. North field)",
+  "lnNameField": "Name *",
+  "lnNameHint": "e.g. North field",
   "lnAreaField": "Area *",
   "lnUnitField": "Unit",
   "lnUnitHint": "1 kanal = 20 marla · 1 acre = 8 kanal · 1 marla = 272.25 sq ft",
@@ -1392,7 +1406,8 @@
   "lnSurveyField": "Khasra / survey number",
   "lnTenureField": "Tenure",
   "lnOwnerField": "Owner name (as on record)",
-  "lnUseField": "Land use (e.g. wheat, fodder, orchard)",
+  "lnUseField": "Land use",
+  "lnUseHint": "e.g. wheat, fodder, orchard",
   "lnLandlord": "Landlord (contact)",
   "lnTenant": "Tenant (contact)",
   "lnLeaseStart": "Lease start",
@@ -1502,7 +1517,8 @@
   "crMarkHarvested": "Mark harvested",
   "crNeedName": "Enter a crop name",
   "crNeedArea": "Enter the planted area",
-  "crNameField": "Crop name (e.g. Wheat)",
+  "crNameField": "Crop name",
+  "crNameHint": "e.g. Wheat",
   "crAreaField": "Area",
   "crParcelField": "Land parcel (optional)",
   "ivTitle": "Inventory",
@@ -1557,7 +1573,8 @@
   "ivPresetSupplies": "Supplies",
   "ivPresetEquipment": "Equipment",
   "ivQuantityField": "Quantity",
-  "ivUnitField": "Unit (e.g. kg, bags)",
+  "ivUnitField": "Unit",
+  "ivUnitHint": "e.g. kg, bags",
   "ivThresholdField": "Low stock threshold",
   "mkTitle": "Milk Records",
   "mkAdd": "Add record",
@@ -1608,7 +1625,8 @@
   "acNoAccounts": "No accounts yet.",
   "acSystemAccount": "System account",
   "acCreateFailed": "Could not create the account.",
-  "acCodeField": "Code (e.g. 1050)",
+  "acCodeField": "Code",
+  "acCodeHint": "e.g. 1050",
   "acTypeField": "Type",
   "acCreate": "Create",
   "acStatement": "Statement",
@@ -1716,7 +1734,8 @@
   "acTwoDifferent": "The two accounts must be different.",
   "acTemplateCreateFailed": "Could not create the template.",
   "acAddTemplateTitle": "Add recurring template",
-  "acTemplateName": "Name (e.g. \"Monthly rent\")",
+  "acTemplateName": "Name",
+  "acTemplateNameHint": "e.g. \"Monthly rent\"",
   "acFromAccount": "From account",
   "acToAccount": "To account",
   "acFrequency": "Frequency",
@@ -2395,7 +2414,7 @@
   "seBkDeleted": "Backup deleted.",
   "seBkTitle": "Backup & restore",
   "seBkHelp": "Encrypted backups of all records and documents in this workspace, stored on this server.",
-  "seBkManual": "Manual Cloud Backup: there is no direct Google Drive/OneDrive login yet — download or share the backup file yourself, straight to Drive, WhatsApp or email.",
+  "seBkManual": "Tip: add Google Drive, Dropbox, OneDrive, a NAS or a folder under “Backup destinations” to copy every backup there automatically. You can still download or share a backup file yourself.",
   "seBkStatusFailed": "Could not load backup status.",
   "seBkNone": "No backup yet.",
   "seBkLast": "Last successful backup: {when} · {count} backup(s), {size}",
@@ -3070,6 +3089,14 @@
   "waCheckAi": "AI for drafts",
   "waCheckMyLink": "Your phone linked",
   "waCheckVoice": "Voice notes",
+  "waDetailConfigMissing": "WhatsApp Business details have not been entered",
+  "waDetailDisabled": "Turned off in Settings",
+  "waDetailNoWebhook": "No message has reached the webhook yet",
+  "waDetailNoReplies": "No replies sent yet",
+  "waDetailReplyFailed": "Last reply failed",
+  "waDetailNoAi": "No AI provider: messages that record something cannot become drafts",
+  "waDetailNotLinked": "Your phone is not linked yet",
+  "waDetailVoiceOff": "Voice notes are off (no speech-to-text key on the server)",
   "waOwnerOnly": "Only the owner or an admin can check the connection.",
   "waOpenSettings": "Open WhatsApp settings",
   "waControlTitle": "Control by voice or text",
@@ -3090,5 +3117,1097 @@
   "waResultFailed": "Failed",
   "waResultOpened": "Opened",
   "waReviewDrafts": "Review drafts",
-  "waTry": "Try:"
+  "waTry": "Try:",
+  "tierSuperAdmin": "Super Admin",
+  "tierAdmin": "Admin",
+  "tierManagerialStaff": "Managerial Staff",
+  "tierClient": "Client",
+  "tierSuperAdminDesc": "Full access to the whole system: every workspace, all users and roles, feature switches and the Super Admin Panel.",
+  "tierAdminDesc": "Runs the workspace: people and their roles, settings, backups and the Admin Panel.",
+  "tierManagerialStaffDesc": "Manages the farm work they are allowed: records, animals, crops, accounts and tasks.",
+  "tierClientDesc": "A view-only account: sees the workspace's information but cannot manage people or settings.",
+  "tierSignedInAs": "Signed in as {tier}",
+  "@tierSignedInAs": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "navAdminPanel": "Admin Panel",
+  "navSuperAdminPanel": "Super Admin Panel",
+  "amSecWorkspaces": "Every workspace: turn on or off, feature switches",
+  "amSecWorkspacesRead": "Every workspace and its size",
+  "amSecUsers": "All accounts: platform role, on or off, reset codes",
+  "amSecUsersRead": "All accounts and their workspaces",
+  "amSecLogs": "Important actions, newest first",
+  "amPlatformOverview": "Platform overview",
+  "amReadOnlyNote": "View only: changes here are made by the Super Admin.",
+  "amStatusActive": "Active",
+  "amStatusInactive": "Inactive",
+  "amChangePlatformRole": "Change platform role",
+  "apSubtitle": "People and account tiers of {workspace}",
+  "@apSubtitle": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "apYourAccess": "Your access",
+  "apTier": "Account tier",
+  "apWorkspaceRole": "Workspace role",
+  "apTiers": "The four account tiers",
+  "apTiersHelp": "What each tier may do. The number is how many people of this workspace are in it.",
+  "apPeople": "People by tier",
+  "apPeopleHelpManage": "Change a person's role to move them to another tier. Owners and your own role cannot be changed here.",
+  "apPeopleHelpView": "Only the workspace's owner or admins can change roles.",
+  "apNoMembers": "No people in this workspace yet.",
+  "apPlatform": "Platform",
+  "apPlatformSuperHelp": "Workspaces, users, platform roles and feature switches of the whole system.",
+  "apPlatformAdminHelp": "See every workspace and account. Changes are made by the Super Admin.",
+  "sxGroupYou": "You",
+  "sxGroupLook": "Look",
+  "sxGroupLayout": "Layout",
+  "sxGroupWorkspace": "Workspace and security",
+  "sxGroupAdmin": "Administration",
+  "sxLanguages": "Languages",
+  "sxStartup": "Startup and home",
+  "sxThemes": "Themes",
+  "sxDayNight": "Day / Night",
+  "sxDesigns": "Designs",
+  "sxDashboard": "Dashboard customization",
+  "sxTouchMove": "Touch to move tabs",
+  "sxAccountSub": "Name, e-mail, password and your account tier",
+  "sxLanguagesSub": "English or Urdu; English is the base language",
+  "sxStartupSub": "Opens on Home in English, no tab preselected",
+  "sxThemesSub": "Leather colour of the whole app",
+  "sxDayNightSub": "Dark leather or light parchment",
+  "sxDesignsSub": "3D depth, leather texture, reset",
+  "sxFontsSub": "Typeface and text size",
+  "sxDashboardSub": "Tile size, order, font and colour",
+  "sxTouchMoveSub": "Rearrange tabs with a long press",
+  "sxMenuSub": "Order of the side menu, hide pages",
+  "sxBrandingSub": "Logo and pictures",
+  "sxNotificationsSub": "Alerts, reminders, WhatsApp",
+  "sxWorkspaceSub": "Backup, AI and farming tips",
+  "sxSecuritySub": "Two-step sign-in and active sessions",
+  "sxAdminPanelSub": "People and account tiers of this workspace",
+  "sxSuperAdminPanelSub": "Workspaces, users, roles and feature switches",
+  "sxLanguagesHelp": "The app changes language at once.",
+  "sxBaseLanguage": "Base language",
+  "sxEnglishName": "English",
+  "sxStartInEnglish": "Start in English",
+  "sxStartInEnglishHelp": "Always open the app in English, the base language. Turn off to keep the language you used last.",
+  "sxStartupHelp": "How the app opens.",
+  "sxOpensOn": "Opens on",
+  "sxStartLanguage": "Language at start",
+  "sxLastUsedLanguage": "The language used last",
+  "sxPreselectedTab": "Selected tab at start",
+  "sxNone": "None",
+  "sxSwitchToEnglish": "Switch to English now",
+  "sxThemesHelp": "Every theme keeps the 3D leather and metallic gold design; only the leather tone changes.",
+  "sxThemeEmerald": "Emerald leather",
+  "sxThemeOnyx": "Onyx leather",
+  "sxThemeWalnut": "Walnut leather",
+  "sxThemeEmeraldHelp": "Dark green-black leather, the approved design",
+  "sxThemeOnyxHelp": "Deep black leather",
+  "sxThemeWalnutHelp": "Warm brown leather",
+  "sxDayNightHelp": "Applies to every screen at once.",
+  "sxNight": "Night",
+  "sxNightHelp": "Dark leather, the approved design",
+  "sxDay": "Day",
+  "sxDayHelp": "Light parchment leather with darker gold",
+  "sxDepth": "3D depth",
+  "sxDepthHelp": "How raised the cards, buttons and icons look.",
+  "sxDepthRelief": "Full relief",
+  "sxDepthReliefHelp": "Raised edges, gloss and shadows (the approved design)",
+  "sxDepthSoft": "Soft",
+  "sxDepthSoftHelp": "Lighter relief and softer shadows",
+  "sxDepthFlat": "Flat",
+  "sxDepthFlatHelp": "No relief, gloss or shadows",
+  "sxTexture": "Leather texture",
+  "sxTextureHelp": "The leather grain behind every screen",
+  "sxResetLook": "Reset to the approved design",
+  "sxResetLookHelp": "Emerald leather, Night, full relief, leather texture and the Poppins font.",
+  "sxTypeface": "Typeface",
+  "sxTypefaceHelp": "The letters of the whole app. Urdu always uses the phone's Urdu font, so it never breaks.",
+  "sxFontPoppins": "Poppins (default)",
+  "sxFontPlayfair": "Playfair Display (serif)",
+  "sxFontSystem": "System (Roboto)",
+  "sxTouchMoveHelp": "When on, long-press a tab in the bottom bar or a Home tile, then drop it on another to swap places.",
+  "sxTouchMoveOn": "On: long-press a tab to move it",
+  "sxTouchMoveOff": "Off: tabs stay where they are",
+  "sxBottomTabs": "Bottom bar tabs",
+  "sxBottomTabsHelp": "Drag a tab by its handle to change the order.",
+  "sxBottomTabsLocked": "Turn on Touch to move tabs to change the order.",
+  "sxDragToMove": "Drag to move",
+  "sxResetTabOrder": "Reset tab order",
+  "sxHomeTiles": "Home tiles",
+  "sxHomeTilesHelp": "Drag a tile by its handle to change the order. Choose each tile's size and colour.",
+  "sxSizeSmall": "Small",
+  "sxSizeMedium": "Medium",
+  "sxSizeLarge": "Large",
+  "sxAccentGold": "Gold",
+  "sxAccentSilver": "Silver",
+  "sxAccentCopper": "Copper",
+  "sxAccentEmerald": "Emerald",
+  "sxTileLettering": "Tile lettering",
+  "sxTileLetteringHelp": "Font and size of the tile names on Home.",
+  "sxTileFontReference": "Reference (condensed)",
+  "sxOpenHome": "Open Home",
+  "sxResetDashboard": "Reset dashboard",
+  "sxLeatherColour": "Leather colour",
+  "sxLightOrDark": "Light or dark",
+  "sxAppLanguage": "App language",
+  "sxWhenAppOpens": "When the app opens",
+  "sxRearrangeByTouch": "Rearrange by touch",
+  "navHistoryBack": "Back",
+  "navHistoryForward": "Forward",
+  "flTitle": "Feed log",
+  "flSubtitle": "What each goat or group ate, and how much",
+  "flAdd": "Add feeding",
+  "flEditTitle": "Edit feeding",
+  "flRangeToday": "Today",
+  "flRange7": "7 days",
+  "flRange30": "30 days",
+  "flRangeAll": "All",
+  "flAllGoats": "All goats and groups",
+  "flByDay": "Per day",
+  "flByWeek": "Per week",
+  "flTotalInRange": "Total in this period",
+  "flKg": "{qty} kg",
+  "@flKg": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "flEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@flEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flWeekOf": "Week of {date}",
+  "@flWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "flEmpty": "No feedings recorded for this filter yet.",
+  "flLoadFailed": "Could not load the feed log.",
+  "flTargetGoat": "One goat",
+  "flTargetGroup": "Group",
+  "flGoatField": "Goat",
+  "flGroupField": "Group name",
+  "flGroupHint": "e.g. Kids pen",
+  "flFeedType": "Feed type",
+  "flFeedTypeHint": "e.g. Wanda",
+  "flQuantity": "Quantity (kg)",
+  "flGivenBy": "Given by",
+  "flNotes": "Notes (optional)",
+  "flNeedGoat": "Choose a goat.",
+  "flNeedGroup": "Write the group name.",
+  "flNeedFeed": "Write the feed type.",
+  "flNeedQty": "Write a quantity like 2.5 (kg, up to 2 decimals).",
+  "flNeedGivenBy": "Write who gave the feed.",
+  "flDeleteTitle": "Delete this feeding?",
+  "flDeleteBody": "{qty} kg of {feed} on {date} will be removed.",
+  "@flDeleteBody": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "feed": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "flDeleteFailed": "Could not delete the feeding.",
+  "flSaveFailed": "Could not save the feeding.",
+  "flRowSubtitle": "{target} · {date} · given by {name}",
+  "@flRowSubtitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ldTemplates": "Templates",
+  "ldChooseTitle": "Land templates",
+  "ldBuy": "Buy land",
+  "ldBuySub": "New parcel, price, seller and payment",
+  "ldSell": "Sell land",
+  "ldSellSub": "Sell one of your parcels; the gain or loss is booked",
+  "ldLease": "Lease land",
+  "ldLeaseSub": "Give your land on lease, or take land on lease",
+  "ldPrice": "Price (Rs.)",
+  "ldRent": "Rent for the period (Rs.)",
+  "ldSeller": "Seller name",
+  "ldBuyer": "Buyer name",
+  "ldLessee": "Lessee name (who takes the land)",
+  "ldLessor": "Owner name (who gives the land)",
+  "ldPaymentAccount": "Paid through (cash or bank)",
+  "ldReceivedAccount": "Received in (cash or bank)",
+  "ldPaidNow": "Paid now (Rs., optional)",
+  "ldReceivedNow": "Received now (Rs., optional)",
+  "ldPaidNowHint": "Empty = the full amount",
+  "ldDocNumber": "Registry / agreement no. (optional)",
+  "ldParcel": "Parcel",
+  "ldNewLand": "New land (not in the list)",
+  "ldLeaseOut": "Give on lease",
+  "ldLeaseIn": "Take on lease",
+  "ldStart": "Lease starts",
+  "ldEnd": "Lease ends",
+  "ldTerms": "Terms (optional)",
+  "ldDocuments": "Documents",
+  "ldAddDocument": "Add document",
+  "ldNoDocuments": "No documents yet: add a photo or PDF of the fard, registry or agreement.",
+  "ldNeedName": "Write the land name.",
+  "ldNeedKhasra": "Write the khasra number.",
+  "ldNeedArea": "Write the area, e.g. 8.",
+  "ldNeedPrice": "Write the amount, e.g. 250000.",
+  "ldNeedParty": "Write the other party's name.",
+  "ldNeedAccount": "Choose a cash or bank account.",
+  "ldNeedParcel": "Choose the parcel.",
+  "ldPaidTooMuch": "The amount paid now cannot be more than the total.",
+  "ldEndBeforeStart": "The lease cannot end before it starts.",
+  "ldSaved": "Saved, and the ledger entry is posted.",
+  "ldSavedPending": "Saved; the ledger entry waits for approval.",
+  "ldSaveFailed": "Could not save the land deal.",
+  "ldDocUploadFailed": "Saved, but {count} document(s) could not be uploaded. Add them on the parcel page.",
+  "@ldDocUploadFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ldNoOwnedParcels": "You have no active land of your own to sell or lease out.",
+  "ldKhasra": "Khasra no.",
+  "ldLandName": "Land name",
+  "rcAutoNote": "Each one posts by itself on its due date. Run now posts the next one at once.",
+  "rcRecentRuns": "Recent runs",
+  "rcAuto": "Auto",
+  "rcManual": "Manual",
+  "rcRunRow": "{name} · due {date}",
+  "@rcRunRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rcNoRuns": "No runs yet. The first one appears here on its due date.",
+  "raNoChart": "Nothing to draw for this period.",
+  "raSaveTemplate": "Save as export template",
+  "raTemplates": "Export templates (one tap)",
+  "raTemplateName": "Template name",
+  "raColumns": "Columns",
+  "raAllColumnsHint": "Tick the columns to keep. None ticked = every column.",
+  "raRange": "Date range",
+  "raRangeToday": "Today",
+  "raRange7": "Last 7 days",
+  "raRange30": "Last 30 days",
+  "raRangeThisMonth": "This month",
+  "raRangeLastMonth": "Last month",
+  "raRangeThisYear": "This year",
+  "raRangeCustom": "The dates on screen",
+  "raFormat": "Format",
+  "raTemplateSaved": "Export template saved.",
+  "raTemplateFailed": "Could not save the export template.",
+  "raNeedName": "Write a name.",
+  "raSchedules": "Scheduled reports",
+  "raSchedulesHelp": "A schedule makes the report file by itself: daily (yesterday), weekly on Mondays (the last 7 days) or monthly on the 1st (last month).",
+  "raAddSchedule": "Add schedule",
+  "raFrequency": "How often",
+  "raDaily": "Daily",
+  "raWeekly": "Weekly",
+  "raMonthly": "Monthly",
+  "raTime": "Time",
+  "raScheduleRow": "{frequency} at {time} · {format}",
+  "@raScheduleRow": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "raNextRun": "Next file: {date}",
+  "@raNextRun": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "raLastFailed": "The last try failed; it will try again at the next time.",
+  "raMakeNow": "Make it now",
+  "raMadeNow": "Report made; it is in the files below.",
+  "raNoSchedules": "No schedules yet.",
+  "raFiles": "Files made by schedules",
+  "raNoFiles": "No files yet. The first one appears after its time.",
+  "raScheduleFailed": "Could not save the schedule.",
+  "raLoadFailed": "Could not load this list.",
+  "raActionFailed": "That did not work. Please try again.",
+  "raPeriod": "{from} to {to}",
+  "@raPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "raSavedReportsLink": "Saved & scheduled",
+  "pmTitle": "No permission",
+  "pmBody": "{feature} is turned off for you. Ask the workspace owner or an admin to turn it on.",
+  "@pmBody": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "pmGoHome": "Go to Home",
+  "pmPermissions": "Permissions",
+  "pmDialogTitle": "What {name} can open",
+  "@pmDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pmDialogHelp": "Switch a feature off to block it for this member. Owners and admins always have everything.",
+  "pmSaved": "Permissions saved.",
+  "pmSaveFailed": "Could not save the permissions.",
+  "pmGoatFarm": "Goat Farm",
+  "pmAgriculture": "Agriculture",
+  "pmInventory": "Inventory",
+  "pmLand": "Land",
+  "pmAccounts": "Accounts",
+  "pmReports": "Reports",
+  "pmBackup": "Backup",
+  "pmSettings": "Settings",
+  "pmNoPermissionError": "No permission: this feature is turned off for you.",
+  "orBanner": "Offline - showing last saved data",
+  "sm000": "A fixed range needs a start and an end on or after it",
+  "sm001": "A journal entry needs at least two lines",
+  "sm002": "A non-empty file is required",
+  "sm003": "A non-empty picture is required",
+  "sm004": "A request with this Idempotency-Key is still being processed",
+  "sm005": "A task can only be assigned to an active member of this workspace",
+  "sm006": "AI is not set up for this workspace. An owner or admin can add an API key in Settings. Manual entry works as usual.",
+  "sm007": "AI provider not found",
+  "sm008": "Account is inactive or no longer exists",
+  "sm009": "Account not found",
+  "sm010": "An account with this code already exists",
+  "sm011": "An account with this email already exists",
+  "sm012": "An animal cannot be its own parent",
+  "sm013": "An animal with this tag number already exists",
+  "sm014": "An invoice with this number already exists",
+  "sm015": "Animal not found",
+  "sm016": "Backup not found",
+  "sm017": "Breeding record not found",
+  "sm018": "Budget not found",
+  "sm019": "CORS_ORIGIN is required outside development (comma-separated allowed origins) — refusing to start wide open",
+  "sm020": "Call MFA setup first",
+  "sm021": "Choose a backup file",
+  "sm022": "Choose an active cash or bank account",
+  "sm023": "Choose at least one role or member",
+  "sm024": "Choose one goat or one group",
+  "sm025": "Choose which of your parcels is leased out",
+  "sm026": "Contact not found",
+  "sm027": "Could not create a unique workspace identifier",
+  "sm028": "Could not fetch the weather forecast right now.",
+  "sm029": "Could not generate a unique workspace identifier — try a different name",
+  "sm030": "Could not look up that location right now. Try again shortly.",
+  "sm031": "Crop not found",
+  "sm032": "Current password is incorrect",
+  "sm033": "Delivery not found",
+  "sm034": "Document not found",
+  "sm035": "Draft not found",
+  "sm036": "ENCRYPTION_KEY must be a 64-character hex string (32 bytes)",
+  "sm037": "Enter a valid phone number, e.g. +92 300 1234567",
+  "sm038": "Every recipient must be an active member of this workspace",
+  "sm039": "Export template not found",
+  "sm040": "Feed log not found",
+  "sm041": "Files may be at most 10 MB",
+  "sm042": "GENERAL documents do not belong to a record",
+  "sm043": "Give either sireId or externalSire, not both",
+  "sm044": "Health record not found",
+  "sm045": "Idempotency-Key must be 8-100 letters, digits, \"-\" or \"_\"",
+  "sm046": "Invalid MFA challenge token",
+  "sm047": "Invalid animal",
+  "sm048": "Invalid contact",
+  "sm049": "Invalid dam",
+  "sm050": "Invalid email or password",
+  "sm051": "Invalid from/to date",
+  "sm052": "Invalid land parcel",
+  "sm053": "Invalid or expired code",
+  "sm054": "Invalid record for this document",
+  "sm055": "Invalid signature",
+  "sm056": "Invalid storage key",
+  "sm057": "Invalid verification code",
+  "sm058": "Inventory item not found",
+  "sm059": "Invoice not found",
+  "sm060": "Journal entry not found",
+  "sm061": "Journal line not found on this account",
+  "sm062": "Kid tag numbers must be unique",
+  "sm063": "Land parcel not found",
+  "sm064": "Land you lease in cannot be leased out here",
+  "sm065": "Link not found",
+  "sm066": "MFA challenge has expired — please log in again",
+  "sm067": "MFA is already enabled on this account",
+  "sm068": "MFA is not enabled on this account",
+  "sm069": "Member not found",
+  "sm070": "Milk record not found",
+  "sm071": "More kids registered than were born",
+  "sm072": "Name, khasra and area of the leased land are needed",
+  "sm073": "No Accounts Receivable account found for this workspace",
+  "sm074": "No account exists for that email yet — they must register first",
+  "sm075": "No custom picture for this slot",
+  "sm076": "No location set for this workspace yet",
+  "sm077": "No verified receipt found for this code",
+  "sm078": "No workspace specified for this request",
+  "sm079": "Notification not found",
+  "sm080": "One or more accounts are invalid or inactive",
+  "sm081": "One or more users do not exist or are inactive",
+  "sm082": "Only JPEG, PNG or WEBP pictures are allowed",
+  "sm083": "Only JPEG, PNG, WEBP images and PDF documents are allowed",
+  "sm084": "Only a draft invoice can be deleted — an issued one must stay for the audit trail",
+  "sm085": "Only a draft invoice can be issued",
+  "sm086": "Only a posted entry can be reversed",
+  "sm087": "Only active land you own can be sold",
+  "sm088": "Only an issued invoice can be marked paid",
+  "sm089": "Only the owner of the workspace this backup came from can restore it",
+  "sm090": "Owners and admins always have every feature",
+  "sm091": "Password must be at least 12 characters long",
+  "sm092": "Photo must be an uploaded attachment belonging to this animal",
+  "sm093": "Pictures may be at most 1 MB",
+  "sm094": "Recurring template not found",
+  "sm095": "Refresh token is invalid or expired",
+  "sm096": "Report file not found",
+  "sm097": "Saved report not found",
+  "sm098": "Schedule not found",
+  "sm099": "Send areaValue and areaUnit together",
+  "sm100": "Session not found",
+  "sm101": "Set both quiet-hours times, or clear both",
+  "sm102": "Sold land cannot be leased",
+  "sm103": "System accounts cannot be deactivated",
+  "sm104": "Task not found",
+  "sm105": "That account is not a Household account",
+  "sm106": "That email is already in use",
+  "sm107": "The Super Admin Owner account cannot be deactivated",
+  "sm108": "The Super Admin Owner role cannot be reassigned here",
+  "sm109": "The backup could not be completed. See the backup list for details.",
+  "sm110": "The dam is no longer active on the farm",
+  "sm111": "The person who set up this schedule can no longer open this report",
+  "sm112": "The restore failed and nothing was changed",
+  "sm113": "The workspace owner cannot be removed",
+  "sm114": "The workspace owner's role cannot be changed here — ownership transfer is a separate operation",
+  "sm115": "This Idempotency-Key was already used for a different request",
+  "sm116": "This WhatsApp number is already connected to another workspace",
+  "sm117": "This action requires multi-factor authentication to be enabled on your account",
+  "sm118": "This animal has transactions, breeding records, offspring or documents, so it cannot be deleted. Mark it sold or deceased instead.",
+  "sm119": "This animal was changed by someone else since you opened it. Reload it and apply your change again.",
+  "sm120": "This backup did not complete",
+  "sm121": "This backup is still running",
+  "sm122": "This contact has transactions or invoices, so it cannot be deleted. Mark it inactive instead.",
+  "sm123": "This dam already has an open breeding record",
+  "sm124": "This document could not be read",
+  "sm125": "This document failed its integrity check",
+  "sm126": "This draft was already reviewed",
+  "sm127": "This draft was just reviewed by someone else",
+  "sm128": "This due date was just posted; try again",
+  "sm129": "This entry has already been reversed",
+  "sm130": "This entry is not awaiting approval",
+  "sm131": "This land record was changed by someone else since you opened it. Reload it and apply your change again.",
+  "sm132": "This phone number is linked to another member",
+  "sm133": "This recurring template is inactive",
+  "sm134": "This role is view-only and cannot update task status",
+  "sm135": "This token cannot be used as a bearer token",
+  "sm136": "This user is already a member of the workspace",
+  "sm137": "Tip not found",
+  "sm138": "Unknown time zone",
+  "sm139": "User not found",
+  "sm140": "Verification failed",
+  "sm141": "WhatsApp is not connected for this workspace yet",
+  "sm142": "Workspace not found",
+  "sm143": "You cannot change your own permissions",
+  "sm144": "You cannot change your own platform role",
+  "sm145": "You cannot change your own role",
+  "sm146": "You cannot deactivate your own account",
+  "sm147": "You cannot remove yourself from the workspace",
+  "sm148": "You do not have access to this workspace",
+  "sm149": "You do not have permission to perform this action",
+  "sm150": "You may only update the status of your own tasks",
+  "sm151": "You may only view your own tasks",
+  "sm152": "Your role cannot open this report",
+  "sm153": "Your role does not permit this action",
+  "sm154": "amount must be a decimal string, e.g. \"100.00\" or \"-100.00\"",
+  "sm155": "amount must be a positive decimal string",
+  "sm156": "amount must be a positive decimal string, e.g. \"1250.00\"",
+  "sm157": "areaValue must be a decimal with up to 4 places",
+  "sm158": "areaValue must be a positive decimal string, e.g. \"12.5\"",
+  "sm159": "areaValue must be greater than zero",
+  "sm160": "asOf must be a date (YYYY-MM-DD)",
+  "sm161": "code must be alphanumeric (hyphens allowed)",
+  "sm162": "code must be the 6-digit reset code",
+  "sm163": "expectedKiddingDate must be after matingDate",
+  "sm164": "format must be csv, xlsx or pdf",
+  "sm165": "from/to must be ISO dates",
+  "sm166": "from/to must be dates (YYYY-MM-DD) with from on or before to",
+  "sm167": "incomeAccountId is required to issue an invoice",
+  "sm168": "kiddingDate cannot be before matingDate",
+  "sm169": "leaseEndDate cannot be before leaseStartDate",
+  "sm170": "lowStockThreshold must be a decimal with up to 3 places",
+  "sm171": "model must be a Claude model id, e.g. claude-opus-5-5",
+  "sm172": "nextDueDate cannot be before recordDate",
+  "sm173": "paidNow must be between 0 and the price",
+  "sm174": "price must be greater than zero",
+  "sm175": "quantity must be a decimal with up to 3 places",
+  "sm176": "quantity must be a positive decimal string",
+  "sm177": "quantityKg must be a decimal with up to 2 places",
+  "sm178": "quantityL must be a decimal with up to 2 places",
+  "sm179": "slug must be lowercase letters, numbers, and single hyphens only",
+  "sm180": "tagNumber must be 1-40 letters/digits (dash, slash, dot allowed)",
+  "sm181": "timeOfDay must be HH:mm",
+  "sm182": "unitPrice must be a positive decimal string",
+  "sm183": "weightKg must be a positive decimal string with up to 3 decimals, e.g. \"32.500\"",
+  "sm184": "weightKg must be greater than zero",
+  "sm185": "yieldQuantity must be a decimal with up to 4 places",
+  "smp00": "{a} is not an automatic rule",
+  "@smp00": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp01": "A task in {a} status cannot move to {b}",
+  "@smp01": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "smp02": "Account code {a} is already used for another kind of account",
+  "@smp02": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp03": "Cannot change status from {a} to {b}",
+  "@smp03": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "smp04": "Cannot record kidding for a {a} breeding record",
+  "@smp04": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp05": "Could not turn this into a record: {a}",
+  "@smp05": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp06": "Journal entry is not balanced: lines sum to {a}, expected 0",
+  "@smp06": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp07": "No Accounts Payable account",
+  "smp08": "No Accounts Receivable account",
+  "smp09": "No AI provider could handle the request ({a}). Manual entry still works.",
+  "@smp09": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp10": "No location found matching \"{a}\"",
+  "@smp10": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp11": "Tag number {a} is already in use",
+  "@smp11": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp12": "The {a} must be male",
+  "@smp12": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp13": "The {a} must be female",
+  "@smp13": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp14": "This animal is already marked {a}",
+  "@smp14": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp15": "This draft was already {a}",
+  "@smp15": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp16": "Unknown feature flag: {a}",
+  "@smp16": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp17": "Unknown picture slot \"{a}\"",
+  "@smp17": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp18": "Unknown report \"{a}\"",
+  "@smp18": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp19": "recordId is required for {a} documents",
+  "@smp19": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp20": "status must be one of {a}",
+  "@smp20": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp21": "value must be a positive decimal and unit one of {a}",
+  "@smp21": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "smp22": "Invalid {a}",
+  "@smp22": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "sm186": "This workspace is blocked. Contact your provider.",
+  "sm187": "This workspace licence has expired. Contact your provider.",
+  "sm188": "Unknown setting",
+  "sm189": "Invalid value for this setting",
+  "sm190": "A licence for this workspace already exists",
+  "sm191": "Licence not found",
+  "sm192": "Write the client name",
+  "sm193": "Choose the expiry date",
+  "sm194": "No permission: this feature is turned off for you",
+  "saLicenses": "Client licences",
+  "saLicensesSub": "Create a client, set its expiry, block or reopen it",
+  "saProviders": "API and provider settings",
+  "saProvidersSub": "The default AI key and model, and the WhatsApp version",
+  "saTheme": "Theme management",
+  "saThemeSub": "Set the leather colour for all clients",
+  "saAddClient": "Add client",
+  "saNoLicenses": "No clients yet. Add the first client licence.",
+  "saClientName": "Client name",
+  "saClientEmail": "Contact e-mail (optional)",
+  "saClientWorkspace": "Workspace (optional)",
+  "saNoWorkspace": "No workspace yet",
+  "saExpiry": "Licence ends on",
+  "saNotes": "Notes (optional)",
+  "saNeedName": "Write the client name.",
+  "saNeedExpiry": "Choose the date the licence ends.",
+  "saStatusActive": "Active",
+  "saStatusBlocked": "Blocked",
+  "saStatusExpired": "Expired",
+  "saEndsOn": "Ends {date}",
+  "@saEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "saBlock": "Block",
+  "saReopen": "Reopen",
+  "saExtend": "Change end date",
+  "saLicenseSaved": "Licence saved.",
+  "saLicenseFailed": "Could not save the licence.",
+  "saLoadFailed": "Could not load this page.",
+  "saSettingAiKey": "Default AI key",
+  "saSettingAiKeyHelp": "Used by workspaces that have no AI key of their own.",
+  "saSettingAiModel": "Default AI model",
+  "saSettingAiModelHelp": "The model the default key uses.",
+  "saSettingWhatsapp": "WhatsApp Graph API version",
+  "saSettingWhatsappHelp": "For every workspace's WhatsApp, e.g. v21.0.",
+  "saNotSet": "Not set",
+  "saSet": "Set",
+  "saChange": "Change",
+  "saClear": "Clear",
+  "saValue": "Value",
+  "saSettingSaved": "Setting saved.",
+  "saSettingFailed": "Could not save the setting.",
+  "saThemeHelp": "The leather colour every client sees. Without \"force\", a client who chose their own colour keeps it.",
+  "saThemeNone": "No platform theme",
+  "saThemeForce": "Force it on every client",
+  "saThemeForced": "Your provider set the leather colour for everyone.",
+  "navOldDashboard": "Old Dashboard",
+  "odSubtitle": "Every widget of the full dashboard. Long-press a widget to move, resize or hide it.",
+  "odTipTitle": "Farming tip",
+  "odTipEmpty": "No tip saved yet. Add one in Settings, Workspace.",
+  "odNoWorkspace": "Pick a workspace to see the dashboard.",
+  "homeNoNotifications": "No new notifications",
+  "homeNotifLoading": "Loading notifications...",
+  "homeNotifError": "Could not load notifications. Tap to retry.",
+  "homeBankNone": "No bank accounts yet",
+  "homeBankLoading": "Loading balances...",
+  "homeBankError": "Could not load balances. Tap to retry.",
+  "homeBankNoAccess": "Accounts are turned off for you",
+  "homeBankTotalCount": "Total ({count} accounts)",
+  "@homeBankTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeatherNoLocation": "No location set",
+  "homeWeatherSetIn": "Set it in Settings",
+  "homeWeatherAskOwner": "Ask the owner",
+  "homeWeatherLoading": "Loading...",
+  "homeWeatherUnavailable": "Weather unavailable",
+  "homeWeatherRetry": "Tap to retry",
+  "homeWeatherLine": "{temp} • {condition}",
+  "@homeWeatherLine": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeatherHumidity": "Humidity {percent}%",
+  "@homeWeatherHumidity": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeatherDetails": "Weather details",
+  "homeTipsAll": "Farming tips",
+  "homeTipsDefaultNote": "This is the built-in tip. Add your own in Settings, Workspace.",
+  "homeClose": "Close",
+  "wsWeatherTitle": "Weather on Home",
+  "wsWeatherSubtitle": "Show the Weather card on Home and choose the farm location it uses.",
+  "wsWeatherSwitch": "Show Weather on Home",
+  "wsWeatherLocation": "Farm location",
+  "wsWeatherNoLocation": "No location set yet",
+  "wsWeatherSave": "Save location",
+  "wsWeatherSaved": "Location saved: {location}",
+  "@wsWeatherSaved": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "wsWeatherClear": "Remove location",
+  "wsWeatherCleared": "Location removed",
+  "wsWeatherOwnerOnly": "Only the owner or an admin can change the location.",
+  "wsWeatherNow": "Now: {temp}, {condition}",
+  "@wsWeatherNow": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "wsWeatherEnterLocation": "Enter a city first",
+  "waNumberTitle": "WhatsApp Business number",
+  "waNumberField": "Enter WhatsApp Business Number",
+  "waNumberHint": "+92 300 1234567",
+  "waNumberSave": "Save number",
+  "waNumberSaved": "Number saved",
+  "waNumberRemove": "Remove number",
+  "waNumberRemoved": "Number removed",
+  "waNumberMissing": "Enter your WhatsApp Business number to connect",
+  "waNumberNeedsMeta": "Number saved. To finish connecting, add the Meta details in Settings, Notifications.",
+  "waNumberConnected": "Connected on {number}",
+  "@waNumberConnected": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "waNumberNotConnected": "Saved {number}, but not connected yet",
+  "@waNumberNotConnected": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "waNumberAddMeta": "Add Meta details",
+  "waNumberEnterFirst": "Enter a number first",
+  "acKindField": "Kind",
+  "acKindGeneral": "General",
+  "acKindCash": "Cash",
+  "acKindBank": "Bank",
+  "acLastFourField": "Last 4 digits",
+  "acLastFourTitle": "Last 4 digits",
+  "acLastFourHint": "1234",
+  "acLastFourInvalid": "Enter exactly 4 digits",
+  "acLastFourNone": "Not set",
+  "acLastFourSaved": "Saved",
+  "acLastFourClear": "Clear",
+  "waNumberLoadError": "Could not load the saved number. Check your connection.",
+  "homeNotifSubtitle": "Alerts and low stock from your farm",
+  "mkEditTitle": "Edit milk record",
+  "sm195": "The last 4 digits can only be saved on a bank account",
+  "sm196": "The weather service could not be reached. Check the internet connection and try again.",
+  "sm197": "Enter a valid WhatsApp Business number, e.g. +92 300 1234567",
+  "bdTitle": "Backup destinations",
+  "bdHelp": "Every backup stays on the server. Add extra copies on a cloud drive, your own NAS or server, or this device. Copies are encrypted before they leave the server.",
+  "bdAutoNote": "Automatic daily backups (02:00) are copied to every active destination too.",
+  "bdNone": "No extra destination yet.",
+  "bdAdd": "Add destination",
+  "bdAddTitle": "Choose where to copy backups",
+  "bdLoadFailed": "Could not load destinations.",
+  "bdThisDevice": "This device",
+  "bdDeviceHelp": "A folder on this phone or computer. Copies are made when you press “Backup now” or “Copy latest backup here”.",
+  "bdDeviceWeb": "Folders on this device are not available in the web app. Use Download instead.",
+  "bdFolderNone": "No folder chosen.",
+  "bdChooseFolder": "Choose folder",
+  "bdClearFolder": "Stop using this folder",
+  "bdCopyLatestHere": "Copy latest backup here",
+  "bdRestoreHere": "Restore from this folder",
+  "bdSaveToCard": "Save copy to SD card / USB…",
+  "bdNoBackupYet": "Make a backup first.",
+  "bdFolderOk": "The folder works. Backups will be copied there.",
+  "bdFolderBad": "This folder cannot be used",
+  "bdFolderBadBody": "The app could not write to this folder. On Android, SD cards and USB drives usually need “Save copy to SD card / USB…” instead.",
+  "bdFolderBadDetail": "Details: {error}",
+  "@bdFolderBadDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bdCopiedDevice": "Copied to {path}.",
+  "@bdCopiedDevice": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "bdSavedCard": "Copy saved.",
+  "bdStatusConnected": "Connected",
+  "bdStatusNeedsSignIn": "Needs sign-in",
+  "bdStatusNotTested": "Not tested yet",
+  "bdStatusProblem": "Problem",
+  "bdPaused": "Paused",
+  "bdTest": "Test connection",
+  "bdTestOk": "The connection works.",
+  "bdTestFailed": "The connection failed.",
+  "bdTestFailedDetail": "The connection failed: {error}",
+  "@bdTestFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bdEdit": "Edit settings",
+  "bdSignIn": "Sign in",
+  "bdSignInAgain": "Sign in again",
+  "bdBrowse": "Browse and restore",
+  "bdSendLatest": "Send latest backup here",
+  "bdSent": "Backup sent.",
+  "bdPause": "Pause copies",
+  "bdResume": "Resume copies",
+  "bdDisconnect": "Disconnect",
+  "bdDisconnectTitle": "Disconnect this destination?",
+  "bdDisconnectBody": "New backups will no longer be copied here. Files already there are not deleted.",
+  "bdDisconnected": "Destination disconnected.",
+  "bdSaved": "Destination saved.",
+  "bdSavedAndWorks": "Saved. The connection works.",
+  "bdSavedButFailed": "Saved, but the connection failed. Check the settings.",
+  "bdSaveAndTest": "Save and test",
+  "bdKeepSecret": "Leave empty to keep the saved value",
+  "bdFieldRequired": "This is required",
+  "bdFieldInvalid": "Check this value",
+  "bdUnavailable": "Not set up on this server",
+  "bdOauthTitle": "Finish signing in",
+  "bdOauthBody": "A browser window was opened. Sign in there, allow access, then come back here and press Done.",
+  "bdOauthDone": "Done",
+  "bdOauthOpenFailed": "Could not open the browser.",
+  "bdRemoteTitle": "Backups at this destination",
+  "bdRemoteEmpty": "No backups found here.",
+  "bdRemoteFailed": "Could not read this destination.",
+  "bdRestoreHint": "Restoring always creates a NEW workspace. Your current one is not changed.",
+  "bdCopiedTo": "Copied to {n} destination(s)",
+  "@bdCopiedTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bdCopyFailedCount": "{n} copy failed",
+  "@bdCopyFailedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bdBackupDoneCopies": "Backup completed. Copied to {ok} of {total} destinations.",
+  "@bdBackupDoneCopies": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bdBackupDoneSomeFailed": "Backup completed, but {failed} copy failed. See Backup destinations.",
+  "@bdBackupDoneSomeFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "bdPGoogleDrive": "Google Drive",
+  "bdPDropbox": "Dropbox",
+  "bdPOneDrive": "Microsoft OneDrive",
+  "bdPS3": "Amazon S3 / Cloudflare R2",
+  "bdPWebdav": "LAN / NAS (WebDAV)",
+  "bdPFtp": "FTP / FTPS server",
+  "bdPSftp": "SFTP server",
+  "bdPSmb": "LAN / NAS (SMB share)",
+  "bdPFolder": "Server folder / external drive",
+  "bdFEndpoint": "Endpoint address",
+  "bdFRegion": "Region",
+  "bdFBucket": "Bucket name",
+  "bdFAccessKey": "Access key ID",
+  "bdFSecretKey": "Secret access key",
+  "bdFPrefix": "Folder prefix",
+  "bdFPathStyle": "Path-style addressing",
+  "bdFUrl": "Server address",
+  "bdFUsername": "Username",
+  "bdFPassword": "Password",
+  "bdFFolder": "Folder",
+  "bdFHost": "Server name or address",
+  "bdFPort": "Port",
+  "bdFSecure": "Secure connection (FTPS)",
+  "bdFSelfSigned": "Accept a self-signed certificate",
+  "bdFPath": "Folder path",
+  "bdFShare": "Share name",
+  "sm198": "Backup destination not found",
+  "sm199": "This kind of backup destination is not supported",
+  "sm200": "Some settings need attention",
+  "sm201": "This destination does not use a browser sign-in",
+  "sm202": "This sign-in is not set up on the server yet. Ask the server administrator.",
+  "sm203": "Connect this destination first",
+  "sm204": "The backup destination could not be reached"
 }

@@ -1,12 +1,19 @@
 class Workspace {
-  const Workspace({required this.id, required this.name, required this.slug, this.myRole});
+  const Workspace({required this.id, required this.name, required this.slug, this.myRole, this.myDeniedFeatures = const []});
 
   factory Workspace.fromJson(Map<String, dynamic> json) => Workspace(
     id: json['id'] as String,
     name: json['name'] as String,
     slug: json['slug'] as String,
     myRole: json['myRole'] as String?,
+    myDeniedFeatures: (json['myDeniedFeatures'] as List? ?? const []).cast<String>(),
   );
+
+  /// Features an owner or admin turned off for the signed-in member (D079).
+  final List<String> myDeniedFeatures;
+
+  /// Owners and admins always have every feature; everyone else unless it is turned off.
+  bool canUseFeature(String feature) => canManage || !myDeniedFeatures.contains(feature);
 
   final String id;
   final String name;
@@ -45,10 +52,14 @@ class WorkspaceMember {
     this.fullName,
     required this.userIsActive,
     this.lastLoginAt,
+    this.deniedFeatures = const [],
   });
 
   final String id;
   final String role;
+
+  /// Features turned off for this member (D079).
+  final List<String> deniedFeatures;
   final DateTime invitedAt;
   final DateTime? acceptedAt;
   final String userId;
@@ -71,6 +82,7 @@ class WorkspaceMember {
       fullName: user['fullName'] as String?,
       userIsActive: user['isActive'] as bool,
       lastLoginAt: user['lastLoginAt'] != null ? DateTime.parse(user['lastLoginAt'] as String) : null,
+      deniedFeatures: (json['deniedFeatures'] as List? ?? const []).cast<String>(),
     );
   }
 }

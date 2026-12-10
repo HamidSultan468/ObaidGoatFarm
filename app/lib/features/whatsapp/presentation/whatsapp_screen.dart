@@ -14,6 +14,7 @@ import '../../../core/voice/voice_input_button.dart';
 import '../../../core/whatsapp/whatsapp.dart';
 import '../../../core/widgets/chawli_3d.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// WhatsApp hub (Home → WhatsApp): the connection check, and a panel that
 /// runs the same commands a linked phone can send on WhatsApp — typed or
@@ -26,25 +27,11 @@ class WhatsappScreen extends StatelessWidget {
     final l10n = context.l10n;
     return ChawliBackground(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
         children: [
-          Row(
-            children: [
-              const Chawli3DIcon(Icons.chat_rounded, size: 28),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.chwTabWhatsapp,
-                  style: const TextStyle(
-                    color: ChawliColors.gold,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    shadows: [Shadow(color: Color(0xCC000000), offset: Offset(0, 2), blurRadius: 2)],
-                  ),
-                ),
-              ),
-            ],
-          ),
+          ChawliPageHeader(title: l10n.chwTabWhatsapp),
+          const SizedBox(height: 16),
+          const WhatsAppNumberCard(),
           const SizedBox(height: 16),
           const WhatsAppConnectionCard(),
           const SizedBox(height: 16),
@@ -73,7 +60,7 @@ class _Panel extends StatelessWidget {
               Chawli3DIcon(icon, size: 22),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(title, style: const TextStyle(color: ChawliColors.goldHi, fontSize: 17, fontWeight: FontWeight.w700)),
+                child: Text(title, style: TextStyle(color: ChawliColors.goldHi, fontSize: 17, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -85,11 +72,173 @@ class _Panel extends StatelessWidget {
   }
 }
 
+// --- Business number -----------------------------------------------------------
+
+/// "Enter WhatsApp Business Number": the number the farm uses on WhatsApp
+/// Business. It is saved on the server; the status line says whether the
+/// farm is connected, and with no number it asks for one. Only the owner or
+/// an admin sees it (the server answers 403 to everyone else).
+class WhatsAppNumberCard extends ConsumerStatefulWidget {
+  const WhatsAppNumberCard({super.key});
+
+  @override
+  ConsumerState<WhatsAppNumberCard> createState() => _WhatsAppNumberCardState();
+}
+
+class _WhatsAppNumberCardState extends ConsumerState<WhatsAppNumberCard> {
+  final _controller = TextEditingController();
+  String? _filledFor;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    ref.invalidate(whatsAppConfigProvider);
+    ref.invalidate(whatsAppHealthProvider);
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final number = _controller.text.trim();
+    final messenger = ScaffoldMessenger.of(context);
+    if (number.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.waNumberEnterFirst)));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref.read(whatsAppRepositoryProvider).saveNumber(requireWorkspaceIdFromWidget(ref), number);
+      _filledFor = null;
+      _refresh();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.waNumberSaved)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.waNumberEnterFirst))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _remove() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(whatsAppRepositoryProvider).removeNumber(requireWorkspaceIdFromWidget(ref));
+      _controller.clear();
+      _filledFor = null;
+      _refresh();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.waNumberRemoved)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.waNumberEnterFirst))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final config = ref.watch(whatsAppConfigProvider);
+    final health = ref.watch(whatsAppHealthProvider).value;
+    final error = config.error;
+    // The card is for the owner and admins; anyone else gets no card at all.
+    if (error is DioException && error.response?.statusCode == 403) return const SizedBox.shrink();
+    final info = config.value;
+    final number = info?.businessNumber;
+    if (info != null && _filledFor != (number ?? '')) {
+      _filledFor = number ?? '';
+      _controller.text = number ?? '';
+    }
+
+    // A phone number is always left-to-right; isolate it so "+" and the digits stay together inside Urdu (right-to-left) text.
+    final ltrNumber = number == null ? '' : '\u2066$number\u2069';
+    final String message;
+    final ({Color color, IconData icon}) look;
+    if (info == null) {
+      message = config.hasError ? l10n.waNumberLoadError : l10n.waChecking;
+      look = (color: _warnColor, icon: Icons.hourglass_empty_rounded);
+    } else if (number == null) {
+      message = l10n.waNumberMissing;
+      look = (color: _warnColor, icon: Icons.info_outline_rounded);
+    } else if (info.configured && health?.status == 'CONNECTED') {
+      message = l10n.waNumberConnected(ltrNumber);
+      look = (color: _okColor, icon: Icons.check_circle_rounded);
+    } else {
+      message = l10n.waNumberNotConnected(ltrNumber);
+      look = (color: _warnColor, icon: Icons.warning_amber_rounded);
+    }
+
+    return _Panel(
+      title: l10n.waNumberTitle,
+      icon: Icons.phone_android_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: look.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: look.color.withValues(alpha: 0.7)),
+              ),
+              child: Row(
+                children: [
+                  Icon(look.icon, color: look.color, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(message, style: TextStyle(color: look.color, fontWeight: FontWeight.w700))),
+                ],
+              ),
+            ),
+          ),
+          if (info != null && number != null && !info.configured) ...[
+            const SizedBox(height: 8),
+            Text(l10n.waNumberNeedsMeta, style: TextStyle(color: ChawliColors.muted, fontSize: 12.5, height: 1.4)),
+          ],
+          const SizedBox(height: 12),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: TextField(
+              controller: _controller,
+              enabled: !_busy && info != null,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              // No prefix icon: it narrows the label, which then loses the end of "Enter WhatsApp Business Number" on a 360 dp phone.
+              decoration: InputDecoration(labelText: l10n.waNumberField, hintText: l10n.waNumberHint),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: _busy || info == null ? null : _save,
+                icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_rounded),
+                label: Text(l10n.waNumberSave),
+              ),
+              if (number != null) OutlinedButton.icon(onPressed: _busy ? null : _remove, icon: const Icon(Icons.delete_outline_rounded), label: Text(l10n.waNumberRemove)),
+              if (number != null && info != null && !info.configured)
+                OutlinedButton.icon(onPressed: () => context.go('/settings/notifications'), icon: const Icon(Icons.settings_rounded), label: Text(l10n.waNumberAddMeta)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // --- Connection check ----------------------------------------------------------
 
-const _okColor = Color(0xFF7FD18B);
-const _warnColor = Color(0xFFF2B84B);
-const _failColor = Color(0xFFFF8A80);
+Color get _okColor => ChawliColors.ok;
+Color get _warnColor => ChawliColors.warn;
+Color get _failColor => ChawliColors.fail;
 
 /// Colour, icon and words for each overall status. Status colours are the
 /// only non-gold accents on this screen (semantic, as the design system allows).
@@ -116,6 +265,22 @@ String whatsAppCheckLabel(String key, AppLocalizations l10n) => switch (key) {
   _ => key,
 };
 
+/// The server's fixed check sentences in the interface language. Returns
+/// null for a dynamic detail (phone number, timestamp, token error), which
+/// is shown as sent. Matching the exact text means a sentence the server
+/// changes later falls back to the server's own wording, never a wrong one.
+String? whatsAppCheckDetail(WhatsAppHealthCheck check, AppLocalizations l10n) => switch ((check.key, check.level, check.detail)) {
+  ('CONFIG', 'FAIL', 'WhatsApp Business details have not been entered') => l10n.waDetailConfigMissing,
+  ('ENABLED', 'FAIL', 'Turned off in Settings') => l10n.waDetailDisabled,
+  ('WEBHOOK', 'WARN', 'No message has reached the webhook yet') => l10n.waDetailNoWebhook,
+  ('REPLIES', 'OK', 'No replies sent yet') => l10n.waDetailNoReplies,
+  ('REPLIES', 'WARN', 'Last reply failed') => l10n.waDetailReplyFailed,
+  ('AI', 'WARN', 'No AI provider: messages that record something cannot become drafts') => l10n.waDetailNoAi,
+  ('MY_LINK', 'INFO', 'Your phone is not linked yet') => l10n.waDetailNotLinked,
+  ('VOICE', 'INFO', 'Voice notes are off (no speech-to-text key on the server)') => l10n.waDetailVoiceOff,
+  _ => null,
+};
+
 class WhatsAppConnectionCard extends ConsumerWidget {
   const WhatsAppConnectionCard({super.key});
 
@@ -135,13 +300,13 @@ class WhatsAppConnectionCard extends ConsumerWidget {
             children: [
               const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
               const SizedBox(width: 12),
-              Flexible(child: Text(l10n.waChecking, style: const TextStyle(color: ChawliColors.cream))),
+              Flexible(child: Text(l10n.waChecking, style: TextStyle(color: ChawliColors.cream))),
             ],
           ),
         ),
         error: (error, _) {
           final forbidden = error is DioException && error.response?.statusCode == 403;
-          if (forbidden) return Text(l10n.waOwnerOnly, style: const TextStyle(color: ChawliColors.muted));
+          if (forbidden) return Text(l10n.waOwnerOnly, style: TextStyle(color: ChawliColors.muted));
           return ErrorRetryView(
             message: apiErrorMessage(error, l10n.waStatusDisconnected),
             onRetry: () => ref.invalidate(whatsAppHealthProvider),
@@ -185,7 +350,7 @@ class WhatsAppHealthBody extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(look.label, style: TextStyle(color: look.color, fontSize: 17, fontWeight: FontWeight.w800)),
-                      Text(l10n.waCheckedAt(time), style: const TextStyle(color: ChawliColors.muted, fontSize: 12)),
+                      Text(l10n.waCheckedAt(time), style: TextStyle(color: ChawliColors.muted, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -226,6 +391,7 @@ class _CheckRow extends StatelessWidget {
       'WARN' => (Icons.warning_amber_rounded, _warnColor),
       _ => (Icons.error_outline_rounded, _failColor),
     };
+    final localizedDetail = whatsAppCheckDetail(check, context.l10n);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -237,8 +403,10 @@ class _CheckRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(whatsAppCheckLabel(check.key, context.l10n), style: const TextStyle(color: ChawliColors.text, fontWeight: FontWeight.w600)),
-                if (check.detail != null && check.detail!.isNotEmpty)
+                Text(whatsAppCheckLabel(check.key, context.l10n), style: TextStyle(color: ChawliColors.text, fontWeight: FontWeight.w600)),
+                if (localizedDetail != null)
+                  Text(localizedDetail, style: TextStyle(color: ChawliColors.muted, fontSize: 12.5))
+                else if (check.detail != null && check.detail!.isNotEmpty)
                   // Server detail is technical English (token errors, timestamps): always left-to-right.
                   Directionality(
                     textDirection: TextDirection.ltr,
@@ -247,7 +415,7 @@ class _CheckRow extends StatelessWidget {
                       child: Text(
                         check.detail!,
                         textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
-                        style: const TextStyle(color: ChawliColors.muted, fontSize: 12.5),
+                        style: TextStyle(color: ChawliColors.muted, fontSize: 12.5),
                       ),
                     ),
                   ),
@@ -339,7 +507,7 @@ class _WhatsAppCommandPanelState extends ConsumerState<WhatsAppCommandPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.waControlHint, style: const TextStyle(color: ChawliColors.muted, height: 1.45)),
+          Text(l10n.waControlHint, style: TextStyle(color: ChawliColors.muted, height: 1.45)),
           const SizedBox(height: 12),
           TextField(
             controller: _controller,
@@ -369,13 +537,13 @@ class _WhatsAppCommandPanelState extends ConsumerState<WhatsAppCommandPanel> {
             child: FilledButton.icon(
               onPressed: _busy ? null : () => _run(),
               icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: ChawliColors.onGold))
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: ChawliColors.onGold))
                   : const Icon(Icons.send_rounded),
               label: Text(l10n.waSend),
             ),
           ),
           const SizedBox(height: 12),
-          Text(l10n.waTry, style: const TextStyle(color: ChawliColors.cream, fontWeight: FontWeight.w600)),
+          Text(l10n.waTry, style: TextStyle(color: ChawliColors.cream, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -424,29 +592,29 @@ class CommandOutcomeView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF09120D),
+          color: ChawliColors.field,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: ChawliColors.gold.withValues(alpha: 0.5)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.waYouSaid, style: const TextStyle(color: ChawliColors.muted, fontSize: 12)),
-            Text('“${outcome.said}”', textDirection: _directionOf(outcome.said), style: const TextStyle(color: ChawliColors.text, fontWeight: FontWeight.w600)),
+            Text(l10n.waYouSaid, style: TextStyle(color: ChawliColors.muted, fontSize: 12)),
+            Text('“${outcome.said}”', textDirection: _directionOf(outcome.said), style: TextStyle(color: ChawliColors.text, fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(l10n.waUnderstoodAs, style: const TextStyle(color: ChawliColors.muted, fontSize: 12)),
+                Text(l10n.waUnderstoodAs, style: TextStyle(color: ChawliColors.muted, fontSize: 12)),
                 Chip(label: Text(intentLabel), visualDensity: VisualDensity.compact),
                 Text(statusLabel, style: TextStyle(color: statusColor, fontWeight: FontWeight.w700)),
               ],
             ),
             if (outcome.status != 'OPENED') ...[
               const SizedBox(height: 10),
-              SelectableText(outcome.reply, textDirection: _directionOf(outcome.reply), style: const TextStyle(color: ChawliColors.cream, height: 1.5)),
+              SelectableText(outcome.reply, textDirection: _directionOf(outcome.reply), style: TextStyle(color: ChawliColors.cream, height: 1.5)),
             ],
             if (outcome.draftId != null) ...[
               const SizedBox(height: 10),

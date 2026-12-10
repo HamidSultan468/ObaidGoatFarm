@@ -16,6 +16,7 @@ import '../../../core/ocr/ocr_service.dart';
 import '../../../core/scanner/scanner_service.dart';
 import '../../../core/theme/chawli_theme.dart';
 import '../../../core/widgets/chawli_3d.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Which documents folder scanned pages are filed into (existing attachment modules).
 enum ScanFolder { general, animal, land }
@@ -190,27 +191,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     final l10n = context.l10n;
     return ChawliBackground(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
         children: [
-          Row(
-            children: [
-              const Chawli3DIcon(Icons.document_scanner_rounded, size: 28),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.navScanner,
-                  style: const TextStyle(
-                    color: ChawliColors.gold,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    shadows: [Shadow(color: Color(0xCC000000), offset: Offset(0, 2), blurRadius: 2)],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(l10n.scSubtitle, style: const TextStyle(color: ChawliColors.muted, height: 1.4)),
+          ChawliPageHeader(title: l10n.navScanner, subtitle: l10n.scSubtitle),
           const SizedBox(height: 16),
           Wrap(
             spacing: 10,
@@ -240,7 +223,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                 children: [
                   const Chawli3DIcon(Icons.document_scanner_outlined, size: 52),
                   const SizedBox(height: 12),
-                  Text(l10n.scEmptyHint, textAlign: TextAlign.center, style: const TextStyle(color: ChawliColors.cream, fontSize: 15)),
+                  Text(l10n.scEmptyHint, textAlign: TextAlign.center, style: TextStyle(color: ChawliColors.cream, fontSize: 15)),
                 ],
               ),
             ),
@@ -257,7 +240,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.scPages(_pages.length), style: const TextStyle(color: ChawliColors.goldHi, fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(l10n.scPages(_pages.length), style: TextStyle(color: ChawliColors.goldHi, fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           SizedBox(
             height: 130,
@@ -288,7 +271,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
           const SizedBox(height: 16),
           TextField(controller: _title, decoration: InputDecoration(labelText: l10n.dcTitleField)),
           const SizedBox(height: 16),
-          Text(l10n.scFolder, style: const TextStyle(color: ChawliColors.cream, fontWeight: FontWeight.w600)),
+          Text(l10n.scFolder, style: TextStyle(color: ChawliColors.cream, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -316,11 +299,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
               children: [
                 const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                 const SizedBox(width: 10),
-                Flexible(child: Text(l10n.scReadingText, style: const TextStyle(color: ChawliColors.muted))),
+                Flexible(child: Text(l10n.scReadingText, style: TextStyle(color: ChawliColors.muted))),
               ],
             )
           else ...[
-            if (!ocrSupported) Text(l10n.dcNoOcr, style: const TextStyle(color: ChawliColors.muted, fontSize: 12.5)),
+            if (!ocrSupported) Text(l10n.dcNoOcr, style: TextStyle(color: ChawliColors.muted, fontSize: 12.5)),
             TextField(
               controller: _text,
               minLines: 3,
@@ -332,7 +315,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
           if (_saving != null) ...[
             LinearProgressIndicator(value: _saving!.$1 / _saving!.$2),
             const SizedBox(height: 6),
-            Text(l10n.scSaving(_saving!.$1, _saving!.$2), style: const TextStyle(color: ChawliColors.muted)),
+            Text(l10n.scSaving(_saving!.$1, _saving!.$2), style: TextStyle(color: ChawliColors.muted)),
             const SizedBox(height: 10),
           ],
           Wrap(
@@ -381,9 +364,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         : ref.watch(landParcelsProvider).whenData((list) => [for (final p in list) (p.id, p.name)]);
     return options.when(
       loading: () => const LinearProgressIndicator(),
-      error: (error, _) => Text(apiErrorMessage(error, l10n.scFailed('-')), style: const TextStyle(color: Color(0xFFFF8A80))),
+      error: (error, _) => Text(apiErrorMessage(error, l10n.scFailed('-')), style: TextStyle(color: ChawliColors.fail)),
       data: (items) {
-        if (items.isEmpty) return Text(isAnimal ? l10n.scNoAnimals : l10n.scNoLand, style: const TextStyle(color: ChawliColors.muted));
+        if (items.isEmpty) return Text(isAnimal ? l10n.scNoAnimals : l10n.scNoLand, style: TextStyle(color: ChawliColors.muted));
         return DropdownButtonFormField<String>(
           initialValue: _recordId,
           isExpanded: true,
@@ -410,9 +393,9 @@ class _ProblemCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.no_photography_rounded, color: Color(0xFFF2B84B)),
+            Icon(Icons.no_photography_rounded, color: ChawliColors.warn),
             const SizedBox(width: 10),
-            Expanded(child: Text(message, style: const TextStyle(color: ChawliColors.cream, height: 1.4))),
+            Expanded(child: Text(message, style: TextStyle(color: ChawliColors.cream, height: 1.4))),
             IconButton(onPressed: onDismiss, tooltip: MaterialLocalizations.of(context).closeButtonTooltip, icon: const Icon(Icons.close_rounded)),
           ],
         ),
@@ -433,10 +416,10 @@ class _CodesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(codes.isEmpty ? l10n.scNoCodes : l10n.scCodesFound, style: const TextStyle(color: ChawliColors.goldHi, fontWeight: FontWeight.w700)),
+          Text(codes.isEmpty ? l10n.scNoCodes : l10n.scCodesFound, style: TextStyle(color: ChawliColors.goldHi, fontWeight: FontWeight.w700)),
           for (final code in codes) ...[
             const SizedBox(height: 10),
-            SelectableText(code, textDirection: TextDirection.ltr, style: const TextStyle(color: ChawliColors.text)),
+            SelectableText(code, textDirection: TextDirection.ltr, style: TextStyle(color: ChawliColors.text)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,

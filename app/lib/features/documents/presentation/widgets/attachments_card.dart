@@ -11,6 +11,7 @@ import '../../../../core/l10n/domain_labels.dart';
 import 'scan_document_dialog.dart';
 import 'voice_note_dialog.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Picks a file, checks its size/type client-side, and uploads it.
 /// Returns the uploaded attachment, or null if nothing was uploaded. The
@@ -185,7 +186,7 @@ class AttachmentsCard extends ConsumerWidget {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(context.l10n.dcPhotosDocs, style: Theme.of(context).textTheme.titleMedium),
+                Text(context.l10n.dcPhotosDocs, style: chawliSectionTitleStyle(Theme.of(context))),
                 if (canUpload)
                   Wrap(
                     spacing: 4,

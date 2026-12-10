@@ -1,17 +1,25 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { RecurrenceFrequency } from '@prisma/client';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma, type RecurrenceFrequency, type RecurringRunMode, type RecurringTemplate } from '@prisma/client';
 import { Money } from '../../../common/money/money.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { LedgerService } from '../ledger/ledger.service.js';
 import type { CreateRecurringTemplateDto } from './dto/create-recurring-template.dto.js';
 
+/** At most this many missed periods are caught up per template in one pass. */
+export const MAX_CATCH_UP = 24;
+
+const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+
 /**
- * Posting is triggered via an explicit "run now" endpoint — there is no
- * cron/job-scheduler infrastructure in this environment yet to run these
- * unattended. See ACCOUNTING.md and IMPLEMENTATION_STATUS.md.
+ * Recurring income/expense (D076): posted automatically on the due date by a
+ * daily worker and by a check when the app opens, or by hand with Run now.
+ * Every posting is recorded as a run (AUTO or MANUAL) whose unique
+ * (template, due date) key makes sure a due date is never posted twice.
  */
 @Injectable()
 export class RecurringService {
+  private readonly logger = new Logger(RecurringService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly ledger: LedgerService,
@@ -22,10 +30,11 @@ export class RecurringService {
     return { ...template, amount: Money.from(template.amount.toString()).toFixed(4) };
   }
 
-  async create(workspaceId: string, dto: CreateRecurringTemplateDto) {
+  async create(workspaceId: string, dto: CreateRecurringTemplateDto, userId?: string) {
     const template = await this.prisma.recurringTemplate.create({
       data: {
         workspaceId,
+        createdByUserId: userId,
         name: dto.name,
         entryType: dto.entryType,
         fromAccountId: dto.fromAccountId,
@@ -51,30 +60,103 @@ export class RecurringService {
     return this.withExactAmount(updated);
   }
 
+  /** Run now: posts the next due date at once (recorded as a MANUAL run). */
   async runNow(workspaceId: string, templateId: string, userId: string) {
     const template = await this.require(workspaceId, templateId);
     if (!template.isActive) {
       throw new BadRequestException('This recurring template is inactive');
     }
+    const result = await this.postRun(template, 'MANUAL', userId);
+    if (!result) throw new BadRequestException('This due date was just posted; try again');
+    return result.entry;
+  }
 
-    const entry = await this.ledger.postEntry({
-      workspaceId,
+  /**
+   * Posts every active template whose due date has come (catching up missed
+   * periods), for one workspace (app-start check) or all (daily worker).
+   * Returns how many entries were posted. One template failing never stops the others.
+   */
+  async runDue(workspaceId?: string, now = new Date()): Promise<number> {
+    const templates = await this.prisma.recurringTemplate.findMany({
+      where: { isActive: true, nextRunDate: { lte: now }, ...(workspaceId ? { workspaceId } : {}) },
+    });
+    let posted = 0;
+    for (const original of templates) {
+      let template: RecurringTemplate = original;
+      for (let i = 0; i < MAX_CATCH_UP && template.nextRunDate <= now; i++) {
+        try {
+          const result = await this.postRun(template, 'AUTO', await this.autoUser(template));
+          if (result) posted++;
+          template = await this.prisma.recurringTemplate.findUniqueOrThrow({ where: { id: template.id } });
+        } catch (error) {
+          this.logger.error(`Recurring template ${template.id} could not run: ${(error as Error).message}`);
+          break;
+        }
+      }
+    }
+    return posted;
+  }
+
+  /** The newest runs (auto and manual) with their template's name, for the Recurring tab. */
+  async listRuns(workspaceId: string, take = 50) {
+    const runs = await this.prisma.recurringRun.findMany({
+      where: { workspaceId },
+      include: { template: { select: { name: true, entryType: true, amount: true } } },
+      orderBy: { createdAt: 'desc' },
+      take,
+    });
+    return runs.map(({ template, ...run }) => ({
+      ...run,
+      templateName: template.name,
       entryType: template.entryType,
-      createdByUserId: userId,
-      memo: template.memo ?? template.name,
-      contactId: template.contactId ?? undefined,
-      lines: [
-        { accountId: template.toAccountId, amount: template.amount.toString() },
-        { accountId: template.fromAccountId, amount: `-${template.amount.toString()}` },
-      ],
-    });
+      amount: Money.from(template.amount.toString()).toFixed(4),
+    }));
+  }
 
-    await this.prisma.recurringTemplate.update({
-      where: { id: template.id },
-      data: { nextRunDate: this.advance(template.nextRunDate, template.frequency) },
-    });
+  /** Auto runs are posted in the name of whoever set the template up, else the workspace owner. */
+  private async autoUser(template: RecurringTemplate): Promise<string> {
+    if (template.createdByUserId) return template.createdByUserId;
+    const owner = await this.prisma.workspaceMembership.findFirst({ where: { workspaceId: template.workspaceId, role: 'OWNER' } });
+    return owner?.userId ?? 'system';
+  }
 
-    return entry;
+  /**
+   * Posts one due date: claims it first (the unique run row), then posts the
+   * entry and moves the template to its next date. A claim that already
+   * exists means another run got there first: nothing is posted twice.
+   */
+  private async postRun(template: RecurringTemplate, mode: RecurringRunMode, userId: string) {
+    const dueDate = template.nextRunDate;
+    let run;
+    try {
+      run = await this.prisma.recurringRun.create({ data: { workspaceId: template.workspaceId, templateId: template.id, dueDate, mode } });
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      // Already posted: make sure the template has moved past this date.
+      await this.prisma.recurringTemplate.updateMany({ where: { id: template.id, nextRunDate: dueDate }, data: { nextRunDate: this.advance(dueDate, template.frequency) } });
+      return null;
+    }
+    try {
+      const label = mode === 'AUTO' ? 'Auto' : 'Manual';
+      const entry = await this.ledger.postEntry({
+        workspaceId: template.workspaceId,
+        entryType: template.entryType,
+        createdByUserId: userId,
+        memo: `${template.memo ?? template.name} (${label}, due ${dueDate.toISOString().slice(0, 10)})`,
+        contactId: template.contactId ?? undefined,
+        lines: [
+          { accountId: template.toAccountId, amount: template.amount.toString() },
+          { accountId: template.fromAccountId, amount: `-${template.amount.toString()}` },
+        ],
+      });
+      await this.prisma.recurringRun.update({ where: { id: run.id }, data: { journalEntryId: entry.id } });
+      await this.prisma.recurringTemplate.update({ where: { id: template.id }, data: { nextRunDate: this.advance(dueDate, template.frequency) } });
+      return { entry, run };
+    } catch (error) {
+      // Not posted: free the due date so the next pass can try again.
+      await this.prisma.recurringRun.delete({ where: { id: run.id } });
+      throw error;
+    }
   }
 
   private async require(workspaceId: string, templateId: string) {

@@ -266,7 +266,8 @@ class _BigStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color), overflow: TextOverflow.ellipsis),
+        // Scale the whole amount down to fit its third of the card; an ellipsis would hide the very figure the card is for.
+        FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color))),
         const SizedBox(height: 4),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],

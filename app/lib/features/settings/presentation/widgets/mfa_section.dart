@@ -8,6 +8,7 @@ import '../../../../core/auth/auth_models.dart';
 import '../../../../core/auth/mfa_controller.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 class MfaSection extends ConsumerWidget {
   const MfaSection({super.key, required this.profile});
@@ -27,7 +28,7 @@ class MfaSection extends ConsumerWidget {
               children: [
                 Icon(Icons.shield_outlined, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                Text(AppLocalizations.of(context)!.settingsSecuritySection, style: Theme.of(context).textTheme.titleMedium),
+                Expanded(child: Text(AppLocalizations.of(context)!.settingsSecuritySection, style: chawliSectionTitleStyle(Theme.of(context)))),
               ],
             ),
             const SizedBox(height: 12),

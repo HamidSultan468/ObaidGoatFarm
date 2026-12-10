@@ -13,6 +13,7 @@ import '../../../core/workspace/workspace_models.dart';
 import 'widgets/notification_bell.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 const _assignableRoles = ['OWNER', 'ADMIN', 'MANAGER', 'ACCOUNTANT', 'STAFF', 'VIEWER'];
 
@@ -24,7 +25,7 @@ class NotificationsScreen extends ConsumerWidget {
     final state = ref.watch(workspaceControllerProvider);
     final canManage = state is WorkspaceSelected && state.workspace.canManage;
     final l10n = context.l10n;
-    final tabs = [Tab(text: l10n.nsTabInbox), if (canManage) ...[Tab(text: l10n.nsTabRules), Tab(text: l10n.nsTabDelivery)]];
+    final tabs = [l10n.nsTabInbox, if (canManage) ...[l10n.nsTabRules, l10n.nsTabDelivery]];
     return DefaultTabController(
       length: tabs.length,
       child: Padding(
@@ -32,13 +33,9 @@ class NotificationsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(context.l10n.nsTitle, style: Theme.of(context).textTheme.headlineSmall),
+            ChawliPageHeader(
+              title: context.l10n.nsTitle,
+              actions: [
                 if (canManage)
                   FilledButton.icon(
                     onPressed: () => showDialog<bool>(context: context, builder: (_) => const _SendDialog()),
@@ -48,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: tabs),
+            ChawliTabStrip(labels: tabs),
             Expanded(
               child: TabBarView(children: [const _InboxTab(), if (canManage) ...[const _RulesTab(), const _DeliveryTab()]]),
             ),
@@ -105,8 +102,9 @@ class _InboxTabState extends ConsumerState<_InboxTab> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.nsCouldNotLoad), onRetry: () => refreshNotifications(ref), busy: list.isLoading),
             data: (items) => items.isEmpty
-                ? Center(child: Text(_unreadOnly ? context.l10n.nsNoUnread : context.l10n.nsNoneYet))
-                : ListView.separated(
+                ? ChawliEmptyState(icon: Icons.notifications_none_rounded, message: _unreadOnly ? context.l10n.nsNoUnread : context.l10n.nsNoneYet)
+                : ChawliListPanel(child: ListView.separated(
+                    shrinkWrap: true,
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
@@ -121,7 +119,7 @@ class _InboxTabState extends ConsumerState<_InboxTab> {
                         onTap: () => openNotification(context, ref, n),
                       );
                     },
-                  ),
+                  )),
           ),
         ),
       ],
@@ -246,8 +244,9 @@ class _DeliveryTab extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.nsCouldNotLoadLog), onRetry: () => ref.invalidate(deliveryLogProvider), busy: log.isLoading),
         data: (entries) => entries.isEmpty
-            ? ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(context.l10n.nsNoEmails))])
-            : ListView.separated(
+            ? ListView(children: [SizedBox(height: 360, child: ChawliEmptyState(icon: Icons.mark_email_read_rounded, message: context.l10n.nsNoEmails))])
+            : ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: entries.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
@@ -273,7 +272,7 @@ class _DeliveryTab extends ConsumerWidget {
                     isThreeLine: true,
                   );
                 },
-              ),
+              )),
       ),
     );
   }

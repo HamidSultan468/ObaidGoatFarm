@@ -15,6 +15,8 @@ import '../../documents/presentation/widgets/attachments_card.dart';
 import 'widgets/add_parcel_dialog.dart' show EditParcelDialog;
 import 'widgets/set_parcel_location_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/chawli_page.dart';
+import '../../../core/widgets/chawli_3d.dart';
 
 class ParcelDetailScreen extends ConsumerWidget {
   const ParcelDetailScreen({super.key, required this.parcelId});
@@ -59,9 +61,7 @@ class ParcelDetailScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              IconButton(tooltip: context.l10n.lnBackToLand, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.go('/land')),
-              const SizedBox(width: 8),
-              Expanded(child: Text(p.name, style: Theme.of(context).textTheme.headlineSmall, overflow: TextOverflow.ellipsis)),
+              Expanded(child: GoldText(p.name, style: chawliPageTitleStyle(Theme.of(context)), maxLines: 2)),
               IconButton(
                 tooltip: context.l10n.commonEdit,
                 icon: const Icon(Icons.edit_rounded),
@@ -114,7 +114,7 @@ class _Card extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [Text(title, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 8), ...children],
+          children: [Text(title, style: chawliSectionTitleStyle(Theme.of(context))), const SizedBox(height: 8), ...children],
         ),
       ),
     );

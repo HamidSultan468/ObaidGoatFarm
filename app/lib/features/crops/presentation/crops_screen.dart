@@ -1,3 +1,5 @@
+import '../../../core/branding/branding.dart';
+import '../../../core/widgets/brand_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accounting/accounting_controller.dart';
@@ -10,8 +12,9 @@ import '../../goat_farm/presentation/widgets/animal_dialogs.dart' show enumDropd
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
 
-const _statusColors = {
+Map<String, Color> get _statusColors => {
   'PLANTED': ChawliColors.cream,
   'GROWING': ChawliColors.ok,
   'HARVESTED': ChawliColors.goldHi,
@@ -37,9 +40,10 @@ class _CropsScreenState extends ConsumerState<CropsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(context.l10n.crTitle, style: Theme.of(context).textTheme.headlineSmall)),
+          ChawliPageHeader(
+            title: context.l10n.crTitle,
+            subtitle: context.l10n.crSubtitle,
+            actions: [
               FilledButton.icon(
                 onPressed: () => showDialog<bool>(context: context, builder: (_) => const AddCropDialog()),
                 icon: const Icon(Icons.add_rounded),
@@ -47,8 +51,8 @@ class _CropsScreenState extends ConsumerState<CropsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(context.l10n.crSubtitle, style: Theme.of(context).textTheme.bodySmall),
+          // The crops picture from Settings -> Logo & pictures (nothing until one is uploaded).
+          const BrandBanner(slot: BrandSlot.crops, height: 110),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -64,12 +68,13 @@ class _CropsScreenState extends ConsumerState<CropsScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.crLoadFailed), onRetry: () => ref.invalidate(cropsProvider(_statusFilter)), busy: cropsAsync.isLoading),
               data: (crops) {
-                if (crops.isEmpty) return Center(child: Text(context.l10n.crEmpty));
-                return ListView.separated(
+                if (crops.isEmpty) return ChawliEmptyState(icon: Icons.grass_rounded, message: context.l10n.crEmpty);
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: crops.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _CropRow(crop: crops[index]),
-                );
+                ));
               },
             ),
           ),
@@ -212,7 +217,7 @@ class AddCropDialogState extends ConsumerState<AddCropDialog> {
         ref.invalidate(cropsSummaryProvider);
       },
       children: [
-        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.crNameField)),
+        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.crNameField, hintText: context.l10n.crNameHint)),
         Row(
           children: [
             Expanded(child: TextField(controller: _areaValue, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: context.l10n.crAreaField))),

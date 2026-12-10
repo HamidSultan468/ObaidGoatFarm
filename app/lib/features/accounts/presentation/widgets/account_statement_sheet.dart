@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/accounting/accounting_controller.dart';
 import '../../../../core/accounting/accounting_models.dart';
@@ -7,6 +8,9 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/l10n/date_l10n.dart';
 import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
+import '../../../../core/workspace/workspace_controller.dart';
+import '../../../../core/workspace/workspace_models.dart';
 
 /// Shows every posted line on this account, with a bank-reconciliation
 /// checklist: tick a line off once it's matched against the real bank
@@ -78,6 +82,7 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
               Text('${widget.account.code} · ${accountNameLabel(context.l10n, widget.account.name)}', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(context.l10n.acStatement, style: Theme.of(context).textTheme.bodyMedium),
+              if (widget.account.kind == 'BANK') _LastFourRow(account: widget.account),
               const SizedBox(height: 16),
               Expanded(
                 child: FutureBuilder<List<AccountStatementRow>>(
@@ -90,7 +95,7 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
                       return Center(child: Text(apiErrorMessage(snapshot.error!, context.l10n.acStatementFailed)));
                     }
                     if (_rows.isEmpty) {
-                      return Center(child: Text(context.l10n.acNoActivity));
+                      return ChawliEmptyState(icon: Icons.receipt_long_rounded, message: context.l10n.acNoActivity);
                     }
                     final reconciledCount = _rows.where((r) => r.isReconciled).length;
                     return Column(
@@ -140,6 +145,84 @@ class _AccountStatementSheetState extends ConsumerState<AccountStatementSheet> {
           ),
         );
       },
+    );
+  }
+}
+
+/// A bank account's last 4 digits (shown on Home as "•••• 1234"): the owner
+/// or an admin can set or clear them; nobody else sees an edit button.
+class _LastFourRow extends ConsumerStatefulWidget {
+  const _LastFourRow({required this.account});
+  final Account account;
+
+  @override
+  ConsumerState<_LastFourRow> createState() => _LastFourRowState();
+}
+
+class _LastFourRowState extends ConsumerState<_LastFourRow> {
+  late String? _value = widget.account.lastFour;
+
+  Future<void> _edit() async {
+    final l10n = context.l10n;
+    final controller = TextEditingController(text: _value ?? '');
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await showDialog<({String? digits})>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.acLastFourTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          maxLength: 4,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(hintText: l10n.acLastFourHint, counterText: ''),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.commonCancel)),
+          if (_value != null) TextButton(onPressed: () => Navigator.of(dialogContext).pop((digits: null)), child: Text(l10n.acLastFourClear)),
+          FilledButton(
+            onPressed: () {
+              final digits = controller.text.trim();
+              if (!RegExp(r'^\d{4}$').hasMatch(digits)) {
+                ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text(l10n.acLastFourInvalid)));
+                return;
+              }
+              Navigator.of(dialogContext).pop((digits: digits));
+            },
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null || !mounted) return;
+    try {
+      await ref.read(accountsControllerProvider.notifier).setLastFour(widget.account.id, result.digits);
+      if (mounted) setState(() => _value = result.digits);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.acLastFourSaved)));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.acCreateFailed))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final workspace = ref.watch(workspaceControllerProvider);
+    final canManage = workspace is WorkspaceSelected && workspace.workspace.canManage;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Text('${l10n.acLastFourTitle}: ', style: Theme.of(context).textTheme.bodyMedium),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(_value == null ? l10n.acLastFourNone : '•••• $_value', style: Theme.of(context).textTheme.titleSmall),
+          ),
+          if (canManage) IconButton(tooltip: l10n.acLastFourTitle, icon: const Icon(Icons.edit_rounded, size: 18), onPressed: _edit),
+        ],
+      ),
     );
   }
 }

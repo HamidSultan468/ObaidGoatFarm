@@ -6,6 +6,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/l10n/active_locale.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// AI provider keys (write-only), failover order, monthly limits, usage.
 class AiSettingsSection extends ConsumerStatefulWidget {
@@ -46,7 +47,7 @@ class _AiSettingsSectionState extends ConsumerState<AiSettingsSection> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(context.l10n.seAiTitle, style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(context.l10n.seAiTitle, style: chawliSectionTitleStyle(Theme.of(context)))),
                 TextButton.icon(
                   onPressed: _busy ? null : () => showDialog<bool>(context: context, builder: (_) => const _AddProviderDialog()).then((_) => ref.invalidate(aiProvidersProvider)),
                   icon: const Icon(Icons.add_rounded),

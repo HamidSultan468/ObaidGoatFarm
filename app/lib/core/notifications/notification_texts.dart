@@ -29,6 +29,7 @@ const handledNotificationTemplates = {
   'contact_added',
   'payment_received',
   'backup_restored',
+  'backup_copy_failed',
 };
 
 /// Title + body for [n] in the user's language.
@@ -46,6 +47,8 @@ NotificationText notificationText(AppLocalizations l, AppNotification n) {
   }
   return NotificationText(n.title, n.body);
 }
+
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
 String _date(AppLocalizations l, Object? iso) {
   final text = '$iso';
@@ -88,6 +91,8 @@ NotificationText? _fromTemplate(AppLocalizations l, String key, Map<String, dyna
       return NotificationText(l.ntPaymentReceivedTitle(s('name')), l.ntPaymentReceivedBody(formatCurrency(s('amount'))));
     case 'backup_restored':
       return NotificationText(l.ntBackupRestoredTitle, l.ntBackupRestoredBody(s('workspace'), _date(l, p['date'])));
+    case 'backup_copy_failed':
+      return NotificationText(l.ntBackupCopyFailedTitle, l.ntBackupCopyFailedBody(_int(p['failed']), _int(p['total'])));
   }
   return null;
 }

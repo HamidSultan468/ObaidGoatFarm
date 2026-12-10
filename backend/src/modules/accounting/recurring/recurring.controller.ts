@@ -7,7 +7,9 @@ import { WorkspaceGuard } from '../../../common/guards/workspace.guard.js';
 import { UpdateAccountStatusDto } from '../accounts/dto/update-account-status.dto.js';
 import { CreateRecurringTemplateDto } from './dto/create-recurring-template.dto.js';
 import { RecurringService } from './recurring.service.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/recurring-templates')
 @UseGuards(WorkspaceGuard)
 export class RecurringController {
@@ -17,13 +19,26 @@ export class RecurringController {
   @UseGuards(RolesGuard)
   @Roles('OWNER', 'ADMIN', 'MANAGER')
   @AuditAction('accounting.recurring.create')
-  async create(@Param('workspaceId') workspaceId: string, @Body() dto: CreateRecurringTemplateDto) {
-    return this.recurringService.create(workspaceId, dto);
+  async create(@Param('workspaceId') workspaceId: string, @CurrentUser() user: AuthenticatedUser, @Body() dto: CreateRecurringTemplateDto) {
+    return this.recurringService.create(workspaceId, dto, user.userId);
   }
 
   @Get()
   async findAll(@Param('workspaceId') workspaceId: string) {
     return this.recurringService.findAll(workspaceId);
+  }
+
+  /** The app's check when it opens: posts whatever of this workspace is due (D076). Safe to repeat. */
+  @Post('run-due')
+  @AuditAction('accounting.recurring.runDue')
+  async runDue(@Param('workspaceId') workspaceId: string) {
+    return { posted: await this.recurringService.runDue(workspaceId) };
+  }
+
+  /** Newest runs, each marked AUTO or MANUAL. */
+  @Get('runs')
+  async runs(@Param('workspaceId') workspaceId: string) {
+    return this.recurringService.listRuns(workspaceId);
   }
 
   @Patch(':templateId/status')

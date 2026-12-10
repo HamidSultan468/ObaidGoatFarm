@@ -4,8 +4,11 @@ import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
 
 class WhatsAppConfigInfo {
-  const WhatsAppConfigInfo({required this.configured, this.phoneNumberId, this.displayPhone, this.verifyToken, this.isEnabled = false, this.webhookPath});
+  const WhatsAppConfigInfo({required this.configured, this.businessNumber, this.phoneNumberId, this.displayPhone, this.verifyToken, this.isEnabled = false, this.webhookPath});
   final bool configured;
+
+  /// The WhatsApp Business number the owner entered (kept even before the Meta details are added).
+  final String? businessNumber;
   final String? phoneNumberId;
   final String? displayPhone;
   final String? verifyToken;
@@ -14,6 +17,7 @@ class WhatsAppConfigInfo {
 
   factory WhatsAppConfigInfo.fromJson(Map<String, dynamic> json) => WhatsAppConfigInfo(
     configured: json['configured'] as bool,
+    businessNumber: json['businessNumber'] as String?,
     phoneNumberId: json['phoneNumberId'] as String?,
     displayPhone: json['displayPhone'] as String?,
     verifyToken: json['verifyToken'] as String?,
@@ -108,6 +112,13 @@ class WhatsAppRepository {
   Future<void> saveConfig(String ws, Map<String, dynamic> body) => _apiClient.raw.put('${_ws(ws)}/config', data: body);
 
   Future<void> removeConfig(String ws) => _apiClient.raw.delete('${_ws(ws)}/config');
+
+  /// Saves the WhatsApp Business number (the server stores it in international form).
+  Future<WhatsAppConfigInfo> saveNumber(String ws, String number) async =>
+      WhatsAppConfigInfo.fromJson((await _apiClient.raw.put('${_ws(ws)}/number', data: {'number': number})).data as Map<String, dynamic>);
+
+  Future<WhatsAppConfigInfo> removeNumber(String ws) async =>
+      WhatsAppConfigInfo.fromJson((await _apiClient.raw.delete('${_ws(ws)}/number')).data as Map<String, dynamic>);
 
   Future<MyWhatsAppLink?> myLink(String ws) async {
     final data = (await _apiClient.raw.get('${_ws(ws)}/my-link')).data;

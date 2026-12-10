@@ -7,6 +7,7 @@ import '../../../core/workspace/workspace_models.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/chawli_3d.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Shown when an authenticated user has no workspace yet — the real gap
 /// this screen closes is that nothing else in the app is usable without
@@ -56,7 +57,7 @@ class _CreateWorkspaceScreenState extends ConsumerState<CreateWorkspaceScreen> {
                   children: [
                     Icon(Icons.business_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(height: 16),
-                    Text(l10n.createWorkspaceTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+                    GoldText(l10n.createWorkspaceTitle, textAlign: TextAlign.center, style: chawliPageTitleStyle(Theme.of(context))),
                     const SizedBox(height: 4),
                     Text(l10n.createWorkspaceSubtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: 32),
@@ -82,7 +83,7 @@ class _CreateWorkspaceScreenState extends ConsumerState<CreateWorkspaceScreen> {
                       onPressed: isLoading ? null : _submit,
                       style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                       child: isLoading
-                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: ChawliColors.onGold))
+                          ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: ChawliColors.onGold))
                           : Text(l10n.createWorkspaceButton),
                     ),
                   ],

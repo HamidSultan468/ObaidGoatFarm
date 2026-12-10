@@ -19,4 +19,10 @@ export class CreateAccountDto {
   @IsOptional()
   @IsEnum(AccountKind)
   kind?: AccountKind;
+
+  /** Last 4 digits of the real bank account number (never the full number); only for bank accounts. */
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}$/, { message: 'lastFour must be exactly 4 digits' })
+  lastFour?: string;
 }

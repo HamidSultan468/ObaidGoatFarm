@@ -5,6 +5,7 @@ import { WorkspaceGuard } from '../../../common/guards/workspace.guard.js';
 import { FINANCE_VIEWERS } from '../../../common/roles/record-roles.js';
 import { parseInclusiveRange } from '../../analytics/report-math.util.js';
 import { ReportsService } from './reports.service.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
 /** Inclusive range: a date-only `to` covers that whole day (it used to stop at its first second). */
 function parseDateRange(from?: string, to?: string): { from: Date; to: Date } {
@@ -16,6 +17,7 @@ function parseDateRange(from?: string, to?: string): { from: Date; to: Date } {
 }
 
 /** Financial reports: OWNER/ADMIN/MANAGER only (DECISIONS.md D036). */
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/reports')
 @UseGuards(WorkspaceGuard, RolesGuard)
 @Roles(...FINANCE_VIEWERS)

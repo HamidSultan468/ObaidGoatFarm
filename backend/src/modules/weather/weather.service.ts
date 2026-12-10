@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 const TIMEOUT_MS = 8000;
@@ -41,10 +41,17 @@ const conditionLabel = (code: number) => WEATHER_CODE_LABELS[code] ?? 'Unknown';
 export class WeatherService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** A network failure or timeout is an unavailable upstream (503 with a clear message), not a server bug (500). */
+  private async fetchUpstream(url: string): Promise<Response> {
+    try {
+      return await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch {
+      throw new ServiceUnavailableException('The weather service could not be reached. Check the internet connection and try again.');
+    }
+  }
+
   async setLocation(workspaceId: string, location: string) {
-    const geocode = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    const geocode = await this.fetchUpstream(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1`);
     if (!geocode.ok) {
       throw new BadRequestException('Could not look up that location right now. Try again shortly.');
     }
@@ -81,7 +88,7 @@ export class WeatherService {
       `https://api.open-meteo.com/v1/forecast?latitude=${workspace.weatherLatitude}&longitude=${workspace.weatherLongitude}` +
       `&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code` +
       `&forecast_days=4&timezone=auto`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const response = await this.fetchUpstream(url);
     if (!response.ok) {
       throw new BadRequestException('Could not fetch the weather forecast right now.');
     }

@@ -50,12 +50,13 @@ class Chawli3D extends StatelessWidget {
                 colors: [Color(0xFFF6D891), Color(0xFFE4BE73), Color(0xFFD2A658)],
                 stops: [0, 0.5, 1],
               )
-            : const LinearGradient(
+            : LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [ChawliColors.cardHi, ChawliColors.cardMid, ChawliColors.cardLo],
                 stops: [0, 0.42, 1],
               ));
+    final glossStrength = gold ? ChawliDesign.depthGloss : ChawliDesign.glossFactor;
     final gloss = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
@@ -63,10 +64,10 @@ class Chawli3D extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withValues(alpha: gold ? 0.38 : 0.13),
+            Colors.white.withValues(alpha: (gold ? 0.38 : 0.13) * glossStrength),
             Colors.white.withValues(alpha: 0),
             Colors.transparent,
-            Colors.black.withValues(alpha: gold ? 0.22 : 0.38),
+            ChawliColors.shadow(gold ? 0.22 : 0.38),
           ],
           stops: const [0, 0.46, 0.86, 1],
         ),
@@ -96,8 +97,8 @@ class Chawli3D extends StatelessWidget {
         gradient: background,
         border: Border.all(color: gold ? ChawliColors.goldBorderOnGold : ChawliColors.gold.withValues(alpha: 0.85), width: 1.3),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.75), blurRadius: 16, offset: const Offset(0, 7)),
-          BoxShadow(color: ChawliColors.gold.withValues(alpha: gold ? 0.35 : 0.14), blurRadius: 8),
+          BoxShadow(color: ChawliColors.shadow(0.75), blurRadius: 16, offset: const Offset(0, 7)),
+          BoxShadow(color: ChawliColors.gold.withValues(alpha: (gold ? 0.35 : 0.14) * ChawliDesign.depthGloss), blurRadius: 8),
         ],
       ),
       child: ClipRRect(borderRadius: borderRadius, child: content),
@@ -122,29 +123,34 @@ typedef ChawliGlyph = Widget Function(double size, Color color);
 /// face, a soft centre light and a glossy highlight on the top half.
 /// [dark] gives the stamped dark-bronze version used on gold surfaces.
 class Chawli3DIcon extends StatelessWidget {
-  const Chawli3DIcon(IconData this.icon, {super.key, this.size = 24, this.dark = false}) : glyph = null;
-  const Chawli3DIcon.custom(ChawliGlyph this.glyph, {super.key, this.size = 24, this.dark = false}) : icon = null;
+  const Chawli3DIcon(IconData this.icon, {super.key, this.size = 24, this.dark = false, this.accent = ChawliAccent.gold}) : glyph = null;
+  const Chawli3DIcon.custom(ChawliGlyph this.glyph, {super.key, this.size = 24, this.dark = false, this.accent = ChawliAccent.gold}) : icon = null;
 
   final IconData? icon;
   final ChawliGlyph? glyph;
   final double size;
   final bool dark;
 
+  /// Metal of the icon face (gold unless a dashboard element is recoloured).
+  final ChawliAccent accent;
+
   Widget _shape(Color color) => glyph != null ? glyph!(size, color) : Icon(icon, size: size, color: color);
 
   @override
   Widget build(BuildContext context) {
+    final metal = ChawliColors.palette.metal(accent);
+    final shadowFactor = ChawliDesign.shadowFactor;
     final face = dark
         ? const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0xFF7A5718), Color(0xFF4A320A), Color(0xFF2A1C05)],
           )
-        : const LinearGradient(
+        : LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFF4C8), Color(0xFFF3D585), Color(0xFFD9B45B), Color(0xFF9A7222)],
-            stops: [0, 0.3, 0.62, 1],
+            colors: metal.iconFace,
+            stops: const [0, 0.3, 0.62, 1],
           );
     Widget masked(Gradient gradient) => ShaderMask(
       blendMode: BlendMode.srcIn,
@@ -161,17 +167,18 @@ class Chawli3DIcon extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             // Deep drop shadow.
-            Transform.translate(
-              offset: Offset(0, size * 0.09),
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: size * 0.05, sigmaY: size * 0.05),
-                child: _shape(Colors.black.withValues(alpha: dark ? 0.3 : 0.9)),
+            if (shadowFactor > 0)
+              Transform.translate(
+                offset: Offset(0, size * 0.09),
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: size * 0.05, sigmaY: size * 0.05),
+                  child: _shape(dark ? Colors.black.withValues(alpha: 0.3 * shadowFactor) : metal.dropShadow.withValues(alpha: metal.dropShadow.a * shadowFactor)),
+                ),
               ),
-            ),
             // Edge underneath the face: gives the icon thickness.
             Transform.translate(
               offset: Offset(0, size * 0.04),
-              child: _shape(dark ? const Color(0xAAFFF0BE) : const Color(0xFF5E420F)),
+              child: _shape(dark ? const Color(0xAAFFF0BE) : metal.iconEdge),
             ),
             // Bevel: a bright rim up-left and a dark rim down-right peek out
             // around the face so the edges read as raised gold relief.
@@ -179,14 +186,14 @@ class Chawli3DIcon extends StatelessWidget {
               offset: Offset(-size * 0.022, -size * 0.022),
               child: ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: size * 0.012, sigmaY: size * 0.012),
-                child: _shape(dark ? const Color(0x66FFF0BE) : const Color(0xFFFFF7DA)),
+                child: _shape(dark ? const Color(0x66FFF0BE) : metal.bevelLight),
               ),
             ),
             Transform.translate(
               offset: Offset(size * 0.02, size * 0.02),
               child: ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: size * 0.012, sigmaY: size * 0.012),
-                child: _shape(dark ? const Color(0xFF1E1404) : const Color(0xFF7A5514)),
+                child: _shape(dark ? const Color(0xFF1E1404) : metal.bevelDark),
               ),
             ),
             // Gold face.
@@ -217,38 +224,37 @@ class Chawli3DIcon extends StatelessWidget {
 
 /// Gold gradient text with a deep shadow (raised 3D lettering).
 class GoldText extends StatelessWidget {
-  const GoldText(this.text, {super.key, required this.style, this.textAlign, this.maxLines});
+  const GoldText(this.text, {super.key, required this.style, this.textAlign, this.maxLines, this.accent = ChawliAccent.gold});
 
   final String text;
   final TextStyle style;
   final TextAlign? textAlign;
   final int? maxLines;
 
+  /// Metal of the lettering (gold unless a dashboard element is recoloured).
+  final ChawliAccent accent;
+
   @override
   Widget build(BuildContext context) {
     Text build(TextStyle s) => Text(text, style: s, textAlign: textAlign, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis);
+    final metal = ChawliColors.palette.metal(accent);
+    final raised = ChawliDesign.shadowFactor > 0;
     return Stack(
       // Centred text stays centred when the parent stretches this widget.
       alignment: textAlign == TextAlign.center ? Alignment.topCenter : AlignmentDirectional.topStart,
       children: [
         ExcludeSemantics(
           child: build(
-            style.copyWith(
-              color: const Color(0xFF3A2806),
-              shadows: const [
-                Shadow(color: Color(0xE6000000), offset: Offset(0, 2.5), blurRadius: 3),
-                Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 1),
-              ],
-            ),
+            style.copyWith(color: metal.textBase, shadows: raised ? metal.textShadows : const []),
           ),
         ),
         ShaderMask(
           blendMode: BlendMode.srcIn,
-          shaderCallback: (rect) => const LinearGradient(
+          shaderCallback: (rect) => LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFF0BC), Color(0xFFF0CF78), Color(0xFFD4A947), Color(0xFFB08A2E)],
-            stops: [0, 0.35, 0.65, 1],
+            colors: metal.text,
+            stops: const [0, 0.35, 0.65, 1],
           ).createShader(rect),
           child: build(style.copyWith(color: Colors.white, shadows: const [])),
         ),
@@ -257,8 +263,10 @@ class GoldText extends StatelessWidget {
   }
 }
 
-/// Dark green-black leather background: the texture cut from the approved
-/// reference image (assets/images/leather_bg.jpg), covering the whole area.
+/// Leather background: the texture cut from the approved reference image
+/// (assets/images/leather_bg.jpg), tinted for the active leather theme and
+/// Day/Night, covering the whole area. With the texture turned off in
+/// Settings -> Designs it is a plain leather-tone gradient.
 class ChawliBackground extends StatelessWidget {
   const ChawliBackground({super.key, required this.child});
   final Widget child;
@@ -267,10 +275,29 @@ class ChawliBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ChawliColors.palette;
+    if (!ChawliDesign.texture) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(palette.bg, palette.cardHi, 0.35)!, palette.bg],
+          ),
+        ),
+        child: child,
+      );
+    }
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: ChawliColors.bg,
-        image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover, alignment: Alignment.topCenter, filterQuality: FilterQuality.medium),
+      decoration: BoxDecoration(
+        color: palette.bg,
+        image: DecorationImage(
+          image: const AssetImage(asset),
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          filterQuality: FilterQuality.medium,
+          colorFilter: palette.texture,
+        ),
       ),
       child: child,
     );

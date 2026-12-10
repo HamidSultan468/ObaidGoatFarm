@@ -10,6 +10,7 @@ import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 const _frequencies = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 const _entryTypes = ['INCOME', 'EXPENSE', 'TRANSFER'];
@@ -40,14 +41,21 @@ class RecurringTemplatesTab extends ConsumerWidget {
             error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.acTemplatesFailed), onRetry: () => ref.invalidate(recurringTemplatesControllerProvider), busy: templatesAsync.isLoading),
             data: (templates) {
               if (templates.isEmpty) {
-                return Center(child: Text(context.l10n.acNoTemplates));
+                return ChawliEmptyState(icon: Icons.repeat_rounded, message: context.l10n.acNoTemplates);
               }
               final accountNames = {for (final a in accountsAsync.value ?? const <Account>[]) a.id: '${a.code} · ${accountNameLabel(context.l10n, a.name)}'};
-              return ListView.separated(
+              return ListView(
                 padding: const EdgeInsets.only(bottom: 96),
-                itemCount: templates.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) => _TemplateCard(template: templates[index], accountNames: accountNames),
+                children: [
+                  Text(context.l10n.rcAutoNote, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  for (final template in templates) ...[
+                    _TemplateCard(template: template, accountNames: accountNames),
+                    const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: 8),
+                  const _RecentRuns(),
+                ],
               );
             },
           ),
@@ -221,7 +229,7 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
                 Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                 const SizedBox(height: 8),
               ],
-              TextField(controller: _nameController, decoration: InputDecoration(labelText: context.l10n.acTemplateName)),
+              TextField(controller: _nameController, decoration: InputDecoration(labelText: context.l10n.acTemplateName, hintText: context.l10n.acTemplateNameHint)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _entryType,
@@ -280,6 +288,46 @@ class _AddTemplateDialogState extends ConsumerState<_AddTemplateDialog> {
         FilledButton(
           onPressed: _submitting ? null : _submit,
           child: _submitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.commonAdd),
+        ),
+      ],
+    );
+  }
+}
+
+/// The newest postings of the templates, each marked Auto (posted on its own
+/// on the due date) or Manual (Run now) — D076.
+class _RecentRuns extends ConsumerWidget {
+  const _RecentRuns();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final runsAsync = ref.watch(recurringRunsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChawliSectionTitle(l10n.rcRecentRuns),
+        const SizedBox(height: 8),
+        runsAsync.when(
+          loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+          error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, l10n.acTemplatesFailed), onRetry: () => ref.invalidate(recurringRunsProvider), busy: runsAsync.isLoading),
+          data: (runs) => runs.isEmpty
+              ? Text(l10n.rcNoRuns, style: Theme.of(context).textTheme.bodySmall)
+              : ChawliListPanel(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < runs.length; i++) ...[
+                        if (i > 0) const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(runs[i].isAuto ? Icons.autorenew_rounded : Icons.touch_app_rounded),
+                          title: Text(l10n.rcRunRow(runs[i].templateName, formatDateL10n(l10n.localeName, runs[i].dueDate))),
+                          subtitle: Text(formatCurrency(runs[i].amount)),
+                          trailing: Chip(label: Text(runs[i].isAuto ? l10n.rcAuto : l10n.rcManual)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
         ),
       ],
     );

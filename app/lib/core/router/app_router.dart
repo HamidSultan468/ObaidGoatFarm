@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../auth/account_tier.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_models.dart';
 import '../feature_flags/feature_flags.dart';
@@ -10,12 +11,14 @@ import '../../features/about/presentation/about_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/ai_assistant/presentation/ai_assistant_screen.dart';
 import '../../features/admin/presentation/admin_screen.dart';
+import '../../features/admin_panel/presentation/admin_panel_screen.dart';
 import '../../features/calculator/presentation/calculator_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/chawli_login_screen.dart';
 import '../../features/contacts/presentation/contact_detail_screen.dart';
 import '../../features/contacts/presentation/contacts_screen.dart';
 import '../../features/crops/presentation/crops_screen.dart';
+import '../../features/dashboard/presentation/old_dashboard_screen.dart';
 import '../../features/dashboard/presentation/chawli_home_screen.dart';
 import '../../features/documents/presentation/documents_screen.dart';
 import '../../features/goat_farm/presentation/animal_detail_screen.dart';
@@ -26,11 +29,14 @@ import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/invoices/presentation/invoices_screen.dart';
 import '../../features/land/presentation/land_screen.dart';
 import '../../features/milk_records/presentation/milk_records_screen.dart';
+import '../../features/feed_logs/presentation/feed_log_screen.dart';
+import '../workspace/feature_permissions.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/land/presentation/parcel_detail_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/saved_reports/presentation/saved_reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/settings_section_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/shell/presentation/module_placeholder_screen.dart';
 import '../../features/shell/presentation/sidebar_nav.dart';
@@ -56,6 +62,33 @@ const _flaggedRoutes = {
   '/household': 'household_accounts',
   '/ai-assistant': 'ai_assistant',
 };
+
+/// Where a signed-in account is sent instead of [path], or null when it may
+/// open it. Four account tiers (see account_tier.dart): the Super Admin
+/// Panel is for Super Admins, the Admin Panel for Admins and Super Admins
+/// (its platform overview only for platform roles), Staff is not for
+/// Clients, and a Settings page follows [settingsSectionVisible]. The server
+/// checks every request as well; this keeps pages a tier may not use closed
+/// even when opened by their address.
+String? accessRedirect({required String path, required AccountTier? tier, required String globalRole, required Workspace? workspace}) {
+  bool under(String base) => path == base || path.startsWith('$base/');
+  if (under('/admin') && !(tier?.canOpenSuperAdminPanel ?? false)) return '/dashboard';
+  if (under('/admin-panel')) {
+    if (!(tier?.canOpenAdminPanel ?? false)) return '/dashboard';
+    final platformViewer = globalRole == 'ADMIN' || globalRole == 'SUPER_ADMIN_OWNER';
+    if (under('/admin-panel/platform') && !platformViewer) return '/admin-panel';
+  }
+  if (under('/staff') && !(tier?.canOpenStaff ?? true)) return '/dashboard';
+  // Per-member feature switches (D079): a turned-off feature never opens.
+  final feature = featureForRoute(path);
+  if (feature != null && workspace != null && !workspace.canUseFeature(feature)) return '/no-permission?feature=$feature';
+  if (path.startsWith('/settings/')) {
+    final section = SettingsSection.byId(Uri.parse(path).pathSegments.last);
+    if (section == null || !settingsSectionVisible(section, tier: tier, workspace: workspace)) return '/settings';
+    if (section.route != path) return section.route;
+  }
+  return null;
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
@@ -88,12 +121,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/dashboard';
       }
 
-      if (state.matchedLocation == '/admin') {
-        final isPlatformAdmin = authState.profile.globalRole == 'SUPER_ADMIN_OWNER' || authState.profile.globalRole == 'ADMIN';
-        if (!isPlatformAdmin) {
-          return '/dashboard';
-        }
-      }
+      final access = accessRedirect(
+        path: state.matchedLocation,
+        tier: ref.read(accountTierProvider),
+        globalRole: authState.profile.globalRole,
+        workspace: workspaceState is WorkspaceSelected ? workspaceState.workspace : null,
+      );
+      if (access != null) return access;
 
       final flagKey = _flaggedRoutes[state.matchedLocation];
       if (flagKey != null) {
@@ -123,8 +157,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
         routes: [
           GoRoute(path: '/dashboard', builder: (context, state) => const ChawliHomeScreen()),
-          GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
-          GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
+          GoRoute(path: '/old-dashboard', builder: (context, state) => const OldDashboardScreen()),
+          GoRoute(
+            path: '/no-permission',
+            builder: (context, state) => NoPermissionScreen(feature: state.uri.queryParameters['feature'] ?? 'SETTINGS', onHome: () => context.go('/dashboard')),
+          ),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: ':section',
+                // An unknown section is sent back to /settings by the redirect above.
+                builder: (context, state) => SettingsSectionScreen(section: SettingsSection.byId(state.pathParameters['section']) ?? SettingsSection.account),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminScreen(),
+            routes: [
+              GoRoute(path: ':section', builder: (context, state) => AdminScreen(section: AdminScreen.sectionById(state.pathParameters['section']))),
+            ],
+          ),
+          GoRoute(
+            path: '/admin-panel',
+            builder: (context, state) => const AdminPanelScreen(),
+            routes: [
+              GoRoute(
+                path: 'platform',
+                builder: (context, state) => const AdminScreen(readOnly: true),
+                routes: [
+                  GoRoute(path: ':section', builder: (context, state) => AdminScreen(readOnly: true, section: AdminScreen.sectionById(state.pathParameters['section']))),
+                ],
+              ),
+            ],
+          ),
           GoRoute(path: '/accounts', builder: (context, state) => const AccountsScreen()),
           GoRoute(
             path: '/contacts',
@@ -170,10 +238,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'animals/:animalId',
                 builder: (context, state) => AnimalDetailScreen(animalId: state.pathParameters['animalId']!),
               ),
+              GoRoute(path: 'feed-log', builder: (context, state) => const FeedLogScreen()),
             ],
           ),
-          for (final item in [...sidebarNavItems, ...hiddenFromMainMenu].where(
-            (item) => !const ['/dashboard', '/settings', '/accounts', '/contacts', '/reports', '/goat-farm', '/land', '/records', '/notifications', '/ai-assistant', '/staff', '/inventory', '/crops', '/help', '/about', '/milk-records', '/household', '/invoices', '/saved-reports', '/calculator'].contains(item.route),
+          for (final item in sidebarNavItems.where(
+            (item) => !const ['/dashboard', '/old-dashboard', '/settings', '/accounts', '/contacts', '/reports', '/goat-farm', '/land', '/records', '/notifications', '/ai-assistant', '/staff', '/inventory', '/crops', '/help', '/about', '/milk-records', '/household', '/invoices', '/saved-reports', '/calculator'].contains(item.route),
           ))
             GoRoute(
               path: item.route,

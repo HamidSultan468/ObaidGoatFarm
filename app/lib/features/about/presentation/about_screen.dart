@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/theme/chawli_theme.dart';
 import '../../../core/widgets/chawli_3d.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Static app information — real version/build data, no placeholder content.
 class AboutScreen extends StatelessWidget {
@@ -14,7 +15,7 @@ class AboutScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.abTitle, style: Theme.of(context).textTheme.headlineSmall),
+          ChawliPageHeader(title: context.l10n.abTitle),
           const SizedBox(height: 16),
           Card(
             child: Padding(
@@ -36,8 +37,8 @@ class AboutScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(context.l10n.appTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: ChawliColors.goldHi)),
-                            Text(context.l10n.abTagline, style: const TextStyle(fontSize: 12.5, color: ChawliColors.muted)),
+                            Text(context.l10n.appTitle, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: ChawliColors.goldHi)),
+                            Text(context.l10n.abTagline, style: TextStyle(fontSize: 12.5, color: ChawliColors.muted)),
                           ],
                         ),
                       ),
@@ -69,8 +70,8 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 90, child: Text(label, style: const TextStyle(color: ChawliColors.muted, fontSize: 13))),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, color: ChawliColors.text, fontWeight: FontWeight.w600))),
+          SizedBox(width: 90, child: Text(label, style: TextStyle(color: ChawliColors.muted, fontSize: 13))),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 13, color: ChawliColors.text, fontWeight: FontWeight.w600))),
         ],
       ),
     );

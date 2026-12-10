@@ -4,8 +4,10 @@ import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/cur
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { CreateSavedReportDto } from './dto/create-saved-report.dto.js';
 import { SavedReportsService } from './saved-reports.service.js';
+import { Feature } from '../../common/decorators/feature.decorator.js';
 
 /** Any member may save/open/delete their own workspace's saved reports — opening one just re-runs the real, already role-gated analytics endpoint, so there's nothing extra to protect here. */
+@Feature('REPORTS')
 @Controller('workspaces/:workspaceId/saved-reports')
 @UseGuards(WorkspaceGuard)
 export class SavedReportsController {

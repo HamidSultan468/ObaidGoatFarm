@@ -5,7 +5,9 @@ import { RolesGuard } from '../../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../../common/guards/workspace.guard.js';
 import { BudgetsService } from './budgets.service.js';
 import { CreateBudgetDto } from './dto/create-budget.dto.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/budgets')
 @UseGuards(WorkspaceGuard)
 export class BudgetsController {

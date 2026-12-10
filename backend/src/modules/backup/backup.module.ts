@@ -1,9 +1,20 @@
 import { Injectable, Logger, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { DocumentsModule } from '../documents/documents.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { AdminBackupController, BackupController, BackupRestoreController } from './backup.controller.js';
 import { BackupService } from './backup.service.js';
+import { BackupDestinationController, BackupOAuthController } from './destinations/backup-destination.controller.js';
+import {
+  BACKUP_DESTINATIONS_CONFIG,
+  BACKUP_HTTP_FETCH,
+  BACKUP_NETWORK_POLICY,
+  BackupDestinationService,
+} from './destinations/backup-destination.service.js';
+import { destinationsConfigFromEnv, type DestinationsConfig } from './destinations/destinations.config.js';
+import { NetworkPolicy } from './destinations/network-policy.js';
+import { BackupProviderRegistry, createDefaultRegistry } from './destinations/provider-registry.js';
 import { BACKUP_STORAGE_PROVIDER, LocalDiskBackupProvider } from './storage/backup-storage.provider.js';
 
 /** Daily automatic backups at 02:00 server time. */
@@ -27,10 +38,31 @@ export class BackupScheduler {
   }
 }
 
-/** Backup & Restore (Phase 10). Swap the storage provider here to use a cloud adapter. */
+/**
+ * Backup & Restore (Phase 10) + cloud / universal destinations (Feature 2).
+ * The server always keeps its own encrypted copy (LocalDiskBackupProvider);
+ * destinations are extra copies registered in BackupProviderRegistry.
+ */
 @Module({
   imports: [DocumentsModule, NotificationsModule],
-  controllers: [BackupController, BackupRestoreController, AdminBackupController],
-  providers: [BackupService, BackupScheduler, { provide: BACKUP_STORAGE_PROVIDER, useClass: LocalDiskBackupProvider }],
+  controllers: [BackupController, BackupRestoreController, AdminBackupController, BackupDestinationController, BackupOAuthController],
+  providers: [
+    BackupService,
+    BackupScheduler,
+    BackupDestinationService,
+    { provide: BACKUP_STORAGE_PROVIDER, useClass: LocalDiskBackupProvider },
+    {
+      provide: BACKUP_DESTINATIONS_CONFIG,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): DestinationsConfig => config.getOrThrow<DestinationsConfig>('backupDestinations'),
+    },
+    { provide: BackupProviderRegistry, inject: [BACKUP_DESTINATIONS_CONFIG], useFactory: (config: DestinationsConfig) => createDefaultRegistry(config) },
+    { provide: BACKUP_HTTP_FETCH, useValue: ((input, init) => fetch(input, init)) as typeof fetch },
+    {
+      provide: BACKUP_NETWORK_POLICY,
+      inject: [BACKUP_DESTINATIONS_CONFIG],
+      useFactory: (config: DestinationsConfig) => new NetworkPolicy({ allowPrivate: config.allowPrivateHosts }),
+    },
+  ],
 })
 export class BackupModule {}

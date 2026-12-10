@@ -84,7 +84,7 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
         invalidateLand(ref);
       },
       children: [
-        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.lnNameField)),
+        TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.lnNameField, hintText: context.l10n.lnNameHint)),
         Row(
           children: [
             Expanded(
@@ -110,7 +110,7 @@ class _AddParcelDialogState extends ConsumerState<AddParcelDialog> {
           onChanged: (v) => setState(() => _tenure = v),
         ),
         TextField(controller: _owner, decoration: InputDecoration(labelText: context.l10n.lnOwnerField)),
-        TextField(controller: _use, decoration: InputDecoration(labelText: context.l10n.lnUseField)),
+        TextField(controller: _use, decoration: InputDecoration(labelText: context.l10n.lnUseField, hintText: context.l10n.lnUseHint)),
         DateField(
           label: context.l10n.adAcquisitionDate,
           value: _acquired,
@@ -232,7 +232,7 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
         }
       },
       children: [
-        TextField(controller: _name, decoration: InputDecoration(labelText: l10n.lnNameField)),
+        TextField(controller: _name, decoration: InputDecoration(labelText: l10n.lnNameField, hintText: l10n.lnNameHint)),
         Row(
           children: [
             Expanded(
@@ -257,7 +257,7 @@ class _EditParcelDialogState extends ConsumerState<EditParcelDialog> {
           onChanged: (v) => setState(() => _tenure = v),
         ),
         TextField(controller: _owner, decoration: InputDecoration(labelText: l10n.lnOwnerField)),
-        TextField(controller: _use, decoration: InputDecoration(labelText: l10n.lnUseField)),
+        TextField(controller: _use, decoration: InputDecoration(labelText: l10n.lnUseField, hintText: l10n.lnUseHint)),
         DateField(
           label: l10n.adAcquisitionDate,
           value: _acquired,

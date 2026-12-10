@@ -4,6 +4,7 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/notifications/notifications.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Per-category in-app/email choices and quiet hours for the signed-in user.
 class NotificationPreferencesCard extends ConsumerStatefulWidget {
@@ -48,7 +49,7 @@ class _NotificationPreferencesCardState extends ConsumerState<NotificationPrefer
           data: (p) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.l10n.nsTitle, style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.nsTitle, style: chawliSectionTitleStyle(Theme.of(context))),
               const SizedBox(height: 4),
               Text(
                 p.emailAvailable

@@ -3,6 +3,7 @@ import { Money } from '../../common/money/money.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateMilkRecordDto } from './dto/create-milk-record.dto.js';
 import type { ListMilkRecordsQueryDto } from './dto/list-milk-records-query.dto.js';
+import type { UpdateMilkRecordDto } from './dto/update-milk-record.dto.js';
 
 /** Prisma's Decimal JSON serialization strips trailing zeros (DECISIONS.md D046) — every response goes through this so `quantityL` is always exactly 2 decimal places. */
 const withExactQuantity = <T extends { quantityL: { toString(): string } }>(record: T) => ({
@@ -57,6 +58,27 @@ export class MilkRecordsService {
     const days = new Set(records.map((r) => r.recordDate.toISOString().slice(0, 10))).size;
     const avgPerDay = days > 0 ? total.toDecimal().dividedBy(days).toFixed(2) : '0.00';
     return { totalLiters: total.toFixed(2), averagePerDay: avgPerDay, recordCount: records.length, dayCount: days };
+  }
+
+  /** Corrects a record in place; the animal, when changed, must belong to this workspace. */
+  async update(workspaceId: string, recordId: string, dto: UpdateMilkRecordDto) {
+    const record = await this.prisma.milkRecord.findFirst({ where: { id: recordId, workspaceId } });
+    if (!record) throw new NotFoundException('Milk record not found');
+    if (dto.animalId && dto.animalId !== record.animalId) {
+      const animal = await this.prisma.animal.findFirst({ where: { id: dto.animalId, workspaceId } });
+      if (!animal) throw new BadRequestException('Invalid animal');
+    }
+    const updated = await this.prisma.milkRecord.update({
+      where: { id: recordId },
+      data: {
+        animalId: dto.animalId,
+        recordDate: dto.recordDate ? new Date(dto.recordDate) : undefined,
+        quantityL: dto.quantityL ? Money.from(dto.quantityL).toFixed(2) : undefined,
+        notes: dto.notes === undefined ? undefined : dto.notes.trim() === '' ? null : dto.notes,
+      },
+      include: { animal: { select: { id: true, tagNumber: true, name: true } } },
+    });
+    return withExactQuantity(updated);
   }
 
   async remove(workspaceId: string, recordId: string) {

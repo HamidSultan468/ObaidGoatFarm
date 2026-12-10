@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/admin/admin_controller.dart';
 import '../../../core/api/api_error.dart';
@@ -9,53 +10,111 @@ import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/role_label.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_3d.dart';
+import '../../../core/widgets/chawli_page.dart';
+import 'platform_sections.dart';
 
-class AdminScreen extends StatefulWidget {
-  const AdminScreen({super.key});
+/// The parts of the platform console, each on its own page. The last three
+/// (licences, providers, theme; D082) are for the Super Admin only.
+enum AdminSection {
+  workspaces,
+  users,
+  logs,
+  licenses,
+  providers,
+  theme;
 
-  @override
-  State<AdminScreen> createState() => _AdminScreenState();
+  bool get superAdminOnly => index >= AdminSection.licenses.index;
 }
 
-class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+/// Super Admin Panel (`/admin`, Super Admin only): a vertical list of the
+/// console's parts; each opens its own page (`/admin/<part>`), and Back
+/// returns to the list. With [readOnly] it is the Platform overview of the
+/// Admin Panel (`/admin-panel/platform`) for platform Admins: the server lets
+/// them read the console but keeps every change for the Super Admin, so no
+/// switch or edit control is shown there.
+class AdminScreen extends StatelessWidget {
+  const AdminScreen({super.key, this.section, this.readOnly = false});
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
+  /// Null = the list of parts.
+  final AdminSection? section;
+  final bool readOnly;
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+  String get _base => readOnly ? '/admin-panel/platform' : '/admin';
+
+  static AdminSection? sectionById(String? id) => AdminSection.values.where((s) => s.name == id).firstOrNull;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String title(AdminSection s) => switch (s) {
+      AdminSection.workspaces => l10n.amTabWorkspaces,
+      AdminSection.users => l10n.amTabUsers,
+      AdminSection.logs => l10n.amTabLogs,
+      AdminSection.licenses => l10n.saLicenses,
+      AdminSection.providers => l10n.saProviders,
+      AdminSection.theme => l10n.saTheme,
+    };
+    // The platform overview of a platform Admin never shows the Super Admin's parts.
+    final sections = [for (final s in AdminSection.values) if (!(readOnly && s.superAdminOnly)) s];
+    final current = section != null && sections.contains(section) ? section : null;
+    if (current == null) {
+      String subtitle(AdminSection s) => switch (s) {
+        AdminSection.workspaces => readOnly ? l10n.amSecWorkspacesRead : l10n.amSecWorkspaces,
+        AdminSection.users => readOnly ? l10n.amSecUsersRead : l10n.amSecUsers,
+        AdminSection.logs => l10n.amSecLogs,
+        AdminSection.licenses => l10n.saLicensesSub,
+        AdminSection.providers => l10n.saProvidersSub,
+        AdminSection.theme => l10n.saThemeSub,
+      };
+      IconData icon(AdminSection s) => switch (s) {
+        AdminSection.workspaces => Icons.business_rounded,
+        AdminSection.users => Icons.manage_accounts_rounded,
+        AdminSection.logs => Icons.history_rounded,
+        AdminSection.licenses => Icons.verified_user_rounded,
+        AdminSection.providers => Icons.vpn_key_rounded,
+        AdminSection.theme => Icons.palette_rounded,
+      };
+      return ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          ChawliPageHeader(title: readOnly ? l10n.amPlatformOverview : l10n.navSuperAdminPanel, subtitle: readOnly ? l10n.amReadOnlyNote : l10n.amSubtitle),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < sections.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  ListTile(
+                    minVerticalPadding: 12,
+                    leading: Chawli3DIcon(icon(sections[i]), size: 26),
+                    title: Text(title(sections[i])),
+                    subtitle: Text(subtitle(sections[i])),
+                    onTap: () => context.go('$_base/${sections[i].name}'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.amTitle, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.amSubtitle,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabs: [Tab(text: context.l10n.amTabWorkspaces), Tab(text: context.l10n.amTabUsers), Tab(text: context.l10n.amTabLogs)],
-          ),
+          ChawliPageHeader(title: title(current), subtitle: readOnly ? l10n.amReadOnlyNote : null),
+          const SizedBox(height: 8),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: const [_WorkspacesTab(), _UsersTab(), _SystemLogsTab()],
-            ),
+            child: switch (current) {
+              AdminSection.workspaces => _WorkspacesTab(readOnly: readOnly),
+              AdminSection.users => _UsersTab(readOnly: readOnly),
+              AdminSection.logs => const _SystemLogsTab(),
+              AdminSection.licenses => const LicensesSection(),
+              AdminSection.providers => const ProviderSettingsSection(),
+              AdminSection.theme => const ThemeManagementSection(),
+            },
           ),
         ],
       ),
@@ -63,8 +122,18 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
   }
 }
 
+/// Active / inactive, shown instead of a switch where the viewer may not change it.
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Chip(label: Text(active ? context.l10n.amStatusActive : context.l10n.amStatusInactive));
+}
+
 class _WorkspacesTab extends ConsumerWidget {
-  const _WorkspacesTab();
+  const _WorkspacesTab({required this.readOnly});
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,9 +144,10 @@ class _WorkspacesTab extends ConsumerWidget {
       error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.amWsFailed), onRetry: () => ref.invalidate(adminWorkspacesControllerProvider), busy: workspacesAsync.isLoading),
       data: (workspaces) {
         if (workspaces.isEmpty) {
-          return Center(child: Text(context.l10n.amNoWs));
+          return ChawliEmptyState(icon: Icons.business_rounded, message: context.l10n.amNoWs);
         }
-        return ListView.separated(
+        return ChawliListPanel(child: ListView.separated(
+          shrinkWrap: true,
           itemCount: workspaces.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, index) {
@@ -94,7 +164,9 @@ class _WorkspacesTab extends ConsumerWidget {
                 ].join('\n'),
               ),
               isThreeLine: true,
-              trailing: Row(
+              trailing: readOnly
+                  ? _StatusChip(active: workspace.isActive)
+                  : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
@@ -116,14 +188,15 @@ class _WorkspacesTab extends ConsumerWidget {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
 }
 
 class _UsersTab extends ConsumerWidget {
-  const _UsersTab();
+  const _UsersTab({required this.readOnly});
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,7 +206,8 @@ class _UsersTab extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.amUsersFailed), onRetry: () => ref.invalidate(adminUsersControllerProvider), busy: usersAsync.isLoading),
       data: (users) {
-        return ListView.separated(
+        return ChawliListPanel(child: ListView.separated(
+          shrinkWrap: true,
           itemCount: users.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, index) {
@@ -153,9 +227,28 @@ class _UsersTab extends ConsumerWidget {
                 ].join('\n'),
               ),
               isThreeLine: true,
-              trailing: Row(
+              trailing: readOnly
+                  ? _StatusChip(active: user.isActive)
+                  : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Platform role (Admin / User); the owner's role never changes here.
+                  if (user.globalRole != 'SUPER_ADMIN_OWNER')
+                    PopupMenuButton<String>(
+                      tooltip: context.l10n.amChangePlatformRole,
+                      icon: const Icon(Icons.admin_panel_settings_rounded),
+                      onSelected: (role) async {
+                        try {
+                          await ref.read(adminUsersControllerProvider.notifier).setGlobalRole(user.id, role);
+                        } on DioException catch (error) {
+                          if (context.mounted) _showError(context, error);
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        for (final role in const ['ADMIN', 'USER'])
+                          CheckedPopupMenuItem(value: role, checked: user.globalRole == role, child: Text(enumLabel(context.l10n, role))),
+                      ],
+                    ),
                   IconButton(
                     tooltip: context.l10n.amResetCodeTip,
                     icon: const Icon(Icons.lock_reset_rounded),
@@ -178,7 +271,7 @@ class _UsersTab extends ConsumerWidget {
               ),
             );
           },
-        );
+        ));
       },
     );
   }
@@ -238,9 +331,10 @@ class _SystemLogsTabState extends ConsumerState<_SystemLogsTab> {
             error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.amLogsFailed), onRetry: () => ref.invalidate(systemLogsProvider), busy: logsAsync.isLoading),
             data: (logs) {
               if (logs.isEmpty) {
-                return Center(child: Text(context.l10n.amNoLogs));
+                return ChawliEmptyState(icon: Icons.history_rounded, message: context.l10n.amNoLogs);
               }
-              return ListView.separated(
+              return ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: logs.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
@@ -257,7 +351,7 @@ class _SystemLogsTabState extends ConsumerState<_SystemLogsTab> {
                     trailing: Text('${formatDateL10n(context.l10n.localeName, log.createdAt)} ${DateFormat('HH:mm').format(log.createdAt)}', style: Theme.of(context).textTheme.bodySmall),
                   );
                 },
-              );
+              ));
             },
           ),
         ),

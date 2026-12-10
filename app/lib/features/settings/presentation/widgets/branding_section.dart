@@ -8,6 +8,7 @@ import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/widgets/brand_image.dart';
 import '../../../../core/workspace/workspace_controller.dart';
 import '../../../../core/workspace/workspace_models.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 String _slotLabel(AppLocalizations l, BrandSlot slot) => switch (slot) {
   BrandSlot.logo => l.brSlotLogo,
@@ -100,7 +101,7 @@ class _BrandingSectionState extends ConsumerState<BrandingSection> {
               children: [
                 Icon(Icons.image_outlined, size: 20, color: theme.colorScheme.primary),
                 const SizedBox(width: 10),
-                Expanded(child: Text(l10n.seBranding, style: theme.textTheme.titleMedium)),
+                Expanded(child: Text(l10n.seBranding, style: chawliSectionTitleStyle(theme))),
               ],
             ),
             const SizedBox(height: 4),

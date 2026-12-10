@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/account_tier.dart';
 import '../../../core/branding/branding.dart';
 import '../../../core/feature_flags/feature_flags.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
@@ -27,14 +28,17 @@ class SidebarNavItem {
   String label(BuildContext context) => labelOf(AppLocalizations.of(context)!);
 }
 
-/// Main menu (2026-12-02): the 12 core tabs in the owner's order, plus the
-/// reference design's Reports, Inventory, Land Records, AI Assistant, Help
-/// and About — every one a real, built, data-backed screen. Milk Records and
-/// Saved Reports stay reachable (global search, dashboard cards, direct link)
-/// without a sidebar entry — see [hiddenFromMainMenu].
+/// Main menu: the core tabs in the owner's order, plus the reference
+/// design's Reports, Inventory, Land Records, AI Assistant, Help and About.
+/// Every entry is a real, built, data-backed screen. The Old Dashboard (the
+/// full widget dashboard), Milk Records and Saved Reports have their own menu
+/// entries (2026-12-11), so each opens straight from the menu, not only from
+/// search; the new Home stays the Dashboard entry.
 const sidebarNavItems = <SidebarNavItem>[
   SidebarNavItem(icon: Icons.dashboard_rounded, labelOf: _navDashboard, route: '/dashboard'),
+  SidebarNavItem(icon: Icons.space_dashboard_rounded, labelOf: _navOldDashboard, route: '/old-dashboard'),
   SidebarNavItem(icon: Icons.pets_rounded, labelOf: _navGoatFarm, route: '/goat-farm'),
+  SidebarNavItem(icon: Icons.water_drop_rounded, labelOf: _navMilkRecords, route: '/milk-records', featureFlag: 'milk_records'),
   SidebarNavItem(icon: Icons.grass_rounded, labelOf: _navCrops, route: '/crops', featureFlag: 'crops'),
   SidebarNavItem(icon: Icons.home_rounded, labelOf: _navHouseholdAccounts, route: '/household', featureFlag: 'household_accounts'),
   SidebarNavItem(icon: Icons.folder_copy_rounded, labelOf: _navMyRecords, route: '/records'),
@@ -44,6 +48,7 @@ const sidebarNavItems = <SidebarNavItem>[
   SidebarNavItem(icon: Icons.account_balance_rounded, labelOf: _navAccounts, route: '/accounts'),
   SidebarNavItem(icon: Icons.receipt_long_rounded, labelOf: _navInvoices, route: '/invoices'),
   SidebarNavItem(icon: Icons.insights_rounded, labelOf: _navReports, route: '/reports'),
+  SidebarNavItem(icon: Icons.bookmark_rounded, labelOf: _navSavedReports, route: '/saved-reports'),
   SidebarNavItem(icon: Icons.inventory_2_rounded, labelOf: _navInventory, route: '/inventory', featureFlag: 'inventory'),
   SidebarNavItem(icon: Icons.landscape_rounded, labelOf: _navLandRecords, route: '/land'),
   SidebarNavItem(icon: Icons.settings_rounded, labelOf: _navSettings, route: '/settings'),
@@ -54,18 +59,24 @@ const sidebarNavItems = <SidebarNavItem>[
   SidebarNavItem(icon: Icons.info_outline_rounded, labelOf: _navAbout, route: '/about'),
 ];
 
-/// Real, fully built screens kept reachable (global search, dashboard cards,
-/// direct link) but without a main-menu entry — the routes and screens are
-/// completely unchanged, only the sidebar entry is absent.
-const hiddenFromMainMenu = <SidebarNavItem>[
-  SidebarNavItem(icon: Icons.water_drop_rounded, labelOf: _navMilkRecords, route: '/milk-records', featureFlag: 'milk_records'),
-  SidebarNavItem(icon: Icons.bookmark_rounded, labelOf: _navSavedReports, route: '/saved-reports'),
+/// Admin Panel (Admin and Super Admin): people and tiers of the workspace.
+const adminPanelNavItem = SidebarNavItem(icon: Icons.admin_panel_settings_rounded, labelOf: _navAdminPanel, route: '/admin-panel');
+
+/// Super Admin Panel (Super Admin only): the platform console.
+const adminConsoleNavItem = SidebarNavItem(icon: Icons.shield_rounded, labelOf: _navSuperAdminPanel, route: '/admin');
+
+/// The panels [tier] may open, shown after the main menu.
+List<SidebarNavItem> tierPanelNavItems(AccountTier? tier) => [
+  if (tier?.canOpenAdminPanel ?? false) adminPanelNavItem,
+  if (tier?.canOpenSuperAdminPanel ?? false) adminConsoleNavItem,
 ];
 
-const adminConsoleNavItem = SidebarNavItem(icon: Icons.shield_rounded, labelOf: _navAdminConsole, route: '/admin');
+/// Whether [tier] may open a main-menu page (Client accounts have no Staff page).
+bool tierAllowsRoute(AccountTier? tier, String route) => route != '/staff' || (tier?.canOpenStaff ?? true);
 
 // Top-level tear-offs (not closures) so the nav item lists above can stay const.
 String _navDashboard(AppLocalizations l10n) => l10n.navDashboard;
+String _navOldDashboard(AppLocalizations l10n) => l10n.navOldDashboard;
 String _navHouseholdAccounts(AppLocalizations l10n) => l10n.navHouseholdAccounts;
 String _navMyRecords(AppLocalizations l10n) => l10n.navMyRecords;
 String _navScanner(AppLocalizations l10n) => l10n.navScanner;
@@ -86,23 +97,24 @@ String _navStaff(AppLocalizations l10n) => l10n.navStaff;
 String _navHelp(AppLocalizations l10n) => l10n.navHelp;
 String _navAbout(AppLocalizations l10n) => l10n.navAbout;
 String _navSettings(AppLocalizations l10n) => l10n.navSettings;
-String _navAdminConsole(AppLocalizations l10n) => l10n.navAdminConsole;
+String _navAdminPanel(AppLocalizations l10n) => l10n.navAdminPanel;
+String _navSuperAdminPanel(AppLocalizations l10n) => l10n.navSuperAdminPanel;
 
 class SidebarNav extends ConsumerWidget {
-  const SidebarNav({super.key, required this.currentRoute, required this.onSelect, this.showAdminConsole = false});
+  const SidebarNav({super.key, required this.currentRoute, required this.onSelect});
 
   final String currentRoute;
   final ValueChanged<String> onSelect;
-  final bool showAdminConsole;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(menuPrefsProvider);
+    final tier = ref.watch(accountTierProvider);
     final items = [
       ...prefs
           .arrange(sidebarNavItems, (item) => item.route)
-          .where((item) => !prefs.isHidden(item.route) && (item.featureFlag == null || isFeatureEnabled(ref, item.featureFlag!))),
-      if (showAdminConsole) adminConsoleNavItem,
+          .where((item) => !prefs.isHidden(item.route) && tierAllowsRoute(tier, item.route) && (item.featureFlag == null || isFeatureEnabled(ref, item.featureFlag!))),
+      ...tierPanelNavItems(tier),
     ];
     final brand = AppBrandColors.of(context);
     final workspaceState = ref.watch(workspaceControllerProvider);
@@ -168,11 +180,11 @@ class _SidebarHeader extends ConsumerWidget {
           colors: [Color(0xFFF6D891), Color(0xFFE4BE73), Color(0xFFC79A48)],
         ),
         border: Border.all(color: ChawliColors.goldBorderOnGold, width: 1.2),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: ChawliColors.shadow(0.6), blurRadius: 10, offset: const Offset(0, 4))],
         borderRadius: BorderRadius.circular(18),
       ),
       child: monogram == null || monogram.isEmpty
-          ? const Icon(Icons.pets_rounded, color: ChawliColors.onGold, size: 34)
+          ? Icon(Icons.pets_rounded, color: ChawliColors.onGold, size: 34)
           : Center(
               child: Text(
                 monogram,
@@ -196,7 +208,7 @@ class _SidebarHeader extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: ChawliColors.goldHi, fontWeight: FontWeight.w800, fontSize: 18, height: 1.2),
+            style: TextStyle(color: ChawliColors.goldHi, fontWeight: FontWeight.w800, fontSize: 18, height: 1.2),
           ),
           const SizedBox(height: 4),
           Text(
@@ -204,7 +216,7 @@ class _SidebarHeader extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: ChawliColors.muted, fontSize: 12.5, height: 1.3),
+            style: TextStyle(color: ChawliColors.muted, fontSize: 12.5, height: 1.3),
           ),
         ],
       ),
@@ -225,14 +237,14 @@ class _NavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // Active: raised gold pill with dark text (as the bottom navigation);
     // inactive: 3D gold icon with cream text.
-    const activeColor = ChawliColors.gold;
+    final activeColor = ChawliColors.gold;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: isActive ? Border.all(color: ChawliColors.goldBorderOnGold) : null,
-          boxShadow: isActive ? [BoxShadow(color: Colors.black.withValues(alpha: 0.7), blurRadius: 10, offset: const Offset(0, 4))] : null,
+          boxShadow: isActive ? [BoxShadow(color: ChawliColors.shadow(0.7), blurRadius: 10, offset: const Offset(0, 4))] : null,
         ),
         child: Material(
           color: isActive ? activeColor : Colors.transparent,
@@ -249,12 +261,15 @@ class _NavTile extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item.label(context),
-                      maxLines: 1,
+                      // Two lines before any ellipsis: "Reports & Analytics"
+                      // and longer Urdu labels stay readable.
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: isActive ? ChawliColors.onGold : ChawliColors.cream,
                         fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                         fontSize: 14,
+                        height: 1.25,
                       ),
                     ),
                   ),

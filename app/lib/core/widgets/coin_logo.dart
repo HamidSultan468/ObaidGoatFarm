@@ -58,7 +58,7 @@ class _CoinLogoState extends State<CoinLogo> with SingleTickerProviderStateMixin
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(Radius.elliptical(size / 2, height / 2)),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.7), blurRadius: size * 0.08, offset: Offset(0, size * 0.05))],
+              boxShadow: [BoxShadow(color: ChawliColors.shadow(0.7), blurRadius: size * 0.08, offset: Offset(0, size * 0.05))],
             ),
             child: Image.asset(CoinLogo.asset, fit: BoxFit.fill, filterQuality: FilterQuality.high),
           ),
@@ -84,7 +84,7 @@ class _CoinLogoState extends State<CoinLogo> with SingleTickerProviderStateMixin
                 height: size * 0.12,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(size),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: size * 0.14, spreadRadius: size * 0.01)],
+                  boxShadow: [BoxShadow(color: ChawliColors.shadow(0.6), blurRadius: size * 0.14, spreadRadius: size * 0.01)],
                 ),
               ),
             ),
@@ -109,7 +109,7 @@ class _CoinLogoState extends State<CoinLogo> with SingleTickerProviderStateMixin
                       height: height,
                       decoration: BoxDecoration(
                         borderRadius: oval,
-                        gradient: const LinearGradient(colors: [ChawliColors.goldLo, ChawliColors.goldHi, ChawliColors.goldLo]),
+                        gradient: LinearGradient(colors: [ChawliColors.goldLo, ChawliColors.goldHi, ChawliColors.goldLo]),
                       ),
                     ),
                   );

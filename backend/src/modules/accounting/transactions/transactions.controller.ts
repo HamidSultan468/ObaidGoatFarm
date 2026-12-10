@@ -9,7 +9,9 @@ import { RecordExpenseDto } from './dto/record-expense.dto.js';
 import { RecordIncomeDto } from './dto/record-income.dto.js';
 import { RecordTransferDto } from './dto/record-transfer.dto.js';
 import { TransactionsService } from './transactions.service.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('ACCOUNTS')
 @Controller('workspaces/:workspaceId/transactions')
 @UseGuards(WorkspaceGuard)
 export class TransactionsController {

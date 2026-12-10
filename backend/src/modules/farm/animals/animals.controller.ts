@@ -8,7 +8,9 @@ import { RECORD_MANAGERS, RECORD_WRITERS } from '../../../common/roles/record-ro
 import { AnimalsService } from './animals.service.js';
 import { CreateAnimalDto, ListAnimalsQueryDto, RecordExitDto, UpdateAnimalDto } from './dto/animal.dto.js';
 import { CreateHealthRecordDto, CreateWeightRecordDto, ListHealthRecordsQueryDto } from './dto/records.dto.js';
+import { Feature } from '../../../common/decorators/feature.decorator.js';
 
+@Feature('GOAT_FARM')
 @Controller('workspaces/:workspaceId/animals')
 @UseGuards(WorkspaceGuard)
 export class AnimalsController {

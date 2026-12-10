@@ -120,7 +120,7 @@ class _AddAnimalDialogState extends ConsumerState<AddAnimalDialog> {
         TextField(controller: _tag, decoration: InputDecoration(labelText: context.l10n.adTagField)),
         TextField(controller: _name, decoration: InputDecoration(labelText: context.l10n.commonName)),
         enumDropdown(context: context, label: context.l10n.adSexField, value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
-        TextField(controller: _breed, decoration: InputDecoration(labelText: context.l10n.adBreedField)),
+        TextField(controller: _breed, decoration: InputDecoration(labelText: context.l10n.adBreedField, hintText: context.l10n.adBreedHint)),
         DateField(
           label: context.l10n.adDobField,
           value: _dateOfBirth,
@@ -245,7 +245,7 @@ class _EditAnimalDialogState extends ConsumerState<EditAnimalDialog> {
         TextField(controller: _tag, decoration: InputDecoration(labelText: l10n.adTagField)),
         TextField(controller: _name, decoration: InputDecoration(labelText: l10n.commonName)),
         enumDropdown(context: context, label: l10n.adSexField, value: _sex, values: const ['FEMALE', 'MALE'], onChanged: (v) => setState(() => _sex = v)),
-        TextField(controller: _breed, decoration: InputDecoration(labelText: l10n.adBreedField)),
+        TextField(controller: _breed, decoration: InputDecoration(labelText: l10n.adBreedField, hintText: l10n.adBreedHint)),
         DateField(
           label: l10n.adDobField,
           value: _dateOfBirth,

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'device_info.dart';
 import 'token_storage.dart';
+import 'offline_read_cache.dart';
 
 /// Base URL for the NestJS backend. Overridden at build time with
 /// `--dart-define=API_BASE_URL=https://...` for non-local environments.
@@ -17,6 +18,7 @@ const _refreshTokenKey = 'tsm_refresh_token';
 /// layer goes through it so auth/session handling stays centralized.
 class ApiClient {
   ApiClient({TokenStorage? tokenStorage}) : _tokenStorage = tokenStorage ?? SecureTokenStorage() {
+    offlineCache = OfflineReadCache(_tokenStorage);
     _dio = Dio(BaseOptions(baseUrl: _apiBaseUrl, connectTimeout: const Duration(seconds: 15)));
     _dio.interceptors.add(
       InterceptorsWrapper(
@@ -46,7 +48,12 @@ class ApiClient {
         },
       ),
     );
+    // After the sign-in handling: a read that cannot reach the server is answered from the saved copy (D080).
+    _dio.interceptors.add(offlineCache.interceptor);
   }
+
+  /// Saved copies of the main lists for reading offline (D080).
+  late final OfflineReadCache offlineCache;
 
   late final Dio _dio;
   final TokenStorage _tokenStorage;
@@ -100,6 +107,8 @@ class ApiClient {
   Future<void> clearTokens() async {
     await _tokenStorage.delete(_accessTokenKey);
     await _tokenStorage.delete(_refreshTokenKey);
+    // The next person on this device must never see this one's saved data.
+    await offlineCache.clear();
   }
 
   Future<String?> readRefreshToken() => _tokenStorage.read(_refreshTokenKey);

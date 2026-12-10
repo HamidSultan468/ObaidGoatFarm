@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/theme/font_scale_controller.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Settings → Fonts: one slider plus four presets change the text size of the
 /// whole app immediately and keep it on this device.
@@ -25,7 +26,7 @@ class FontSection extends ConsumerWidget {
               children: [
                 Icon(Icons.text_fields_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                Text(l10n.seFonts, style: Theme.of(context).textTheme.titleMedium),
+                Expanded(child: Text(l10n.seFonts, style: chawliSectionTitleStyle(Theme.of(context)))),
               ],
             ),
             const SizedBox(height: 4),

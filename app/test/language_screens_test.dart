@@ -102,18 +102,25 @@ void main() {
   });
 
   for (final lang in ['en', 'ur']) {
-    testWidgets('Admin Console in $lang: all three tabs and the feature-flags dialog use one language', (tester) async {
-      await _pump(tester, const AdminScreen(), lang);
+    testWidgets('Super Admin Panel in $lang: the section list, all three pages, the role menu and the feature-flags dialog use one language', (tester) async {
       final seen = <String>[];
+      // The panel is a vertical list of sections, each on its own page.
+      await _pump(tester, const AdminScreen(), lang);
+      expect(find.byType(Tab), findsNothing);
       seen.addAll(await _visibleTexts(tester));
-      await tester.tap(find.byType(Tab).at(1));
-      await tester.pumpAndSettle();
+      await _pump(tester, const AdminScreen(section: AdminSection.users), lang);
       seen.addAll(await _visibleTexts(tester));
-      await tester.tap(find.byType(Tab).at(2));
-      await tester.pumpAndSettle();
+      final roleMenus = find.byIcon(Icons.admin_panel_settings_rounded);
+      if (roleMenus.evaluate().isNotEmpty) {
+        await tester.tap(roleMenus.first);
+        await tester.pumpAndSettle();
+        seen.addAll(await _visibleTexts(tester));
+        await tester.tapAt(const Offset(4, 4));
+        await tester.pumpAndSettle();
+      }
+      await _pump(tester, const AdminScreen(section: AdminSection.logs), lang);
       seen.addAll(await _visibleTexts(tester));
-      await tester.tap(find.byType(Tab).at(0));
-      await tester.pumpAndSettle();
+      await _pump(tester, const AdminScreen(section: AdminSection.workspaces), lang);
       await tester.tap(find.byIcon(Icons.toggle_on_outlined));
       await tester.pumpAndSettle();
       seen.addAll(await _visibleTexts(tester));

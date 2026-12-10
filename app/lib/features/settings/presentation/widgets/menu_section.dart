@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/menu/menu_prefs.dart';
 import '../../../shell/presentation/sidebar_nav.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Settings -> Menu: drag to reorder the side menu, switch pages off and on.
 class MenuSection extends ConsumerWidget {
@@ -26,7 +27,7 @@ class MenuSection extends ConsumerWidget {
               children: [
                 Icon(Icons.menu_open_rounded, size: 20, color: theme.colorScheme.primary),
                 const SizedBox(width: 10),
-                Text(l10n.seMenu, style: theme.textTheme.titleMedium),
+                Expanded(child: Text(l10n.seMenu, style: chawliSectionTitleStyle(theme))),
               ],
             ),
             const SizedBox(height: 4),

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../api/api_client.dart';
 import 'auth_models.dart';
 import 'mfa_models.dart';
+import '../api/offline_read_cache.dart';
 
 class AuthRepository {
   AuthRepository(this._apiClient);
@@ -17,6 +18,7 @@ class AuthRepository {
     }
 
     await _apiClient.saveTokens(accessToken: data['accessToken'] as String, refreshToken: data['refreshToken'] as String);
+    await _saveProfileCopy(data['profile']);
     return LoginSucceeded(UserProfile.fromJson(data['profile'] as Map<String, dynamic>));
   }
 
@@ -25,6 +27,7 @@ class AuthRepository {
     final data = response.data as Map<String, dynamic>;
 
     await _apiClient.saveTokens(accessToken: data['accessToken'] as String, refreshToken: data['refreshToken'] as String);
+    await _saveProfileCopy(data['profile']);
     return UserProfile.fromJson(data['profile'] as Map<String, dynamic>);
   }
 
@@ -39,6 +42,10 @@ class AuthRepository {
       data: {'email': email, 'password': password, 'fullName': fullName, 'preferredLanguage': preferredLanguage},
     );
   }
+
+  /// Saves the profile the sign-in answered with as the copy of `/auth/me`, so the very next
+  /// start of the app can open offline too (D080); the copy is wiped on sign-out.
+  Future<void> _saveProfileCopy(Object? profile) => _apiClient.offlineCache.save(OfflineReadCache.keyFor('/auth/me', const {}), profile);
 
   Future<UserProfile> fetchCurrentProfile() async {
     final response = await _apiClient.raw.get('/auth/me');

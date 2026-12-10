@@ -15,7 +15,7 @@ class LanguageToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
-    final isUrdu = (locale?.languageCode ?? Localizations.localeOf(context).languageCode) == 'ur';
+    final isUrdu = locale.languageCode == 'ur';
     final scheme = Theme.of(context).colorScheme;
 
     Widget segment(String label, bool selected, VoidCallback onTap) => Material(

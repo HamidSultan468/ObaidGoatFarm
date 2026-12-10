@@ -10,6 +10,7 @@ import '../../../core/theme/app_brand_colors.dart';
 import '../../../core/widgets/form_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Household Accounts — the family's own money, kept separate from the farm
 /// business books but posted through the same real double-entry ledger
@@ -25,16 +26,15 @@ class HouseholdScreen extends ConsumerWidget {
     final brand = AppBrandColors.of(context);
 
     final actionButtons = [
-      OutlinedButton.icon(
-        onPressed: () => showDialog<void>(context: context, builder: (_) => const _HouseholdEntryDialog(isIncome: false)),
-        icon: const Icon(Icons.remove_rounded),
-        label: Text(context.l10n.hhExpense),
-      ),
-      const SizedBox(width: 10),
       FilledButton.icon(
         onPressed: () => showDialog<void>(context: context, builder: (_) => const _HouseholdEntryDialog(isIncome: true)),
         icon: const Icon(Icons.add_rounded),
         label: Text(context.l10n.hhIncome),
+      ),
+      OutlinedButton.icon(
+        onPressed: () => showDialog<void>(context: context, builder: (_) => const _HouseholdEntryDialog(isIncome: false)),
+        icon: const Icon(Icons.remove_rounded),
+        label: Text(context.l10n.hhExpense),
       ),
     ];
 
@@ -43,20 +43,7 @@ class HouseholdScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final title = Text(context.l10n.hhTitle, style: Theme.of(context).textTheme.headlineSmall);
-              if (constraints.maxWidth < 560) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [title, const SizedBox(height: 12), Row(children: actionButtons)],
-                );
-              }
-              return Row(children: [Expanded(child: title), ...actionButtons]);
-            },
-          ),
-          const SizedBox(height: 4),
-          Text(context.l10n.hhSubtitle, style: Theme.of(context).textTheme.bodySmall),
+          ChawliPageHeader(title: context.l10n.hhTitle, subtitle: context.l10n.hhSubtitle, actions: actionButtons),
           const SizedBox(height: 20),
           summaryAsync.when(
             loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator())),
@@ -75,7 +62,7 @@ class HouseholdScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(context.l10n.hhRecent, style: Theme.of(context).textTheme.titleMedium),
+          ChawliSectionTitle(context.l10n.hhRecent),
           const SizedBox(height: 8),
           Expanded(
             child: entriesAsync.when(
@@ -83,13 +70,14 @@ class HouseholdScreen extends ConsumerWidget {
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.hhEntriesFailed), onRetry: () => ref.invalidate(householdEntriesProvider), busy: entriesAsync.isLoading),
               data: (entries) {
                 if (entries.isEmpty) {
-                  return Center(child: Text(context.l10n.hhEmpty));
+                  return ChawliEmptyState(icon: Icons.home_rounded, message: context.l10n.hhEmpty);
                 }
-                return ListView.separated(
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: entries.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _HouseholdEntryRow(entry: entries[index], brand: brand),
-                );
+                ));
               },
             ),
           ),
@@ -108,15 +96,21 @@ class _SummaryFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One figure style for all three: the amount shrinks to fit its column
+    // (never "Rs. 0..."), the label may take two lines.
     return Column(
       children: [
-        Text(
-          value,
-          style: TextStyle(fontSize: emphasize ? 24 : 19, fontWeight: FontWeight.w800, color: color),
-          overflow: TextOverflow.ellipsis,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            maxLines: 1,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 20, fontWeight: emphasize ? FontWeight.w800 : FontWeight.w700, color: color),
+          ),
         ),
         const SizedBox(height: 4),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(label, textAlign: TextAlign.center, maxLines: 2, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

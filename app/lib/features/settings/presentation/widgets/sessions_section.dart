@@ -5,6 +5,7 @@ import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/notifications/notifications.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 class SessionsSection extends ConsumerWidget {
   const SessionsSection({super.key});
@@ -23,8 +24,7 @@ class SessionsSection extends ConsumerWidget {
               children: [
                 Icon(Icons.devices_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                Text(AppLocalizations.of(context)!.settingsSessionsSection, style: Theme.of(context).textTheme.titleMedium),
-                const Spacer(),
+                Expanded(child: Text(AppLocalizations.of(context)!.settingsSessionsSection, style: chawliSectionTitleStyle(Theme.of(context)))),
                 IconButton(
                   tooltip: AppLocalizations.of(context)!.refresh,
                   icon: const Icon(Icons.refresh_rounded),

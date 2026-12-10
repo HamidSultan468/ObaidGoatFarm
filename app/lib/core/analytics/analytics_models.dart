@@ -7,6 +7,8 @@
 /// `reportLabels` for its menu title.
 library;
 
+import 'report_automation.dart';
+
 /// `text | money | number | decimal | percent | date | datetime` — the
 /// backend's `CellType`. Money and decimal are always decimal *strings*
 /// (never parsed through `double` here), exactly as the server sends them.
@@ -63,13 +65,19 @@ class ReportDocument {
 /// `reports_screen.dart`'s trend chart); `document` is always enough on
 /// its own to show and export the report.
 class ReportResult {
-  const ReportResult({required this.data, required this.document});
+  const ReportResult({required this.data, required this.document, this.chart});
 
   final Map<String, dynamic> data;
   final ReportDocument document;
 
-  factory ReportResult.fromJson(Map<String, dynamic> json) =>
-      ReportResult(data: Map<String, dynamic>.from(json['data'] as Map), document: ReportDocument.fromJson(json['document'] as Map<String, dynamic>));
+  /// The report's own chart (D077); null when the period has nothing to draw.
+  final ReportChart? chart;
+
+  factory ReportResult.fromJson(Map<String, dynamic> json) => ReportResult(
+    data: Map<String, dynamic>.from(json['data'] as Map),
+    document: ReportDocument.fromJson(json['document'] as Map<String, dynamic>),
+    chart: ReportChart.fromJson(json['chart']),
+  );
 }
 
 /// Display label per backend report id — the only place a newly added

@@ -61,3 +61,10 @@ A feature is not reported complete until the relevant tests above have actually 
 - Live API checks: PDF renamed to .png → 400, unknown slot → 400, script in monogram → 400, no token → 401.
 - Browser (Chrome, 1400 and 390 px, English and Urdu): large text, logo + banner upload, monogram, accent, menu hide, Customize mode with a real drag of a block, notification tabs.
 
+## Backup destinations (Feature 2, 2026-12-10)
+
+- Backend (`backend/src/modules/backup/destinations/*.spec.ts`): AWS SigV4 against the published AWS test vector, `NetworkPolicy` (SSRF), provider registry, Google / Dropbox / OneDrive with mocked HTTP (token refresh, `invalid_grant`, chunked upload, folder creation), S3 and WebDAV with mocked HTTP, local folder on the real disk (path tricks refused), FTP against an in-process FTP server (including CRLF-injection and bounce refusal), SFTP with a fake `ssh2`, and the destination service with an in-memory Prisma fake (roles, secret redaction, internal keys not settable, failure isolation).
+- Live API: `node backend/scripts/e2e/backup-destinations.e2e.mjs http://localhost:3000 ./storage` runs 33 checks against a running server (needs the dev test accounts the other E2E scripts also use).
+- Flutter: `test/backup_storage_providers_test.dart` (provider layer, real temp directory) and `test/backup_destinations_section_test.dart` (empty, long text, Urdu, unavailable provider, S3 form validation and save + test, Google sign-in flow, test success and failure in English and Urdu, send / pause / disconnect with confirmation, browse, ADMIN sees no write actions, load failure) at 360 dp.
+- Not covered by any test: real Google / Dropbox / Microsoft accounts, a real S3 / R2 bucket, a real NAS, FTPS against a real server, SMB, USB OTG / SD card on a physical phone (BACKUP_STORAGE.md section 7).
+

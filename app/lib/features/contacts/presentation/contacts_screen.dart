@@ -7,6 +7,7 @@ import '../../../core/l10n/domain_labels.dart';
 import 'widgets/create_contact_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 class ContactsScreen extends ConsumerWidget {
   const ContactsScreen({super.key});
@@ -20,13 +21,13 @@ class ContactsScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(context.l10n.ctTitle, style: Theme.of(context).textTheme.headlineSmall)),
+          ChawliPageHeader(
+            title: context.l10n.ctTitle,
+            actions: [
               FilledButton.icon(
-                onPressed: () => showDialog<void>(context: context, builder: (_) => const CreateContactDialog()),
-                icon: const Icon(Icons.person_add_alt_rounded),
-                label: Text(context.l10n.ctAdd),
+                  onPressed: () => showDialog<void>(context: context, builder: (_) => const CreateContactDialog()),
+                  icon: const Icon(Icons.person_add_alt_rounded),
+                  label: Text(context.l10n.ctAdd),
               ),
             ],
           ),
@@ -37,9 +38,10 @@ class ContactsScreen extends ConsumerWidget {
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.ctLoadFailed), onRetry: () => ref.invalidate(contactsControllerProvider), busy: contactsAsync.isLoading),
               data: (contacts) {
                 if (contacts.isEmpty) {
-                  return Center(child: Text(context.l10n.ctEmpty));
+                  return ChawliEmptyState(icon: Icons.people_alt_rounded, message: context.l10n.ctEmpty);
                 }
-                return ListView.separated(
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: contacts.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -51,7 +53,7 @@ class ContactsScreen extends ConsumerWidget {
                       onTap: () => context.go('/contacts/${contact.id}'),
                     );
                   },
-                );
+                ));
               },
             ),
           ),

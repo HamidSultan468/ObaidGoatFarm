@@ -9,13 +9,6 @@ import '../../../../core/api/api_error.dart';
 import '../../../../core/weather/weather.dart';
 import '../../../../core/workspace/workspace_models.dart';
 
-const _conditionIcons = {
-  'Clear': Icons.wb_sunny_rounded,
-  'Mostly clear': Icons.wb_sunny_rounded,
-  'Partly cloudy': Icons.wb_cloudy_rounded,
-  'Overcast': Icons.cloud_rounded,
-  'Fog': Icons.foggy,
-};
 /// A short, real tagline derived from the live forecast — no fabricated
 /// advice, just a plain read of the same conditions shown above it.
 String _farmingTagline(AppLocalizations l, String condition, int maxTemperatureC) {
@@ -24,15 +17,6 @@ String _farmingTagline(AppLocalizations l, String condition, int maxTemperatureC
   if (lower.contains('rain') || lower.contains('drizzle') || lower.contains('shower')) return l.wTaglineRain;
   if (maxTemperatureC >= 38) return l.wTaglineHot;
   return l.wTaglineGood;
-}
-
-IconData _iconFor(String condition) {
-  if (_conditionIcons.containsKey(condition)) return _conditionIcons[condition]!;
-  final lower = condition.toLowerCase();
-  if (lower.contains('rain') || lower.contains('drizzle') || lower.contains('shower')) return Icons.water_drop_rounded;
-  if (lower.contains('snow')) return Icons.ac_unit_rounded;
-  if (lower.contains('thunder')) return Icons.thunderstorm_rounded;
-  return Icons.cloud_rounded;
 }
 
 /// Dashboard widget: real live weather (Open-Meteo, no API key — a genuine
@@ -110,7 +94,7 @@ class WeatherCard extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(_iconFor(forecast.current.condition), size: 36, color: scheme.primary),
+                        Icon(weatherIcon(forecast.current.condition), size: 36, color: scheme.primary),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +115,7 @@ class WeatherCard extends ConsumerWidget {
                             child: Column(
                               children: [
                                 Text(weekdayShortL10n(l10n.localeName, day.date), style: Theme.of(context).textTheme.bodySmall),
-                                Icon(_iconFor(day.condition), size: 18, color: scheme.primary),
+                                Icon(weatherIcon(day.condition), size: 18, color: scheme.primary),
                                 Text('${day.maxTemperatureC}°/${day.minTemperatureC}°', style: Theme.of(context).textTheme.bodySmall),
                               ],
                             ),

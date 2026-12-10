@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/accounting/accounting_controller.dart';
+import '../../../../core/auth/account_tier.dart';
 import '../../../../core/crops/crops.dart';
 import '../../../../core/farm/farm_controller.dart';
 import '../../../../core/l10n/domain_labels.dart';
@@ -43,9 +44,8 @@ class _Record {
 /// and transactions (memo, document number) of the current workspace.
 /// Nothing is fabricated; a source that fails to load is simply skipped.
 class GlobalSearchField extends ConsumerStatefulWidget {
-  const GlobalSearchField({super.key, required this.showAdminConsole, this.autofocus = false});
+  const GlobalSearchField({super.key, this.autofocus = false});
 
-  final bool showAdminConsole;
   final bool autofocus;
 
   @override
@@ -111,12 +111,12 @@ class _GlobalSearchFieldState extends ConsumerState<GlobalSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final showAdminConsole = widget.showAdminConsole;
+    final tier = ref.watch(accountTierProvider);
     final autofocus = widget.autofocus;
     final l10n = AppLocalizations.of(context)!;
     final workspaceState = ref.watch(workspaceControllerProvider);
     final workspaces = workspaceState is WorkspaceSelected ? workspaceState.all : const <Workspace>[];
-    final navItems = [...sidebarNavItems, ...hiddenFromMainMenu, if (showAdminConsole) adminConsoleNavItem];
+    final navItems = [...sidebarNavItems.where((item) => tierAllowsRoute(tier, item.route)), ...tierPanelNavItems(tier)];
     // Autocomplete's callbacks have no BuildContext, so labels are resolved here.
     final navResults = [for (final item in navItems) _SearchResult(label: item.label(context), group: l10n.searchGroupMenu, icon: item.icon, route: item.route)];
 

@@ -55,3 +55,30 @@ const kCurrencySymbol = 'Rs.';
 
 /// [formatMoney] with the currency prefix: "Rs. 125,750.00".
 String formatCurrency(String decimal) => '$kCurrencySymbol ${formatMoney(decimal)}';
+
+/// [formatCurrency] without the cents when they are ".00": "Rs. 48,240" — for
+/// tight summary cards. A balance with cents keeps them ("Rs. 48,240.50").
+String formatCurrencyCompact(String decimal) {
+  final text = formatMoney(decimal);
+  return '$kCurrencySymbol ${text.endsWith('.00') ? text.substring(0, text.length - 3) : text}';
+}
+
+BigInt _tenThousandths(String decimal) {
+  final trimmed = decimal.trim();
+  if (trimmed.isEmpty) return BigInt.zero;
+  final negative = trimmed.startsWith('-');
+  final unsigned = negative || trimmed.startsWith('+') ? trimmed.substring(1) : trimmed;
+  final parts = unsigned.split('.');
+  final whole = parts[0].isEmpty ? '0' : parts[0];
+  final fraction = (parts.length > 1 ? parts[1] : '').padRight(4, '0').substring(0, 4);
+  final value = BigInt.parse('$whole$fraction');
+  return negative ? -value : value;
+}
+
+/// Exact sum of server decimal strings (4 places), with no floating point.
+String sumDecimals(Iterable<String> values) {
+  final total = values.fold<BigInt>(BigInt.zero, (sum, value) => sum + _tenThousandths(value));
+  final negative = total.isNegative;
+  final digits = total.abs().toString().padLeft(5, '0');
+  return '${negative ? '-' : ''}${digits.substring(0, digits.length - 4)}.${digits.substring(digits.length - 4)}';
+}

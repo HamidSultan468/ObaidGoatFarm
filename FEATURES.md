@@ -110,7 +110,12 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Encrypted manual and daily backups, verify, download, delete, dashboard card
 - ✅ Restore into a new workspace (from a stored backup or a downloaded file); workspace switcher
 - ✅ Manual Cloud Backup — one-tap "Download / share latest backup" plus a Share action on every backup, opening the OS share sheet (Drive, WhatsApp, email…) or falling back to a plain download where no share target exists (e.g. Web) — 2026-12-02, DECISIONS.md D063
-- ⬜ Direct Google Drive / OneDrive / Dropbox / S3 login (OAuth) — see [BACKUP_STORAGE.md](BACKUP_STORAGE.md)
+- 🟡 **Backup destinations (Feature 2, 2026-12-10, DECISIONS.md D084)** — extra encrypted copies after every backup, per workspace, owner-managed. Built and unit / live-API tested; the cloud sign-ins have **not** been run against real Google / Dropbox / Microsoft accounts (they need the owner's developer apps), see [BACKUP_STORAGE.md](BACKUP_STORAGE.md):
+  - ✅ Google Drive (OAuth, `drive.file`, folder "CHAWLI SMART FARMS Backups"), Dropbox, OneDrive (Microsoft Graph), Amazon S3 / Cloudflare R2 / any S3-compatible
+  - ✅ NAS and network: WebDAV, FTP / FTPS, SFTP (needs `npm install ssh2`), Windows share (SMB, Windows server only)
+  - ✅ Offline: a folder on the server, a folder on the phone or PC (SD card, USB OTG, Windows folder), or the system "save to" picker
+  - ✅ Connection test with a plain result, "Send latest backup here", browse and restore from a destination (always into a NEW workspace), pause, disconnect, per-destination status, "Copied to 2 of 3 places"
+  - ✅ English and Urdu, right-to-left, 360 dp
 
 ## AI & WhatsApp (Phase 11)
 - ✅ AI Assistant: text (English/Urdu/Roman Urdu) or receipt → draft → review → approve
@@ -137,6 +142,30 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Optimistic concurrency (`If-Match`/412) on animal and land parcel edits — a stale edit is refused, never silently overwritten
 - 🟡 Deliberately a write queue, not an offline read cache — see [OFFLINE_SYNC.md](OFFLINE_SYNC.md) for scope
 
+## Account tiers, vertical Settings & Back navigation (2026-12-09 — DECISIONS.md D072)
+- ✅ Four account tiers derived from the server's roles: Super Admin, Admin, Managerial Staff, Client (see [ROLES_PERMISSIONS.md](ROLES_PERMISSIONS.md)). Shown in the top bar ("Tier · role"), the account card, the Home header dialog and the Admin Panel. The test/preview login still works and lands as Admin.
+- ✅ Admin Panel (`/admin-panel`, Admin and Super Admin): your access, the four tiers with member counts, people grouped by tier, invite (managers only), and a read-only Platform overview for platform ADMIN accounts.
+- ✅ Super Admin Panel (`/admin`, Super Admin only): Workspaces, Users (incl. platform role ADMIN/USER) and System Logs as vertical section pages; feature flags unchanged.
+- ✅ Settings is one vertical list of cards (no tabs, no horizontal strips): Account, Languages, When the app opens, Themes, Day/Night, Designs, Fonts, Dashboard, Rearrange tabs by touch, Menu, Logo & pictures, Notifications, Workspace, Security, Admin Panel, Super Admin Panel. Each opens its own page (`/settings/<id>`); panels only appear for the tiers allowed to open them.
+- ✅ Back: Android system back, Alt+Left and the mouse back button return to the previous page of the in-app history (falling back to the parent page); the drawer closes first; on Home, back leaves the app.
+- ✅ Back / Forward buttons (2026-12-09 — DECISIONS.md D073): 3D leather + gold buttons wired to the same history — on phones a strip above the bottom navigation (every page, Home included), on desktop at the start of the top bar; a direction without a page is dimmed and disabled in place; mirrored in Urdu; Alt+Right and the mouse forward button go forward.
+- ✅ Touch to move tabs: a switch (off by default) enables long-press drag of the bottom-bar tabs and the Home tiles; the bottom-tab order can also be dragged in Settings and reset.
+- ✅ Dashboard customization: per Home tile size Small/Medium/Large, drag to reorder, accent colour (4), tile lettering (reference / Poppins / Playfair Display) and size (85–130%); saved on the device; Reset dashboard.
+- ✅ English is the base language: every fresh start opens in English on Home ("Start in English" on by default), with no module preselected (Goat Farm is not highlighted).
+
+## Missing-features pack (2026-12-10 — DECISIONS.md D074–D082)
+- ✅ Feed log: per goat or group, filters by date and goat, total per day / week (Goat Farm and Inventory)
+- ✅ Land templates: Buy / Sell / Lease with a balanced ledger entry, payment split, documents
+- ✅ Recurring income / expense posts itself on its due date (daily worker + app start); Auto / Manual marks; Run now still works
+- ✅ Scheduled reports (daily / weekly / monthly, time, format) with the files in Saved Reports, and a chart for every report
+- ✅ Export templates: columns, date range and format saved; one tap exports
+- ✅ Offline read of the main lists with a banner and automatic refresh
+- ✅ Per-member feature permissions with a "No permission" page and server enforcement
+- ✅ Server error messages and validation reasons in Urdu (catalog with a completeness test)
+- 🟡 Super Admin: client licences, API / provider settings, theme for all clients (built and tested; not yet seen on a device, needs a Super Admin account with MFA)
+- ⬜ Push notifications with the app closed (needs the owner's Firebase project)
+- ⬜ Google Drive / Dropbox / OneDrive: the code is built; going live needs the owner's developer apps and `.env` values (steps in [BACKUP_STORAGE.md](BACKUP_STORAGE.md) section 6)
+
 ## Appearance
 - ✅ Theme switcher in Settings — "Modern Blue" (original, default), "Professional" (charcoal sidebar, emerald/gold accents, sharper corners), and "Luxury Black & Gold" (pure black/warm-cream surfaces, gold hairline-bordered KPI cards, a bundled-offline serif display heading, a confidentiality footer) — 2026-12-02, DECISIONS.md D064. Picking one repaints the sidebar, KPI cards, and dashboard/report charts immediately (DECISIONS.md D050). Persisted to this browser profile (2026-11-07 — DECISIONS.md D059), like the language switcher below — a different browser profile (e.g. a separate Incognito window) still starts from the default, since that storage is never shared across profiles.
 - ✅ Day/Night override — "Auto" (follows the device's own light/dark setting, as before), or pin to Day/Night regardless of the device setting, for every theme — 2026-12-02, DECISIONS.md D064.
@@ -149,3 +178,14 @@ Feature inventory by module, with build status. This is the practical, user-faci
 - ✅ Core screens translated: login (including the MFA challenge step), sidebar navigation, dashboard title, settings section headers, workspace creation
 - ✅ RTL verified by an automated test (`app/test/l10n_test.dart`) — Urdu renders with `TextDirection.rtl`
 - 🟡 Deeper copy still English-only: dialog bodies (MFA/Admin screens), backend-sourced error messages, module-placeholder subtext — see DECISIONS.md D014 for the exact boundary
+
+## Hidden screens and Home on real data (2026-12-10 — DECISIONS.md D083)
+- ✅ Old Dashboard, Milk Records and Saved Reports are in the side menu (the new Home stays Home)
+- ✅ Milk Records: add, edit and delete (edit is new)
+- ✅ Home Notifications: real unread notifications and real low stock; "No new notifications" when there are none
+- ✅ Home Bank Management: real bank accounts, balances, one total and the last 4 digits (set by the owner or an admin)
+- ✅ Home Weather: live for the workspace location, on/off switch (per device), clear states for no location / offline
+- ✅ Home Tips: the newest saved tip from Settings, updated at once
+- ✅ Home banner, Goat Farm and Agriculture pictures from Settings, Logo & pictures
+- ✅ WhatsApp Business number saved with an honest connection status
+- 🟡 Leave requests and server-side low-stock notifications do not exist in the app (nothing to show on Home); low stock comes from the inventory list

@@ -1,3 +1,5 @@
+import '../../../core/branding/branding.dart';
+import '../../../core/widgets/brand_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,7 @@ import 'widgets/breeding_dialogs.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/widgets/chawli_3d.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Every section reachable from the Goat Farm dropdown, in the order they
 /// appear in the menu. Herd and Breeding are the day-to-day roster/lifecycle
@@ -76,40 +79,34 @@ class _GoatFarmScreenState extends ConsumerState<GoatFarmScreen> {
         final page = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.navGoatFarm,
-                  style: Theme.of(context).textTheme.headlineSmall,
+            ChawliPageHeader(
+              title: l10n.navGoatFarm,
+              actions: [
+                FilledButton.icon(
+                  onPressed: () => showDialog<bool>(
+                    context: context,
+                    builder: (_) => const AddAnimalDialog(),
+                  ),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.gfAddAnimal),
                 ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => showDialog<bool>(
-                        context: context,
-                        builder: (_) => const CreateBreedingDialog(),
-                      ),
-                      icon: const Icon(Icons.favorite_border_rounded),
-                      label: Text(l10n.gfRecordMating),
-                    ),
-                    FilledButton.icon(
-                      onPressed: () => showDialog<bool>(
-                        context: context,
-                        builder: (_) => const AddAnimalDialog(),
-                      ),
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(l10n.gfAddAnimal),
-                    ),
-                  ],
+                OutlinedButton.icon(
+                  onPressed: () => showDialog<bool>(
+                    context: context,
+                    builder: (_) => const CreateBreedingDialog(),
+                  ),
+                  icon: const Icon(Icons.favorite_border_rounded),
+                  label: Text(l10n.gfRecordMating),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => context.go('/goat-farm/feed-log'),
+                  icon: const Icon(Icons.grass_rounded),
+                  label: Text(l10n.flTitle),
                 ),
               ],
             ),
+            // The goat picture from Settings -> Logo & pictures (nothing until one is uploaded).
+            const BrandBanner(slot: BrandSlot.goat, height: 110),
             const SizedBox(height: 16),
             const _OverviewStrip(),
             const SizedBox(height: 12),
@@ -363,8 +360,9 @@ class _HealthCategoryTab extends ConsumerWidget {
               busy: records.isLoading,
             ),
             data: (list) {
-              if (list.isEmpty) return Center(child: Text(emptyLabel));
-              return ListView.separated(
+              if (list.isEmpty) return ChawliEmptyState(icon: Icons.vaccines_rounded, message: emptyLabel);
+              return ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
@@ -391,7 +389,7 @@ class _HealthCategoryTab extends ConsumerWidget {
                               context.go('/goat-farm/animals/${r.animal!.id}'),
                   );
                 },
-              );
+              ));
             },
           ),
         ),
@@ -446,14 +444,10 @@ class _KiddingRecordsTab extends ConsumerWidget {
                   .where((r) => r.status == 'KIDDED')
                   .toList();
               if (kidded.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(l10n.gfNoKiddings, textAlign: TextAlign.center),
-                  ),
-                );
+                return ChawliEmptyState(icon: Icons.child_friendly_rounded, message: l10n.gfNoKiddings);
               }
-              return ListView.separated(
+              return ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: kidded.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
@@ -471,7 +465,7 @@ class _KiddingRecordsTab extends ConsumerWidget {
                     onTap: () => context.go('/goat-farm/animals/${r.dam.id}'),
                   );
                 },
-              );
+              ));
             },
           ),
         ),
@@ -504,15 +498,16 @@ class _KidsTab extends ConsumerWidget {
               now.difference(dob).inDays <= _youngStockMaxAgeDays;
         }).toList();
         if (kids.isEmpty) {
-          return Center(child: Text(l10n.gfNoKids));
+          return ChawliEmptyState(icon: Icons.pets_rounded, message: l10n.gfNoKids);
         }
-        return ListView.separated(
+        return ChawliListPanel(child: ListView.separated(
+          shrinkWrap: true,
           padding: const EdgeInsets.only(top: 8),
           itemCount: kids.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, index) =>
               _AnimalTile(animal: kids[index], now: now),
-        );
+        ));
       },
     );
   }
@@ -538,9 +533,10 @@ class _ImportantNotesTab extends ConsumerWidget {
             .where((a) => (a.notes ?? '').trim().isNotEmpty)
             .toList();
         if (withNotes.isEmpty) {
-          return Center(child: Text(l10n.gfNoNotes));
+          return ChawliEmptyState(icon: Icons.sticky_note_2_rounded, message: l10n.gfNoNotes);
         }
-        return ListView.separated(
+        return ChawliListPanel(child: ListView.separated(
+          shrinkWrap: true,
           padding: const EdgeInsets.only(top: 8),
           itemCount: withNotes.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
@@ -553,7 +549,7 @@ class _ImportantNotesTab extends ConsumerWidget {
               onTap: () => context.go('/goat-farm/animals/${a.id}'),
             );
           },
-        );
+        ));
       },
     );
   }
@@ -815,45 +811,29 @@ class _HerdTabState extends ConsumerState<_HerdTab> {
               if (animals.isEmpty) {
                 final firstRun =
                     filter.search.isEmpty && filter.status == 'ACTIVE';
-                return Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Chawli3DIcon(Icons.pets_rounded, size: 40),
-                        const SizedBox(height: 12),
-                        Text(
-                          firstRun
-                              ? l10n.gfNoAnimalsYet
-                              : l10n.gfNoAnimalsMatch,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: ChawliColors.cream),
-                        ),
-                        if (firstRun) ...[
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: () => showDialog<bool>(
-                              context: context,
-                              builder: (_) => const AddAnimalDialog(),
-                            ),
-                            icon: const Icon(Icons.add_rounded),
-                            label: Text(l10n.gfAddAnimal),
+                return ChawliEmptyState(
+                  icon: Icons.pets_rounded,
+                  message: firstRun ? l10n.gfNoAnimalsYet : l10n.gfNoAnimalsMatch,
+                  action: firstRun
+                      ? FilledButton.icon(
+                          onPressed: () => showDialog<bool>(
+                            context: context,
+                            builder: (_) => const AddAnimalDialog(),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                          icon: const Icon(Icons.add_rounded),
+                          label: Text(l10n.gfAddAnimal),
+                        )
+                      : null,
                 );
               }
               final now = DateTime.now();
-              return ListView.separated(
+              return ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: animals.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) =>
                     _AnimalTile(animal: animals[index], now: now),
-              );
+              ));
             },
           ),
         ),
@@ -949,9 +929,10 @@ class _BreedingTab extends ConsumerWidget {
         busy: breeding.isLoading,
       ),
       data: (records) {
-        if (records.isEmpty) return Center(child: Text(l10n.gfNoMatings));
+        if (records.isEmpty) return ChawliEmptyState(icon: Icons.favorite_rounded, message: l10n.gfNoMatings);
         final now = DateTime.now();
-        return ListView.separated(
+        return ChawliListPanel(child: ListView.separated(
+          shrinkWrap: true,
           padding: const EdgeInsets.only(top: 8),
           itemCount: records.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
@@ -1017,7 +998,7 @@ class _BreedingTab extends ConsumerWidget {
                     ),
             );
           },
-        );
+        ));
       },
     );
   }

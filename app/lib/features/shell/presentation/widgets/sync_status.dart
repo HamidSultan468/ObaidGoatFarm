@@ -6,6 +6,7 @@ import '../../../../core/offline/connectivity_controller.dart';
 import '../../../../core/offline/outbox_controller.dart';
 import '../../../../core/offline/outbox_models.dart';
 import '../../../../core/theme/chawli_theme.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Top-bar indicator for CLAUDE.md Phase 13's "provide clear synchronization
 /// status": shows offline / pending / all-synced, and opens the outbox list
@@ -34,7 +35,7 @@ class SyncStatus extends ConsumerWidget {
 
     return IconButton(
       tooltip: label,
-      onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => const _OutboxSheet(), isScrollControlled: true),
+      onPressed: () => showModalBottomSheet<void>(context: context, useRootNavigator: true, builder: (_) => const _OutboxSheet(), isScrollControlled: true),
       icon: compact
           ? Badge(isLabelVisible: items.isNotEmpty, label: Text('${items.length}'), child: Icon(icon, color: color))
           : Row(
@@ -65,7 +66,7 @@ class _OutboxSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 4),
               child: Row(
                 children: [
-                  Expanded(child: Text(context.l10n.syncPendingTitle, style: Theme.of(context).textTheme.titleMedium)),
+                  Expanded(child: Text(context.l10n.syncPendingTitle, style: chawliSectionTitleStyle(Theme.of(context)))),
                   if (online && items.any((i) => i.status != OutboxStatus.sending))
                     TextButton(
                       onPressed: () => ref.read(outboxControllerProvider.notifier).processQueue(),
@@ -81,7 +82,7 @@ class _OutboxSheet extends ConsumerWidget {
               ),
             Flexible(
               child: items.isEmpty
-                  ? Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(context.l10n.syncNothingPending)))
+                  ? Padding(padding: const EdgeInsets.all(16), child: ChawliEmptyState(icon: Icons.cloud_done_rounded, message: context.l10n.syncNothingPending))
                   : ListView.separated(
                       shrinkWrap: true,
                       itemCount: items.length,

@@ -212,7 +212,7 @@ class _QuickAction {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ChawliColors.cream, height: 1.25),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ChawliColors.cream, height: 1.25),
             ),
           ],
         ),

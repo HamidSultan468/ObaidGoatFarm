@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -20,9 +21,7 @@ class HelpScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.hpTitle, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 4),
-          Text(context.l10n.hpSubtitle, style: Theme.of(context).textTheme.bodySmall),
+          ChawliPageHeader(title: context.l10n.hpTitle, subtitle: context.l10n.hpSubtitle),
           const SizedBox(height: 16),
           Expanded(
             child: ListView.separated(

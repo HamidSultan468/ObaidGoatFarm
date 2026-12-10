@@ -13,8 +13,9 @@ import '../../../core/widgets/form_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
 
-const _statusColors = {
+Map<String, Color> get _statusColors => {
   'DRAFT': ChawliColors.muted,
   'ISSUED': ChawliColors.goldHi,
   'PAID': ChawliColors.ok,
@@ -39,22 +40,17 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final title = Text(context.l10n.inTitle, style: Theme.of(context).textTheme.headlineSmall);
-              final button = FilledButton.icon(
-                onPressed: () => showDialog<void>(context: context, builder: (_) => const _CreateInvoiceDialog()),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(context.l10n.inNew),
-              );
-              if (constraints.maxWidth < 560) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const SizedBox(height: 12), button]);
-              }
-              return Row(children: [Expanded(child: title), button]);
-            },
+          ChawliPageHeader(
+            title: context.l10n.inTitle,
+            subtitle: context.l10n.inSubtitle,
+            actions: [
+              FilledButton.icon(
+                  onPressed: () => showDialog<void>(context: context, builder: (_) => const _CreateInvoiceDialog()),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(context.l10n.inNew),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(context.l10n.inSubtitle, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -70,12 +66,13 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.inLoadFailed), onRetry: () => ref.invalidate(invoicesProvider(_statusFilter)), busy: invoicesAsync.isLoading),
               data: (invoices) {
-                if (invoices.isEmpty) return Center(child: Text(context.l10n.inEmpty));
-                return ListView.separated(
+                if (invoices.isEmpty) return ChawliEmptyState(icon: Icons.receipt_long_rounded, message: context.l10n.inEmpty);
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: invoices.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _InvoiceRow(invoice: invoices[index]),
-                );
+                ));
               },
             ),
           ),

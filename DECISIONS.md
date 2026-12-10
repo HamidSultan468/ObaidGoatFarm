@@ -922,3 +922,99 @@ The owner's phone cannot use `adb reverse` without a cable. For test builds the 
 ## 2026-12-05 — D071: Chawli Smart Farms emblem as the turning logo
 
 The owner's emblem (goat head, wheat, fields) is bundled as `assets/branding/logo.jpg` (512 px) and shown in the side menu as a round logo that turns slowly and endlessly (`SpinningLogo`, 16 s per turn; stands still when the device asks to remove animations). Order of preference: logo uploaded in Settings -> Logo & pictures, then the owner's monogram, then this bundled emblem. Tests: `spinning_logo_test.dart`; verified by two screenshots a few seconds apart (different rotation) in the browser.
+
+## 2026-12-09 — D072: Four account tiers, vertical Settings, system Back, touch-move tabs, dashboard customization, English base
+
+**Context:** The owner asked for four account levels (Super Admin, Admin, Managerial Staff, Client), a strictly vertical Settings with ten items (Languages, Themes, Designs, Fonts, Super Admin Panel, Admin Panel, Day/Night, Touch to move tabs, Manual dashboard customization, English as base language with Goat Farm not preselected), return from every page with Back but no arrow buttons, and no change to protected files (package ID, database schema/data, backup format, encryption labels, web, backend, `main.cpp`, logo, launcher).
+
+**Decision — tiers are derived, not stored:** no new role or column. `accountTierFor(globalRole, workspaceRole)` maps SUPER_ADMIN_OWNER → Super Admin; platform ADMIN or workspace OWNER/ADMIN → Admin; MANAGER/ACCOUNTANT/STAFF → Managerial Staff; VIEWER/none → Client. The backend is unchanged and still enforces every request; the tier only decides what the app shows and where the router may go. The test/preview login (workspace OWNER) is Admin.
+
+**Decision — two panels:** Admin Panel (`/admin-panel`) for Admin and Super Admin: access summary, tiers with counts, people by tier (reusing the staff member tile), invite. Platform ADMIN accounts get the platform lists read-only (`/admin-panel/platform`), matching the server (read allowed, mutate needs SUPER_ADMIN_OWNER + MFA). Super Admin Panel (`/admin`) is the former Admin Console, now vertical section pages, with the platform-role menu.
+
+**Decision — Settings:** the tabbed Settings was replaced by one vertical list of grouped cards; each item has its own page `/settings/<id>`; unknown or forbidden ids redirect to `/settings`. Existing features (fonts, menu order, logo & pictures, notifications, workspace, security) were kept and moved in, not rebuilt.
+
+**Decision — Back:** `NavHistory` keeps an in-app history of visited locations (capped at 40; Home clears it). The shell wraps both layouts in `PopScope` (pop allowed only on Home), Alt+Left and the mouse back button; the arrow buttons in the contact/animal/parcel headers were removed.
+
+**Decision — layout preferences on the device:** `touch_move_tabs`, `nav_tab_order` and `home_layout` (JSON: order, sizes, accents, font, scale) are saved with the existing secure storage, per device, with safe fallbacks if storage fails or the saved value is unreadable. No database records, no server change. Touch-move is off by default; with it off nothing can be dragged.
+
+**Decision — English base:** the start-in-English preference (default on) opens every fresh start in English on Home; no Home tile is drawn as active, so Goat Farm is never preselected.
+
+**Status:** `flutter analyze` 0 issues; `flutter test` 209 pass (new: account tiers, back history, layout prefs, vertical settings, home tile sizes). Verified on the Chawli-Test emulator (Admin tier account): English Home with no preselected tile, vertical Settings in English and Urdu, Admin Panel, Android Back, themes, Day/Night, tile size/colour/drag, bottom-tab drag and reset, drawer shows Admin Panel only. Not verified on a device: the Super Admin Panel and the Client / Managerial views (covered by widget tests), desktop Alt+Left / mouse back, 1.3x system font scale.
+
+## 2026-12-09 — D073: Back and Forward arrow buttons (replaces D072's "no arrow buttons")
+
+**Context:** The owner asked for Back and Forward arrow buttons inside the app, wired to the navigation history, in the 3D leather + gold style, dimmed when there is no page in that direction, natural in English and Urdu, without breaking the system Back, Alt+Left or the mouse back button.
+
+**Decision — history with a cursor:** `NavHistory` now keeps the visited pages plus a cursor (browser model): `back`, `forward`, `canGoBack(location)` (false only on Home), `canGoForward`. Opening a page drops the Forward pages; opening Home from a tab starts fresh (Home stays the root: Back is disabled there and the system Back leaves the app). Because the router itself closes detail pages on the system Back (without calling `back`), a visit to the page just before, just after, or to the parent of the page on screen counts as a step and keeps the other direction.
+
+**Decision — placement:** one pair, drawn by the shell. Phone: a strip just above the bottom navigation on every page including Home (the phone top bar is full, Home's header is the measured reference design, and the bottom is within thumb reach); it steps aside while the keyboard is open. Desktop: icon-only buttons with tooltips at the start of the top bar. Both are the theme's leather outlined buttons (raised gradient, gold rim, pressed-in while held) with a 3D gold arrow; a disabled one is dimmed to 42 % with no shadow and keeps its size. Arrows and order mirror in Urdu. Alt+Right and the mouse forward button were added for Forward.
+
+**Decision — top bar overflow fixed:** measuring the desktop top bar showed it needed about 1,000 dp before this change (about 1,100 with Back / Forward), so windows between 900 and about 1,380 px overflowed. Below 1,080 dp of inner width it now shows the search icon and the icon-only controls (as on a phone); the end-side controls also shrink together as a last resort, which removed an overflow of the phone top bar at 360 dp as well.
+
+**Status:** `flutter analyze` 0 issues; tests: `navigation_back_test.dart` (forward model, router pops, cap) and `history_buttons_test.dart` (enabled/dimmed states, no layout shift, English/Urdu placement, 320 dp + 1.3x text, desktop tooltips, the real shell with the on-screen buttons, the system Back and Alt+arrows, keyboard, desktop top bar at 900 / 1280 / 1600 px windows in both languages).
+
+## 2026-12-10 — D074–D082: the "missing features" pack (9 of 11 built; 2 need the owner's accounts)
+
+Status of each item the owner listed on 2026-12-09, and what was decided. Everything below passes `flutter analyze` (0 issues), `flutter test`, backend `tsc` and `vitest`. Screenshots of the working features are in `verification/2026-12-10/`.
+
+**D074 — Feed log (item 10).** Table `feed_logs` (date, one goat or one named group, feed type, quantity in kg as an exact 2-place decimal, given by, notes). API `/workspaces/:id/feed-logs` (add, edit, delete, list with goat and date filters, `summary?by=day|week`). Screen under Goat Farm and Inventory with Today / 7 days / 30 days / All, a goat filter and the total per day or week.
+
+**D075 — Land templates (item 5).** `POST /land/deals/buy|sell|lease` post the parcel and a balanced ledger entry together, through the one ledger engine. Buy: Dr Land, Cr cash/bank (paid now), Cr Accounts Payable (still owed). Sell: books out the purchase cost and records the gain or loss. Lease out earns rent income, lease in is a rent expense. Accounts 1510 / 4510 / 5510 / 4520 / 5520 are created on first use. Managers and above only. Documents are uploaded to the parcel after the deal.
+
+**D076 — Recurring auto-run (item 4).** Table `recurring_runs` with a unique (template, due date) key: a due date is posted once whether the daily worker (00:05 and at server start), the app-start check (`POST /recurring-templates/run-due`) or Run now got there first. Missed periods are caught up (at most 24). Each run is marked Auto or Manual in the Recurring tab.
+
+**D077 — Scheduled reports and a chart per report (item 3).** Tables `report_schedules` and `generated_reports` (files encrypted at rest). Daily (yesterday), weekly on Mondays (last 7 days) or monthly on the 1st (last month), at a chosen time and format; the worker checks every 5 minutes; files appear in Saved Reports with download. Every report has a chart built on the server from the same rows as its tables.
+
+**D078 — Export templates (item 6).** Table `export_templates`: report, columns (empty = all), a date range that moves with the calendar (or fixed dates) and a format; one tap exports it (`GET /export-templates/:id/export`). Exports also accept `columns=`.
+
+**D079 — Per-member feature permissions (item 9).** `workspace_memberships.deniedFeatures`: Goat Farm, Agriculture, Inventory, Land, Accounts, Reports, Backup, Settings. A `@Feature()` decorator on the controllers and `WorkspaceGuard` refuse a turned-off feature with "No permission" on every request. Owners and admins always keep everything, and nobody changes their own. The app shows a No permission page instead of the screen.
+
+**D080 — Offline read (item 7).** Successful reads of goats, inventory, land, accounts, transactions, contacts, the farm overview, the profile and the workspace list are saved in the encrypted device storage and answer when the server cannot be reached (short timeouts, so the screen does not wait). A strip says "Offline - showing last saved data"; the lists refresh by themselves when the connection returns and every 15 s while saved copies are shown. Wiped on sign-out. Writes still use the offline outbox.
+
+**D081 — Urdu for server errors and dialogs (item 11).** Every dialog was already Urdu (D066). Server messages (186 fixed ones, 23 patterns with a changing part) have Urdu texts in the ARB files; `apiErrorMessage` translates the message, and validation reasons one by one. A test fails when a message is added to the backend without its Urdu text. Messages the app does not know fall back to the plain reason of the HTTP status in Urdu, never English. Default class-validator messages (for example "email must be an email") are not in the catalog and so fall back the same way.
+
+**D082 — Super Admin features (item 8).** Tables `client_licenses` and `platform_settings`. Licences: a client, a workspace, an expiry and a switch; a blocked or expired licence closes the workspace for every member (WorkspaceGuard). Provider settings: the default AI key (encrypted, shown masked) used by workspaces with no key of their own, the default AI model, and the WhatsApp Graph API version. Theme management: one leather colour for all clients, optionally forced. All under `/admin`, Super Admin Owner only, every change needs MFA. Built and unit / widget tested; **not yet seen on a device**: it needs a Super Admin account with MFA enabled, and no such account was created without the owner's say.
+
+**Not built, needs the owner's accounts (items 1 and 2).**
+- Push notifications with the app closed need a Firebase project: `google-services.json` for the app (package `com.tangentsmartmanager.app`) and a service-account key for the server.
+- Google Drive / Dropbox backup needs a Google Cloud OAuth client ID (Android, with the app's SHA-1) and a Dropbox app key.
+Without these the code cannot be run or tested end to end, so it was not written half-done.
+
+## 2026-12-10 — D083: hidden screens in the menu, and Home on real data
+
+The owner reported screens that existed but had no way in, and Home cards that showed made-up numbers. Everything below is wired to real data; screenshots from the emulator are in `verification/2026-12-10/`.
+
+**D083 — What changed.**
+- **Menu:** "Old Dashboard" (the full widget dashboard, route `/old-dashboard`), "Milk Records" (opens directly) and "Saved Reports" are in the side menu. The old `hiddenFromMainMenu` list is gone. The new Home stays Home.
+- **Home Notifications:** the newest unread real notifications first, then low stock taken from the real inventory (an item at or under its threshold). Nothing to show reads "No new notifications". **There is no leave-request feature in this app and the server has no low-stock or leave-request notifications**, so a leave request cannot appear; low stock is derived on the device from the inventory list, not stored as a notification.
+- **Home Bank card:** the real accounts of kind BANK (farm book, not Household) with their real balances and one real total. The last 4 digits are entered by the owner or an admin (new column `accounts.lastFour`, exactly 4 digits, only for BANK accounts, `PATCH /accounts/:id/last-four`, audited) and are shown as "•••• 1234". No account is shown that does not exist.
+- **Home Weather:** live from Open-Meteo for the workspace location (Settings, Dashboard customization; the city is geocoded once on the server). The on/off switch is per device and persists; OFF removes the card and the other two cards widen. A network failure or timeout is now a clear 503, not a bare 500.
+- **Home Tips:** the newest active tip from Settings, Workspace (all three categories compete by date); the built-in tip shows only when none is saved. Saving a tip refreshes Home at once.
+- **Pictures:** the Home banner (hero), the Goat Farm picture and the Agriculture picture come from Settings, Logo & pictures; nothing is drawn when none is uploaded. The logo stays in the drawer.
+- **Milk Records:** add, **edit** (new `PATCH /milk-records/:id`, same roles as add, audited `dairy.milkRecord.update`) and delete.
+- **WhatsApp:** the Business number is saved on the workspace (`workspaces.whatsappBusinessNumber`, `PUT/DELETE /whatsapp/number`, Owner/Admin). The status line is honest: no number, "saved but not connected yet" (the Meta access token and phone-number ID are still needed in Settings, Notifications) or "connected".
+- **Fixed on the way:** creating or editing a bank account no longer crashes with a Riverpod circular dependency (found on the emulator; a regression test now guards it); the Add-account dialog scrolls with the keyboard open; Financial Overview amounts scale down instead of showing "Rs. 0...."; "Agriculture" no longer breaks mid-word on the KPI card; the milk animal dropdown no longer overflows in the edit dialog.
+
+**Not changed (as asked):** package id `com.tangentsmartmanager.app`, database name, backup format, encryption label, `backup.service.ts`, the web app, the 390x844 window.
+
+**Known limits, stated plainly.** The Weather card needs the server to reach Open-Meteo; on a PC with a broken IPv6 route Node must be started with `--dns-result-order=ipv4first --no-network-family-autoselection` (this PC needed it; the server code is unchanged for it). Low-stock alerts exist only while an item is at or under its threshold. Not checked: a physical phone, dark/light parchment themes on the new cards, tablet / desktop width, and the WhatsApp card against a real Meta account.
+
+## 2026-12-10 — D084: backup destinations (Feature 2)
+
+The owner asked for a universal, pluggable way to keep backup copies outside the server: cloud accounts, a NAS or network share, and offline media, without breaking the package id, the database, the tests or the backup format.
+
+**D084 — What was decided.**
+- **Two layers, one format.** The server keeps its own encrypted primary copy (renamed `BackupBlobStore`, behaviour unchanged). *Destinations* are extra copies made after every backup. The `.tsmbak` file and its AES-256-GCM encryption are untouched, so a destination only ever stores opaque bytes and any copy restores exactly like a stored backup.
+- **One interface, two codebases.** `BackupStorageProvider` (validateConfig, testConnection, uploadBackup, listBackups, downloadBackup, restoreBackup, deleteBackup) exists on the server and in the Flutter app. A provider is a class plus one registry line; the app's form is built from the provider's field list, so a new field needs no app change.
+- **Sign-in happens on the server.** Google Drive, Dropbox and OneDrive use OAuth with PKCE through a server web client and a stateless encrypted `state`; the phone only opens the system browser. This means no Android SHA-1 client, no embedded secret in the app and the same flow on Android, iOS, web and Windows. It replaces the assumption in D082 that an Android OAuth client was needed.
+- **Least privilege.** Google `drive.file` (only files the app made), Dropbox app folder, OneDrive `Files.ReadWrite.AppFolder`. A type whose server credentials are missing is listed but disabled with a reason, instead of failing at sign-in.
+- **No new dependency by default.** FTP/FTPS and the AWS SigV4 signer are written in the project (the signer is checked against AWS's published vector). SFTP loads the optional `ssh2` package only when present and says so plainly when it is not.
+- **Safety rules.** SSRF guard for every custom address (metadata and loopback always blocked, LAN only by explicit setting), path allowlists for folders and shares, secrets only in an encrypted blob and never returned, owner-only changes, restore only into a new workspace, mapped errors (never a raw 500). One destination per provider type per workspace (a unique key), which keeps "Pause" and "Disconnect" unambiguous; several folders or buckets of the same type are not supported yet.
+- **A destination never breaks a backup.** Each upload is isolated; a failure is stored on that destination and shown, the backup still completes.
+
+**Schema.** Two additive tables, `backup_destinations` and `backup_remote_copies` (migration `20261212000000_backup_destinations`). No existing table or column changed.
+
+**Known limits, stated plainly.** Deleting a backup removes its remote copies best effort; a copy that cannot be removed is only written to the server log. OneDrive disconnect cannot revoke the token (Microsoft offers no public call). S3 uses one PUT per file (fine for the current backup sizes; very large backups would need multipart). Dropbox and OneDrive large files use chunked sessions that were tested only with mocked HTTP.
+
+**Not verified, needs the owner's accounts or hardware.** A real Google / Dropbox / Microsoft sign-in and upload, a real S3 / R2 bucket, a real NAS (WebDAV), FTPS against a real server, SFTP (package not installed), SMB, USB OTG / SD card on a phone. Steps to set these up: BACKUP_STORAGE.md section 6.
+

@@ -67,6 +67,15 @@ class MilkRecordsRepository {
     return MilkRecord.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Corrects a record. An empty [notes] clears the notes (the server treats '' as "no notes").
+  Future<MilkRecord> update(String workspaceId, String recordId, {required String animalId, required DateTime recordDate, required String quantityL, String notes = ''}) async {
+    final response = await _apiClient.raw.patch(
+      '${_base(workspaceId)}/$recordId',
+      data: {'animalId': animalId, 'recordDate': recordDate.toUtc().toIso8601String(), 'quantityL': quantityL, 'notes': notes},
+    );
+    return MilkRecord.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<void> delete(String workspaceId, String recordId) async {
     await _apiClient.raw.delete('${_base(workspaceId)}/$recordId');
   }

@@ -2342,6 +2342,18 @@ abstract class AppLocalizations {
   /// **'{amount} received.'**
   String ntPaymentReceivedBody(String amount);
 
+  /// No description provided for @ntBackupCopyFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup copy failed'**
+  String get ntBackupCopyFailedTitle;
+
+  /// No description provided for @ntBackupCopyFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Not copied to {failed} of {total} places'**
+  String ntBackupCopyFailedBody(int failed, int total);
+
   /// No description provided for @ntBackupRestoredTitle.
   ///
   /// In en, this message translates to:
@@ -3377,8 +3389,14 @@ abstract class AppLocalizations {
   /// No description provided for @adBreedField.
   ///
   /// In en, this message translates to:
-  /// **'Breed (e.g. Beetal, Teddy)'**
+  /// **'Breed'**
   String get adBreedField;
+
+  /// No description provided for @adBreedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Beetal, Teddy'**
+  String get adBreedHint;
 
   /// No description provided for @adDobField.
   ///
@@ -4091,8 +4109,14 @@ abstract class AppLocalizations {
   /// No description provided for @lnNameField.
   ///
   /// In en, this message translates to:
-  /// **'Name *  (e.g. North field)'**
+  /// **'Name *'**
   String get lnNameField;
+
+  /// No description provided for @lnNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. North field'**
+  String get lnNameHint;
 
   /// No description provided for @lnAreaField.
   ///
@@ -4139,8 +4163,14 @@ abstract class AppLocalizations {
   /// No description provided for @lnUseField.
   ///
   /// In en, this message translates to:
-  /// **'Land use (e.g. wheat, fodder, orchard)'**
+  /// **'Land use'**
   String get lnUseField;
+
+  /// No description provided for @lnUseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. wheat, fodder, orchard'**
+  String get lnUseHint;
 
   /// No description provided for @lnLandlord.
   ///
@@ -4487,8 +4517,14 @@ abstract class AppLocalizations {
   /// No description provided for @crNameField.
   ///
   /// In en, this message translates to:
-  /// **'Crop name (e.g. Wheat)'**
+  /// **'Crop name'**
   String get crNameField;
+
+  /// No description provided for @crNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Wheat'**
+  String get crNameHint;
 
   /// No description provided for @crAreaField.
   ///
@@ -4642,8 +4678,14 @@ abstract class AppLocalizations {
   /// No description provided for @ivUnitField.
   ///
   /// In en, this message translates to:
-  /// **'Unit (e.g. kg, bags)'**
+  /// **'Unit'**
   String get ivUnitField;
+
+  /// No description provided for @ivUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. kg, bags'**
+  String get ivUnitHint;
 
   /// No description provided for @ivThresholdField.
   ///
@@ -4846,8 +4888,14 @@ abstract class AppLocalizations {
   /// No description provided for @acCodeField.
   ///
   /// In en, this message translates to:
-  /// **'Code (e.g. 1050)'**
+  /// **'Code'**
   String get acCodeField;
+
+  /// No description provided for @acCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1050'**
+  String get acCodeHint;
 
   /// No description provided for @acTypeField.
   ///
@@ -5128,8 +5176,14 @@ abstract class AppLocalizations {
   /// No description provided for @acTemplateName.
   ///
   /// In en, this message translates to:
-  /// **'Name (e.g. \"Monthly rent\")'**
+  /// **'Name'**
   String get acTemplateName;
+
+  /// No description provided for @acTemplateNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. \"Monthly rent\"'**
+  String get acTemplateNameHint;
 
   /// No description provided for @acFromAccount.
   ///
@@ -7678,7 +7732,7 @@ abstract class AppLocalizations {
   /// No description provided for @seBkManual.
   ///
   /// In en, this message translates to:
-  /// **'Manual Cloud Backup: there is no direct Google Drive/OneDrive login yet — download or share the backup file yourself, straight to Drive, WhatsApp or email.'**
+  /// **'Tip: add Google Drive, Dropbox, OneDrive, a NAS or a folder under “Backup destinations” to copy every backup there automatically. You can still download or share a backup file yourself.'**
   String get seBkManual;
 
   /// No description provided for @seBkStatusFailed.
@@ -9805,6 +9859,54 @@ abstract class AppLocalizations {
   /// **'Voice notes'**
   String get waCheckVoice;
 
+  /// No description provided for @waDetailConfigMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Business details have not been entered'**
+  String get waDetailConfigMissing;
+
+  /// No description provided for @waDetailDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off in Settings'**
+  String get waDetailDisabled;
+
+  /// No description provided for @waDetailNoWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'No message has reached the webhook yet'**
+  String get waDetailNoWebhook;
+
+  /// No description provided for @waDetailNoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies sent yet'**
+  String get waDetailNoReplies;
+
+  /// No description provided for @waDetailReplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply failed'**
+  String get waDetailReplyFailed;
+
+  /// No description provided for @waDetailNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider: messages that record something cannot become drafts'**
+  String get waDetailNoAi;
+
+  /// No description provided for @waDetailNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is not linked yet'**
+  String get waDetailNotLinked;
+
+  /// No description provided for @waDetailVoiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes are off (no speech-to-text key on the server)'**
+  String get waDetailVoiceOff;
+
   /// No description provided for @waOwnerOnly.
   ///
   /// In en, this message translates to:
@@ -9930,6 +10032,4224 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try:'**
   String get waTry;
+
+  /// No description provided for @tierSuperAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Admin'**
+  String get tierSuperAdmin;
+
+  /// No description provided for @tierAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get tierAdmin;
+
+  /// No description provided for @tierManagerialStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Managerial Staff'**
+  String get tierManagerialStaff;
+
+  /// No description provided for @tierClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get tierClient;
+
+  /// No description provided for @tierSuperAdminDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Full access to the whole system: every workspace, all users and roles, feature switches and the Super Admin Panel.'**
+  String get tierSuperAdminDesc;
+
+  /// No description provided for @tierAdminDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the workspace: people and their roles, settings, backups and the Admin Panel.'**
+  String get tierAdminDesc;
+
+  /// No description provided for @tierManagerialStaffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manages the farm work they are allowed: records, animals, crops, accounts and tasks.'**
+  String get tierManagerialStaffDesc;
+
+  /// No description provided for @tierClientDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A view-only account: sees the workspace\'s information but cannot manage people or settings.'**
+  String get tierClientDesc;
+
+  /// No description provided for @tierSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {tier}'**
+  String tierSignedInAs(String tier);
+
+  /// No description provided for @navAdminPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Panel'**
+  String get navAdminPanel;
+
+  /// No description provided for @navSuperAdminPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Admin Panel'**
+  String get navSuperAdminPanel;
+
+  /// No description provided for @amSecWorkspaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Every workspace: turn on or off, feature switches'**
+  String get amSecWorkspaces;
+
+  /// No description provided for @amSecWorkspacesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Every workspace and its size'**
+  String get amSecWorkspacesRead;
+
+  /// No description provided for @amSecUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts: platform role, on or off, reset codes'**
+  String get amSecUsers;
+
+  /// No description provided for @amSecUsersRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts and their workspaces'**
+  String get amSecUsersRead;
+
+  /// No description provided for @amSecLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Important actions, newest first'**
+  String get amSecLogs;
+
+  /// No description provided for @amPlatformOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform overview'**
+  String get amPlatformOverview;
+
+  /// No description provided for @amReadOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'View only: changes here are made by the Super Admin.'**
+  String get amReadOnlyNote;
+
+  /// No description provided for @amStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get amStatusActive;
+
+  /// No description provided for @amStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get amStatusInactive;
+
+  /// No description provided for @amChangePlatformRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change platform role'**
+  String get amChangePlatformRole;
+
+  /// No description provided for @apSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People and account tiers of {workspace}'**
+  String apSubtitle(String workspace);
+
+  /// No description provided for @apYourAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access'**
+  String get apYourAccess;
+
+  /// No description provided for @apTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Account tier'**
+  String get apTier;
+
+  /// No description provided for @apWorkspaceRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace role'**
+  String get apWorkspaceRole;
+
+  /// No description provided for @apTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'The four account tiers'**
+  String get apTiers;
+
+  /// No description provided for @apTiersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What each tier may do. The number is how many people of this workspace are in it.'**
+  String get apTiersHelp;
+
+  /// No description provided for @apPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People by tier'**
+  String get apPeople;
+
+  /// No description provided for @apPeopleHelpManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a person\'s role to move them to another tier. Owners and your own role cannot be changed here.'**
+  String get apPeopleHelpManage;
+
+  /// No description provided for @apPeopleHelpView.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the workspace\'s owner or admins can change roles.'**
+  String get apPeopleHelpView;
+
+  /// No description provided for @apNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No people in this workspace yet.'**
+  String get apNoMembers;
+
+  /// No description provided for @apPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get apPlatform;
+
+  /// No description provided for @apPlatformSuperHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspaces, users, platform roles and feature switches of the whole system.'**
+  String get apPlatformSuperHelp;
+
+  /// No description provided for @apPlatformAdminHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'See every workspace and account. Changes are made by the Super Admin.'**
+  String get apPlatformAdminHelp;
+
+  /// No description provided for @sxGroupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get sxGroupYou;
+
+  /// No description provided for @sxGroupLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get sxGroupLook;
+
+  /// No description provided for @sxGroupLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get sxGroupLayout;
+
+  /// No description provided for @sxGroupWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace and security'**
+  String get sxGroupWorkspace;
+
+  /// No description provided for @sxGroupAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get sxGroupAdmin;
+
+  /// No description provided for @sxLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get sxLanguages;
+
+  /// No description provided for @sxStartup.
+  ///
+  /// In en, this message translates to:
+  /// **'Startup and home'**
+  String get sxStartup;
+
+  /// No description provided for @sxThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get sxThemes;
+
+  /// No description provided for @sxDayNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Day / Night'**
+  String get sxDayNight;
+
+  /// No description provided for @sxDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs'**
+  String get sxDesigns;
+
+  /// No description provided for @sxDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard customization'**
+  String get sxDashboard;
+
+  /// No description provided for @sxTouchMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch to move tabs'**
+  String get sxTouchMove;
+
+  /// No description provided for @sxAccountSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, e-mail, password and your account tier'**
+  String get sxAccountSub;
+
+  /// No description provided for @sxLanguagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'English or Urdu; English is the base language'**
+  String get sxLanguagesSub;
+
+  /// No description provided for @sxStartupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens on Home in English, no tab preselected'**
+  String get sxStartupSub;
+
+  /// No description provided for @sxThemesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather colour of the whole app'**
+  String get sxThemesSub;
+
+  /// No description provided for @sxDayNightSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark leather or light parchment'**
+  String get sxDayNightSub;
+
+  /// No description provided for @sxDesignsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'3D depth, leather texture, reset'**
+  String get sxDesignsSub;
+
+  /// No description provided for @sxFontsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Typeface and text size'**
+  String get sxFontsSub;
+
+  /// No description provided for @sxDashboardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile size, order, font and colour'**
+  String get sxDashboardSub;
+
+  /// No description provided for @sxTouchMoveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Rearrange tabs with a long press'**
+  String get sxTouchMoveSub;
+
+  /// No description provided for @sxMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of the side menu, hide pages'**
+  String get sxMenuSub;
+
+  /// No description provided for @sxBrandingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo and pictures'**
+  String get sxBrandingSub;
+
+  /// No description provided for @sxNotificationsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts, reminders, WhatsApp'**
+  String get sxNotificationsSub;
+
+  /// No description provided for @sxWorkspaceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup, AI and farming tips'**
+  String get sxWorkspaceSub;
+
+  /// No description provided for @sxSecuritySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step sign-in and active sessions'**
+  String get sxSecuritySub;
+
+  /// No description provided for @sxAdminPanelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'People and account tiers of this workspace'**
+  String get sxAdminPanelSub;
+
+  /// No description provided for @sxSuperAdminPanelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspaces, users, roles and feature switches'**
+  String get sxSuperAdminPanelSub;
+
+  /// No description provided for @sxLanguagesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app changes language at once.'**
+  String get sxLanguagesHelp;
+
+  /// No description provided for @sxBaseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Base language'**
+  String get sxBaseLanguage;
+
+  /// No description provided for @sxEnglishName.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get sxEnglishName;
+
+  /// No description provided for @sxStartInEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in English'**
+  String get sxStartInEnglish;
+
+  /// No description provided for @sxStartInEnglishHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Always open the app in English, the base language. Turn off to keep the language you used last.'**
+  String get sxStartInEnglishHelp;
+
+  /// No description provided for @sxStartupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How the app opens.'**
+  String get sxStartupHelp;
+
+  /// No description provided for @sxOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens on'**
+  String get sxOpensOn;
+
+  /// No description provided for @sxStartLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language at start'**
+  String get sxStartLanguage;
+
+  /// No description provided for @sxLastUsedLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The language used last'**
+  String get sxLastUsedLanguage;
+
+  /// No description provided for @sxPreselectedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected tab at start'**
+  String get sxPreselectedTab;
+
+  /// No description provided for @sxNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get sxNone;
+
+  /// No description provided for @sxSwitchToEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to English now'**
+  String get sxSwitchToEnglish;
+
+  /// No description provided for @sxThemesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every theme keeps the 3D leather and metallic gold design; only the leather tone changes.'**
+  String get sxThemesHelp;
+
+  /// No description provided for @sxThemeEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald leather'**
+  String get sxThemeEmerald;
+
+  /// No description provided for @sxThemeOnyx.
+  ///
+  /// In en, this message translates to:
+  /// **'Onyx leather'**
+  String get sxThemeOnyx;
+
+  /// No description provided for @sxThemeWalnut.
+  ///
+  /// In en, this message translates to:
+  /// **'Walnut leather'**
+  String get sxThemeWalnut;
+
+  /// No description provided for @sxThemeEmeraldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark green-black leather, the approved design'**
+  String get sxThemeEmeraldHelp;
+
+  /// No description provided for @sxThemeOnyxHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep black leather'**
+  String get sxThemeOnyxHelp;
+
+  /// No description provided for @sxThemeWalnutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm brown leather'**
+  String get sxThemeWalnutHelp;
+
+  /// No description provided for @sxDayNightHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to every screen at once.'**
+  String get sxDayNightHelp;
+
+  /// No description provided for @sxNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get sxNight;
+
+  /// No description provided for @sxNightHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark leather, the approved design'**
+  String get sxNightHelp;
+
+  /// No description provided for @sxDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get sxDay;
+
+  /// No description provided for @sxDayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Light parchment leather with darker gold'**
+  String get sxDayHelp;
+
+  /// No description provided for @sxDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'3D depth'**
+  String get sxDepth;
+
+  /// No description provided for @sxDepthHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How raised the cards, buttons and icons look.'**
+  String get sxDepthHelp;
+
+  /// No description provided for @sxDepthRelief.
+  ///
+  /// In en, this message translates to:
+  /// **'Full relief'**
+  String get sxDepthRelief;
+
+  /// No description provided for @sxDepthReliefHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised edges, gloss and shadows (the approved design)'**
+  String get sxDepthReliefHelp;
+
+  /// No description provided for @sxDepthSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get sxDepthSoft;
+
+  /// No description provided for @sxDepthSoftHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter relief and softer shadows'**
+  String get sxDepthSoftHelp;
+
+  /// No description provided for @sxDepthFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get sxDepthFlat;
+
+  /// No description provided for @sxDepthFlatHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No relief, gloss or shadows'**
+  String get sxDepthFlatHelp;
+
+  /// No description provided for @sxTexture.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather texture'**
+  String get sxTexture;
+
+  /// No description provided for @sxTextureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The leather grain behind every screen'**
+  String get sxTextureHelp;
+
+  /// No description provided for @sxResetLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to the approved design'**
+  String get sxResetLook;
+
+  /// No description provided for @sxResetLookHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald leather, Night, full relief, leather texture and the Poppins font.'**
+  String get sxResetLookHelp;
+
+  /// No description provided for @sxTypeface.
+  ///
+  /// In en, this message translates to:
+  /// **'Typeface'**
+  String get sxTypeface;
+
+  /// No description provided for @sxTypefaceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The letters of the whole app. Urdu always uses the phone\'s Urdu font, so it never breaks.'**
+  String get sxTypefaceHelp;
+
+  /// No description provided for @sxFontPoppins.
+  ///
+  /// In en, this message translates to:
+  /// **'Poppins (default)'**
+  String get sxFontPoppins;
+
+  /// No description provided for @sxFontPlayfair.
+  ///
+  /// In en, this message translates to:
+  /// **'Playfair Display (serif)'**
+  String get sxFontPlayfair;
+
+  /// No description provided for @sxFontSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System (Roboto)'**
+  String get sxFontSystem;
+
+  /// No description provided for @sxTouchMoveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, long-press a tab in the bottom bar or a Home tile, then drop it on another to swap places.'**
+  String get sxTouchMoveHelp;
+
+  /// No description provided for @sxTouchMoveOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On: long-press a tab to move it'**
+  String get sxTouchMoveOn;
+
+  /// No description provided for @sxTouchMoveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: tabs stay where they are'**
+  String get sxTouchMoveOff;
+
+  /// No description provided for @sxBottomTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar tabs'**
+  String get sxBottomTabs;
+
+  /// No description provided for @sxBottomTabsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a tab by its handle to change the order.'**
+  String get sxBottomTabsHelp;
+
+  /// No description provided for @sxBottomTabsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Touch to move tabs to change the order.'**
+  String get sxBottomTabsLocked;
+
+  /// No description provided for @sxDragToMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get sxDragToMove;
+
+  /// No description provided for @sxResetTabOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset tab order'**
+  String get sxResetTabOrder;
+
+  /// No description provided for @sxHomeTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Home tiles'**
+  String get sxHomeTiles;
+
+  /// No description provided for @sxHomeTilesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a tile by its handle to change the order. Choose each tile\'s size and colour.'**
+  String get sxHomeTilesHelp;
+
+  /// No description provided for @sxSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get sxSizeSmall;
+
+  /// No description provided for @sxSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get sxSizeMedium;
+
+  /// No description provided for @sxSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get sxSizeLarge;
+
+  /// No description provided for @sxAccentGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get sxAccentGold;
+
+  /// No description provided for @sxAccentSilver.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get sxAccentSilver;
+
+  /// No description provided for @sxAccentCopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Copper'**
+  String get sxAccentCopper;
+
+  /// No description provided for @sxAccentEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get sxAccentEmerald;
+
+  /// No description provided for @sxTileLettering.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile lettering'**
+  String get sxTileLettering;
+
+  /// No description provided for @sxTileLetteringHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Font and size of the tile names on Home.'**
+  String get sxTileLetteringHelp;
+
+  /// No description provided for @sxTileFontReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (condensed)'**
+  String get sxTileFontReference;
+
+  /// No description provided for @sxOpenHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Home'**
+  String get sxOpenHome;
+
+  /// No description provided for @sxResetDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset dashboard'**
+  String get sxResetDashboard;
+
+  /// No description provided for @sxLeatherColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather colour'**
+  String get sxLeatherColour;
+
+  /// No description provided for @sxLightOrDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get sxLightOrDark;
+
+  /// No description provided for @sxAppLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get sxAppLanguage;
+
+  /// No description provided for @sxWhenAppOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app opens'**
+  String get sxWhenAppOpens;
+
+  /// No description provided for @sxRearrangeByTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rearrange by touch'**
+  String get sxRearrangeByTouch;
+
+  /// No description provided for @navHistoryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get navHistoryBack;
+
+  /// No description provided for @navHistoryForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get navHistoryForward;
+
+  /// No description provided for @flTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed log'**
+  String get flTitle;
+
+  /// No description provided for @flSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What each goat or group ate, and how much'**
+  String get flSubtitle;
+
+  /// No description provided for @flAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add feeding'**
+  String get flAdd;
+
+  /// No description provided for @flEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit feeding'**
+  String get flEditTitle;
+
+  /// No description provided for @flRangeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get flRangeToday;
+
+  /// No description provided for @flRange7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get flRange7;
+
+  /// No description provided for @flRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get flRange30;
+
+  /// No description provided for @flRangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get flRangeAll;
+
+  /// No description provided for @flAllGoats.
+  ///
+  /// In en, this message translates to:
+  /// **'All goats and groups'**
+  String get flAllGoats;
+
+  /// No description provided for @flByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get flByDay;
+
+  /// No description provided for @flByWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Per week'**
+  String get flByWeek;
+
+  /// No description provided for @flTotalInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Total in this period'**
+  String get flTotalInRange;
+
+  /// No description provided for @flKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} kg'**
+  String flKg(String qty);
+
+  /// No description provided for @flEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String flEntries(int count);
+
+  /// No description provided for @flWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}'**
+  String flWeekOf(String date);
+
+  /// No description provided for @flEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No feedings recorded for this filter yet.'**
+  String get flEmpty;
+
+  /// No description provided for @flLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the feed log.'**
+  String get flLoadFailed;
+
+  /// No description provided for @flTargetGoat.
+  ///
+  /// In en, this message translates to:
+  /// **'One goat'**
+  String get flTargetGoat;
+
+  /// No description provided for @flTargetGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get flTargetGroup;
+
+  /// No description provided for @flGoatField.
+  ///
+  /// In en, this message translates to:
+  /// **'Goat'**
+  String get flGoatField;
+
+  /// No description provided for @flGroupField.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get flGroupField;
+
+  /// No description provided for @flGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Kids pen'**
+  String get flGroupHint;
+
+  /// No description provided for @flFeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed type'**
+  String get flFeedType;
+
+  /// No description provided for @flFeedTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Wanda'**
+  String get flFeedTypeHint;
+
+  /// No description provided for @flQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity (kg)'**
+  String get flQuantity;
+
+  /// No description provided for @flGivenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Given by'**
+  String get flGivenBy;
+
+  /// No description provided for @flNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get flNotes;
+
+  /// No description provided for @flNeedGoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a goat.'**
+  String get flNeedGoat;
+
+  /// No description provided for @flNeedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the group name.'**
+  String get flNeedGroup;
+
+  /// No description provided for @flNeedFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the feed type.'**
+  String get flNeedFeed;
+
+  /// No description provided for @flNeedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a quantity like 2.5 (kg, up to 2 decimals).'**
+  String get flNeedQty;
+
+  /// No description provided for @flNeedGivenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Write who gave the feed.'**
+  String get flNeedGivenBy;
+
+  /// No description provided for @flDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this feeding?'**
+  String get flDeleteTitle;
+
+  /// No description provided for @flDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} kg of {feed} on {date} will be removed.'**
+  String flDeleteBody(String qty, String feed, String date);
+
+  /// No description provided for @flDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the feeding.'**
+  String get flDeleteFailed;
+
+  /// No description provided for @flSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the feeding.'**
+  String get flSaveFailed;
+
+  /// No description provided for @flRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{target} · {date} · given by {name}'**
+  String flRowSubtitle(String target, String date, String name);
+
+  /// No description provided for @ldTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get ldTemplates;
+
+  /// No description provided for @ldChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Land templates'**
+  String get ldChooseTitle;
+
+  /// No description provided for @ldBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy land'**
+  String get ldBuy;
+
+  /// No description provided for @ldBuySub.
+  ///
+  /// In en, this message translates to:
+  /// **'New parcel, price, seller and payment'**
+  String get ldBuySub;
+
+  /// No description provided for @ldSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell land'**
+  String get ldSell;
+
+  /// No description provided for @ldSellSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell one of your parcels; the gain or loss is booked'**
+  String get ldSellSub;
+
+  /// No description provided for @ldLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease land'**
+  String get ldLease;
+
+  /// No description provided for @ldLeaseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your land on lease, or take land on lease'**
+  String get ldLeaseSub;
+
+  /// No description provided for @ldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (Rs.)'**
+  String get ldPrice;
+
+  /// No description provided for @ldRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent for the period (Rs.)'**
+  String get ldRent;
+
+  /// No description provided for @ldSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get ldSeller;
+
+  /// No description provided for @ldBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer name'**
+  String get ldBuyer;
+
+  /// No description provided for @ldLessee.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessee name (who takes the land)'**
+  String get ldLessee;
+
+  /// No description provided for @ldLessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner name (who gives the land)'**
+  String get ldLessor;
+
+  /// No description provided for @ldPaymentAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid through (cash or bank)'**
+  String get ldPaymentAccount;
+
+  /// No description provided for @ldReceivedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Received in (cash or bank)'**
+  String get ldReceivedAccount;
+
+  /// No description provided for @ldPaidNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now (Rs., optional)'**
+  String get ldPaidNow;
+
+  /// No description provided for @ldReceivedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Received now (Rs., optional)'**
+  String get ldReceivedNow;
+
+  /// No description provided for @ldPaidNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty = the full amount'**
+  String get ldPaidNowHint;
+
+  /// No description provided for @ldDocNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry / agreement no. (optional)'**
+  String get ldDocNumber;
+
+  /// No description provided for @ldParcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel'**
+  String get ldParcel;
+
+  /// No description provided for @ldNewLand.
+  ///
+  /// In en, this message translates to:
+  /// **'New land (not in the list)'**
+  String get ldNewLand;
+
+  /// No description provided for @ldLeaseOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Give on lease'**
+  String get ldLeaseOut;
+
+  /// No description provided for @ldLeaseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take on lease'**
+  String get ldLeaseIn;
+
+  /// No description provided for @ldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease starts'**
+  String get ldStart;
+
+  /// No description provided for @ldEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease ends'**
+  String get ldEnd;
+
+  /// No description provided for @ldTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms (optional)'**
+  String get ldTerms;
+
+  /// No description provided for @ldDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get ldDocuments;
+
+  /// No description provided for @ldAddDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get ldAddDocument;
+
+  /// No description provided for @ldNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet: add a photo or PDF of the fard, registry or agreement.'**
+  String get ldNoDocuments;
+
+  /// No description provided for @ldNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the land name.'**
+  String get ldNeedName;
+
+  /// No description provided for @ldNeedKhasra.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the khasra number.'**
+  String get ldNeedKhasra;
+
+  /// No description provided for @ldNeedArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the area, e.g. 8.'**
+  String get ldNeedArea;
+
+  /// No description provided for @ldNeedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the amount, e.g. 250000.'**
+  String get ldNeedPrice;
+
+  /// No description provided for @ldNeedParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the other party\'s name.'**
+  String get ldNeedParty;
+
+  /// No description provided for @ldNeedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cash or bank account.'**
+  String get ldNeedAccount;
+
+  /// No description provided for @ldNeedParcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the parcel.'**
+  String get ldNeedParcel;
+
+  /// No description provided for @ldPaidTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount paid now cannot be more than the total.'**
+  String get ldPaidTooMuch;
+
+  /// No description provided for @ldEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The lease cannot end before it starts.'**
+  String get ldEndBeforeStart;
+
+  /// No description provided for @ldSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, and the ledger entry is posted.'**
+  String get ldSaved;
+
+  /// No description provided for @ldSavedPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved; the ledger entry waits for approval.'**
+  String get ldSavedPending;
+
+  /// No description provided for @ldSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the land deal.'**
+  String get ldSaveFailed;
+
+  /// No description provided for @ldDocUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but {count} document(s) could not be uploaded. Add them on the parcel page.'**
+  String ldDocUploadFailed(String count);
+
+  /// No description provided for @ldNoOwnedParcels.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no active land of your own to sell or lease out.'**
+  String get ldNoOwnedParcels;
+
+  /// No description provided for @ldKhasra.
+  ///
+  /// In en, this message translates to:
+  /// **'Khasra no.'**
+  String get ldKhasra;
+
+  /// No description provided for @ldLandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Land name'**
+  String get ldLandName;
+
+  /// No description provided for @rcAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one posts by itself on its due date. Run now posts the next one at once.'**
+  String get rcAutoNote;
+
+  /// No description provided for @rcRecentRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent runs'**
+  String get rcRecentRuns;
+
+  /// No description provided for @rcAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get rcAuto;
+
+  /// No description provided for @rcManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get rcManual;
+
+  /// No description provided for @rcRunRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · due {date}'**
+  String rcRunRow(String name, String date);
+
+  /// No description provided for @rcNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs yet. The first one appears here on its due date.'**
+  String get rcNoRuns;
+
+  /// No description provided for @raNoChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to draw for this period.'**
+  String get raNoChart;
+
+  /// No description provided for @raSaveTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as export template'**
+  String get raSaveTemplate;
+
+  /// No description provided for @raTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Export templates (one tap)'**
+  String get raTemplates;
+
+  /// No description provided for @raTemplateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get raTemplateName;
+
+  /// No description provided for @raColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get raColumns;
+
+  /// No description provided for @raAllColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the columns to keep. None ticked = every column.'**
+  String get raAllColumnsHint;
+
+  /// No description provided for @raRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get raRange;
+
+  /// No description provided for @raRangeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get raRangeToday;
+
+  /// No description provided for @raRange7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get raRange7;
+
+  /// No description provided for @raRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get raRange30;
+
+  /// No description provided for @raRangeThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get raRangeThisMonth;
+
+  /// No description provided for @raRangeLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get raRangeLastMonth;
+
+  /// No description provided for @raRangeThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get raRangeThisYear;
+
+  /// No description provided for @raRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'The dates on screen'**
+  String get raRangeCustom;
+
+  /// No description provided for @raFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get raFormat;
+
+  /// No description provided for @raTemplateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Export template saved.'**
+  String get raTemplateSaved;
+
+  /// No description provided for @raTemplateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the export template.'**
+  String get raTemplateFailed;
+
+  /// No description provided for @raNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name.'**
+  String get raNeedName;
+
+  /// No description provided for @raSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled reports'**
+  String get raSchedules;
+
+  /// No description provided for @raSchedulesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A schedule makes the report file by itself: daily (yesterday), weekly on Mondays (the last 7 days) or monthly on the 1st (last month).'**
+  String get raSchedulesHelp;
+
+  /// No description provided for @raAddSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add schedule'**
+  String get raAddSchedule;
+
+  /// No description provided for @raFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get raFrequency;
+
+  /// No description provided for @raDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get raDaily;
+
+  /// No description provided for @raWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get raWeekly;
+
+  /// No description provided for @raMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get raMonthly;
+
+  /// No description provided for @raTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get raTime;
+
+  /// No description provided for @raScheduleRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{frequency} at {time} · {format}'**
+  String raScheduleRow(String frequency, String time, String format);
+
+  /// No description provided for @raNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Next file: {date}'**
+  String raNextRun(String date);
+
+  /// No description provided for @raLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last try failed; it will try again at the next time.'**
+  String get raLastFailed;
+
+  /// No description provided for @raMakeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it now'**
+  String get raMakeNow;
+
+  /// No description provided for @raMadeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Report made; it is in the files below.'**
+  String get raMadeNow;
+
+  /// No description provided for @raNoSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules yet.'**
+  String get raNoSchedules;
+
+  /// No description provided for @raFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files made by schedules'**
+  String get raFiles;
+
+  /// No description provided for @raNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet. The first one appears after its time.'**
+  String get raNoFiles;
+
+  /// No description provided for @raScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the schedule.'**
+  String get raScheduleFailed;
+
+  /// No description provided for @raLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this list.'**
+  String get raLoadFailed;
+
+  /// No description provided for @raActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please try again.'**
+  String get raActionFailed;
+
+  /// No description provided for @raPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String raPeriod(String from, String to);
+
+  /// No description provided for @raSavedReportsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved & scheduled'**
+  String get raSavedReportsLink;
+
+  /// No description provided for @pmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission'**
+  String get pmTitle;
+
+  /// No description provided for @pmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} is turned off for you. Ask the workspace owner or an admin to turn it on.'**
+  String pmBody(String feature);
+
+  /// No description provided for @pmGoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get pmGoHome;
+
+  /// No description provided for @pmPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get pmPermissions;
+
+  /// No description provided for @pmDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What {name} can open'**
+  String pmDialogTitle(String name);
+
+  /// No description provided for @pmDialogHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch a feature off to block it for this member. Owners and admins always have everything.'**
+  String get pmDialogHelp;
+
+  /// No description provided for @pmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions saved.'**
+  String get pmSaved;
+
+  /// No description provided for @pmSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the permissions.'**
+  String get pmSaveFailed;
+
+  /// No description provided for @pmGoatFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Goat Farm'**
+  String get pmGoatFarm;
+
+  /// No description provided for @pmAgriculture.
+  ///
+  /// In en, this message translates to:
+  /// **'Agriculture'**
+  String get pmAgriculture;
+
+  /// No description provided for @pmInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get pmInventory;
+
+  /// No description provided for @pmLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Land'**
+  String get pmLand;
+
+  /// No description provided for @pmAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get pmAccounts;
+
+  /// No description provided for @pmReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get pmReports;
+
+  /// No description provided for @pmBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get pmBackup;
+
+  /// No description provided for @pmSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get pmSettings;
+
+  /// No description provided for @pmNoPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission: this feature is turned off for you.'**
+  String get pmNoPermissionError;
+
+  /// No description provided for @orBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline - showing last saved data'**
+  String get orBanner;
+
+  /// No description provided for @sm000.
+  ///
+  /// In en, this message translates to:
+  /// **'A fixed range needs a start and an end on or after it'**
+  String get sm000;
+
+  /// No description provided for @sm001.
+  ///
+  /// In en, this message translates to:
+  /// **'A journal entry needs at least two lines'**
+  String get sm001;
+
+  /// No description provided for @sm002.
+  ///
+  /// In en, this message translates to:
+  /// **'A non-empty file is required'**
+  String get sm002;
+
+  /// No description provided for @sm003.
+  ///
+  /// In en, this message translates to:
+  /// **'A non-empty picture is required'**
+  String get sm003;
+
+  /// No description provided for @sm004.
+  ///
+  /// In en, this message translates to:
+  /// **'A request with this Idempotency-Key is still being processed'**
+  String get sm004;
+
+  /// No description provided for @sm005.
+  ///
+  /// In en, this message translates to:
+  /// **'A task can only be assigned to an active member of this workspace'**
+  String get sm005;
+
+  /// No description provided for @sm006.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is not set up for this workspace. An owner or admin can add an API key in Settings. Manual entry works as usual.'**
+  String get sm006;
+
+  /// No description provided for @sm007.
+  ///
+  /// In en, this message translates to:
+  /// **'AI provider not found'**
+  String get sm007;
+
+  /// No description provided for @sm008.
+  ///
+  /// In en, this message translates to:
+  /// **'Account is inactive or no longer exists'**
+  String get sm008;
+
+  /// No description provided for @sm009.
+  ///
+  /// In en, this message translates to:
+  /// **'Account not found'**
+  String get sm009;
+
+  /// No description provided for @sm010.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this code already exists'**
+  String get sm010;
+
+  /// No description provided for @sm011.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists'**
+  String get sm011;
+
+  /// No description provided for @sm012.
+  ///
+  /// In en, this message translates to:
+  /// **'An animal cannot be its own parent'**
+  String get sm012;
+
+  /// No description provided for @sm013.
+  ///
+  /// In en, this message translates to:
+  /// **'An animal with this tag number already exists'**
+  String get sm013;
+
+  /// No description provided for @sm014.
+  ///
+  /// In en, this message translates to:
+  /// **'An invoice with this number already exists'**
+  String get sm014;
+
+  /// No description provided for @sm015.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal not found'**
+  String get sm015;
+
+  /// No description provided for @sm016.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup not found'**
+  String get sm016;
+
+  /// No description provided for @sm017.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding record not found'**
+  String get sm017;
+
+  /// No description provided for @sm018.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget not found'**
+  String get sm018;
+
+  /// No description provided for @sm019.
+  ///
+  /// In en, this message translates to:
+  /// **'CORS_ORIGIN is required outside development (comma-separated allowed origins) — refusing to start wide open'**
+  String get sm019;
+
+  /// No description provided for @sm020.
+  ///
+  /// In en, this message translates to:
+  /// **'Call MFA setup first'**
+  String get sm020;
+
+  /// No description provided for @sm021.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file'**
+  String get sm021;
+
+  /// No description provided for @sm022.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an active cash or bank account'**
+  String get sm022;
+
+  /// No description provided for @sm023.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one role or member'**
+  String get sm023;
+
+  /// No description provided for @sm024.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one goat or one group'**
+  String get sm024;
+
+  /// No description provided for @sm025.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which of your parcels is leased out'**
+  String get sm025;
+
+  /// No description provided for @sm026.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact not found'**
+  String get sm026;
+
+  /// No description provided for @sm027.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create a unique workspace identifier'**
+  String get sm027;
+
+  /// No description provided for @sm028.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not fetch the weather forecast right now.'**
+  String get sm028;
+
+  /// No description provided for @sm029.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate a unique workspace identifier — try a different name'**
+  String get sm029;
+
+  /// No description provided for @sm030.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not look up that location right now. Try again shortly.'**
+  String get sm030;
+
+  /// No description provided for @sm031.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop not found'**
+  String get sm031;
+
+  /// No description provided for @sm032.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect'**
+  String get sm032;
+
+  /// No description provided for @sm033.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery not found'**
+  String get sm033;
+
+  /// No description provided for @sm034.
+  ///
+  /// In en, this message translates to:
+  /// **'Document not found'**
+  String get sm034;
+
+  /// No description provided for @sm035.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not found'**
+  String get sm035;
+
+  /// No description provided for @sm036.
+  ///
+  /// In en, this message translates to:
+  /// **'ENCRYPTION_KEY must be a 64-character hex string (32 bytes)'**
+  String get sm036;
+
+  /// No description provided for @sm037.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number, e.g. +92 300 1234567'**
+  String get sm037;
+
+  /// No description provided for @sm038.
+  ///
+  /// In en, this message translates to:
+  /// **'Every recipient must be an active member of this workspace'**
+  String get sm038;
+
+  /// No description provided for @sm039.
+  ///
+  /// In en, this message translates to:
+  /// **'Export template not found'**
+  String get sm039;
+
+  /// No description provided for @sm040.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed log not found'**
+  String get sm040;
+
+  /// No description provided for @sm041.
+  ///
+  /// In en, this message translates to:
+  /// **'Files may be at most 10 MB'**
+  String get sm041;
+
+  /// No description provided for @sm042.
+  ///
+  /// In en, this message translates to:
+  /// **'GENERAL documents do not belong to a record'**
+  String get sm042;
+
+  /// No description provided for @sm043.
+  ///
+  /// In en, this message translates to:
+  /// **'Give either sireId or externalSire, not both'**
+  String get sm043;
+
+  /// No description provided for @sm044.
+  ///
+  /// In en, this message translates to:
+  /// **'Health record not found'**
+  String get sm044;
+
+  /// No description provided for @sm045.
+  ///
+  /// In en, this message translates to:
+  /// **'Idempotency-Key must be 8-100 letters, digits, \"-\" or \"_\"'**
+  String get sm045;
+
+  /// No description provided for @sm046.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid MFA challenge token'**
+  String get sm046;
+
+  /// No description provided for @sm047.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid animal'**
+  String get sm047;
+
+  /// No description provided for @sm048.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid contact'**
+  String get sm048;
+
+  /// No description provided for @sm049.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid dam'**
+  String get sm049;
+
+  /// No description provided for @sm050.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password'**
+  String get sm050;
+
+  /// No description provided for @sm051.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid from/to date'**
+  String get sm051;
+
+  /// No description provided for @sm052.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid land parcel'**
+  String get sm052;
+
+  /// No description provided for @sm053.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired code'**
+  String get sm053;
+
+  /// No description provided for @sm054.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid record for this document'**
+  String get sm054;
+
+  /// No description provided for @sm055.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid signature'**
+  String get sm055;
+
+  /// No description provided for @sm056.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid storage key'**
+  String get sm056;
+
+  /// No description provided for @sm057.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid verification code'**
+  String get sm057;
+
+  /// No description provided for @sm058.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory item not found'**
+  String get sm058;
+
+  /// No description provided for @sm059.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice not found'**
+  String get sm059;
+
+  /// No description provided for @sm060.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry not found'**
+  String get sm060;
+
+  /// No description provided for @sm061.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal line not found on this account'**
+  String get sm061;
+
+  /// No description provided for @sm062.
+  ///
+  /// In en, this message translates to:
+  /// **'Kid tag numbers must be unique'**
+  String get sm062;
+
+  /// No description provided for @sm063.
+  ///
+  /// In en, this message translates to:
+  /// **'Land parcel not found'**
+  String get sm063;
+
+  /// No description provided for @sm064.
+  ///
+  /// In en, this message translates to:
+  /// **'Land you lease in cannot be leased out here'**
+  String get sm064;
+
+  /// No description provided for @sm065.
+  ///
+  /// In en, this message translates to:
+  /// **'Link not found'**
+  String get sm065;
+
+  /// No description provided for @sm066.
+  ///
+  /// In en, this message translates to:
+  /// **'MFA challenge has expired — please log in again'**
+  String get sm066;
+
+  /// No description provided for @sm067.
+  ///
+  /// In en, this message translates to:
+  /// **'MFA is already enabled on this account'**
+  String get sm067;
+
+  /// No description provided for @sm068.
+  ///
+  /// In en, this message translates to:
+  /// **'MFA is not enabled on this account'**
+  String get sm068;
+
+  /// No description provided for @sm069.
+  ///
+  /// In en, this message translates to:
+  /// **'Member not found'**
+  String get sm069;
+
+  /// No description provided for @sm070.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk record not found'**
+  String get sm070;
+
+  /// No description provided for @sm071.
+  ///
+  /// In en, this message translates to:
+  /// **'More kids registered than were born'**
+  String get sm071;
+
+  /// No description provided for @sm072.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, khasra and area of the leased land are needed'**
+  String get sm072;
+
+  /// No description provided for @sm073.
+  ///
+  /// In en, this message translates to:
+  /// **'No Accounts Receivable account found for this workspace'**
+  String get sm073;
+
+  /// No description provided for @sm074.
+  ///
+  /// In en, this message translates to:
+  /// **'No account exists for that email yet — they must register first'**
+  String get sm074;
+
+  /// No description provided for @sm075.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom picture for this slot'**
+  String get sm075;
+
+  /// No description provided for @sm076.
+  ///
+  /// In en, this message translates to:
+  /// **'No location set for this workspace yet'**
+  String get sm076;
+
+  /// No description provided for @sm077.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified receipt found for this code'**
+  String get sm077;
+
+  /// No description provided for @sm078.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace specified for this request'**
+  String get sm078;
+
+  /// No description provided for @sm079.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification not found'**
+  String get sm079;
+
+  /// No description provided for @sm080.
+  ///
+  /// In en, this message translates to:
+  /// **'One or more accounts are invalid or inactive'**
+  String get sm080;
+
+  /// No description provided for @sm081.
+  ///
+  /// In en, this message translates to:
+  /// **'One or more users do not exist or are inactive'**
+  String get sm081;
+
+  /// No description provided for @sm082.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPEG, PNG or WEBP pictures are allowed'**
+  String get sm082;
+
+  /// No description provided for @sm083.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPEG, PNG, WEBP images and PDF documents are allowed'**
+  String get sm083;
+
+  /// No description provided for @sm084.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a draft invoice can be deleted — an issued one must stay for the audit trail'**
+  String get sm084;
+
+  /// No description provided for @sm085.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a draft invoice can be issued'**
+  String get sm085;
+
+  /// No description provided for @sm086.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a posted entry can be reversed'**
+  String get sm086;
+
+  /// No description provided for @sm087.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active land you own can be sold'**
+  String get sm087;
+
+  /// No description provided for @sm088.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an issued invoice can be marked paid'**
+  String get sm088;
+
+  /// No description provided for @sm089.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner of the workspace this backup came from can restore it'**
+  String get sm089;
+
+  /// No description provided for @sm090.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners and admins always have every feature'**
+  String get sm090;
+
+  /// No description provided for @sm091.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 12 characters long'**
+  String get sm091;
+
+  /// No description provided for @sm092.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo must be an uploaded attachment belonging to this animal'**
+  String get sm092;
+
+  /// No description provided for @sm093.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures may be at most 1 MB'**
+  String get sm093;
+
+  /// No description provided for @sm094.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring template not found'**
+  String get sm094;
+
+  /// No description provided for @sm095.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh token is invalid or expired'**
+  String get sm095;
+
+  /// No description provided for @sm096.
+  ///
+  /// In en, this message translates to:
+  /// **'Report file not found'**
+  String get sm096;
+
+  /// No description provided for @sm097.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved report not found'**
+  String get sm097;
+
+  /// No description provided for @sm098.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule not found'**
+  String get sm098;
+
+  /// No description provided for @sm099.
+  ///
+  /// In en, this message translates to:
+  /// **'Send areaValue and areaUnit together'**
+  String get sm099;
+
+  /// No description provided for @sm100.
+  ///
+  /// In en, this message translates to:
+  /// **'Session not found'**
+  String get sm100;
+
+  /// No description provided for @sm101.
+  ///
+  /// In en, this message translates to:
+  /// **'Set both quiet-hours times, or clear both'**
+  String get sm101;
+
+  /// No description provided for @sm102.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold land cannot be leased'**
+  String get sm102;
+
+  /// No description provided for @sm103.
+  ///
+  /// In en, this message translates to:
+  /// **'System accounts cannot be deactivated'**
+  String get sm103;
+
+  /// No description provided for @sm104.
+  ///
+  /// In en, this message translates to:
+  /// **'Task not found'**
+  String get sm104;
+
+  /// No description provided for @sm105.
+  ///
+  /// In en, this message translates to:
+  /// **'That account is not a Household account'**
+  String get sm105;
+
+  /// No description provided for @sm106.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already in use'**
+  String get sm106;
+
+  /// No description provided for @sm107.
+  ///
+  /// In en, this message translates to:
+  /// **'The Super Admin Owner account cannot be deactivated'**
+  String get sm107;
+
+  /// No description provided for @sm108.
+  ///
+  /// In en, this message translates to:
+  /// **'The Super Admin Owner role cannot be reassigned here'**
+  String get sm108;
+
+  /// No description provided for @sm109.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be completed. See the backup list for details.'**
+  String get sm109;
+
+  /// No description provided for @sm110.
+  ///
+  /// In en, this message translates to:
+  /// **'The dam is no longer active on the farm'**
+  String get sm110;
+
+  /// No description provided for @sm111.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who set up this schedule can no longer open this report'**
+  String get sm111;
+
+  /// No description provided for @sm112.
+  ///
+  /// In en, this message translates to:
+  /// **'The restore failed and nothing was changed'**
+  String get sm112;
+
+  /// No description provided for @sm113.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace owner cannot be removed'**
+  String get sm113;
+
+  /// No description provided for @sm114.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace owner\'s role cannot be changed here — ownership transfer is a separate operation'**
+  String get sm114;
+
+  /// No description provided for @sm115.
+  ///
+  /// In en, this message translates to:
+  /// **'This Idempotency-Key was already used for a different request'**
+  String get sm115;
+
+  /// No description provided for @sm116.
+  ///
+  /// In en, this message translates to:
+  /// **'This WhatsApp number is already connected to another workspace'**
+  String get sm116;
+
+  /// No description provided for @sm117.
+  ///
+  /// In en, this message translates to:
+  /// **'This action requires multi-factor authentication to be enabled on your account'**
+  String get sm117;
+
+  /// No description provided for @sm118.
+  ///
+  /// In en, this message translates to:
+  /// **'This animal has transactions, breeding records, offspring or documents, so it cannot be deleted. Mark it sold or deceased instead.'**
+  String get sm118;
+
+  /// No description provided for @sm119.
+  ///
+  /// In en, this message translates to:
+  /// **'This animal was changed by someone else since you opened it. Reload it and apply your change again.'**
+  String get sm119;
+
+  /// No description provided for @sm120.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup did not complete'**
+  String get sm120;
+
+  /// No description provided for @sm121.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is still running'**
+  String get sm121;
+
+  /// No description provided for @sm122.
+  ///
+  /// In en, this message translates to:
+  /// **'This contact has transactions or invoices, so it cannot be deleted. Mark it inactive instead.'**
+  String get sm122;
+
+  /// No description provided for @sm123.
+  ///
+  /// In en, this message translates to:
+  /// **'This dam already has an open breeding record'**
+  String get sm123;
+
+  /// No description provided for @sm124.
+  ///
+  /// In en, this message translates to:
+  /// **'This document could not be read'**
+  String get sm124;
+
+  /// No description provided for @sm125.
+  ///
+  /// In en, this message translates to:
+  /// **'This document failed its integrity check'**
+  String get sm125;
+
+  /// No description provided for @sm126.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft was already reviewed'**
+  String get sm126;
+
+  /// No description provided for @sm127.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft was just reviewed by someone else'**
+  String get sm127;
+
+  /// No description provided for @sm128.
+  ///
+  /// In en, this message translates to:
+  /// **'This due date was just posted; try again'**
+  String get sm128;
+
+  /// No description provided for @sm129.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry has already been reversed'**
+  String get sm129;
+
+  /// No description provided for @sm130.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is not awaiting approval'**
+  String get sm130;
+
+  /// No description provided for @sm131.
+  ///
+  /// In en, this message translates to:
+  /// **'This land record was changed by someone else since you opened it. Reload it and apply your change again.'**
+  String get sm131;
+
+  /// No description provided for @sm132.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is linked to another member'**
+  String get sm132;
+
+  /// No description provided for @sm133.
+  ///
+  /// In en, this message translates to:
+  /// **'This recurring template is inactive'**
+  String get sm133;
+
+  /// No description provided for @sm134.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is view-only and cannot update task status'**
+  String get sm134;
+
+  /// No description provided for @sm135.
+  ///
+  /// In en, this message translates to:
+  /// **'This token cannot be used as a bearer token'**
+  String get sm135;
+
+  /// No description provided for @sm136.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is already a member of the workspace'**
+  String get sm136;
+
+  /// No description provided for @sm137.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip not found'**
+  String get sm137;
+
+  /// No description provided for @sm138.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown time zone'**
+  String get sm138;
+
+  /// No description provided for @sm139.
+  ///
+  /// In en, this message translates to:
+  /// **'User not found'**
+  String get sm139;
+
+  /// No description provided for @sm140.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed'**
+  String get sm140;
+
+  /// No description provided for @sm141.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is not connected for this workspace yet'**
+  String get sm141;
+
+  /// No description provided for @sm142.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace not found'**
+  String get sm142;
+
+  /// No description provided for @sm143.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own permissions'**
+  String get sm143;
+
+  /// No description provided for @sm144.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own platform role'**
+  String get sm144;
+
+  /// No description provided for @sm145.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own role'**
+  String get sm145;
+
+  /// No description provided for @sm146.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot deactivate your own account'**
+  String get sm146;
+
+  /// No description provided for @sm147.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot remove yourself from the workspace'**
+  String get sm147;
+
+  /// No description provided for @sm148.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this workspace'**
+  String get sm148;
+
+  /// No description provided for @sm149.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to perform this action'**
+  String get sm149;
+
+  /// No description provided for @sm150.
+  ///
+  /// In en, this message translates to:
+  /// **'You may only update the status of your own tasks'**
+  String get sm150;
+
+  /// No description provided for @sm151.
+  ///
+  /// In en, this message translates to:
+  /// **'You may only view your own tasks'**
+  String get sm151;
+
+  /// No description provided for @sm152.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role cannot open this report'**
+  String get sm152;
+
+  /// No description provided for @sm153.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role does not permit this action'**
+  String get sm153;
+
+  /// No description provided for @sm154.
+  ///
+  /// In en, this message translates to:
+  /// **'amount must be a decimal string, e.g. \"100.00\" or \"-100.00\"'**
+  String get sm154;
+
+  /// No description provided for @sm155.
+  ///
+  /// In en, this message translates to:
+  /// **'amount must be a positive decimal string'**
+  String get sm155;
+
+  /// No description provided for @sm156.
+  ///
+  /// In en, this message translates to:
+  /// **'amount must be a positive decimal string, e.g. \"1250.00\"'**
+  String get sm156;
+
+  /// No description provided for @sm157.
+  ///
+  /// In en, this message translates to:
+  /// **'areaValue must be a decimal with up to 4 places'**
+  String get sm157;
+
+  /// No description provided for @sm158.
+  ///
+  /// In en, this message translates to:
+  /// **'areaValue must be a positive decimal string, e.g. \"12.5\"'**
+  String get sm158;
+
+  /// No description provided for @sm159.
+  ///
+  /// In en, this message translates to:
+  /// **'areaValue must be greater than zero'**
+  String get sm159;
+
+  /// No description provided for @sm160.
+  ///
+  /// In en, this message translates to:
+  /// **'asOf must be a date (YYYY-MM-DD)'**
+  String get sm160;
+
+  /// No description provided for @sm161.
+  ///
+  /// In en, this message translates to:
+  /// **'code must be alphanumeric (hyphens allowed)'**
+  String get sm161;
+
+  /// No description provided for @sm162.
+  ///
+  /// In en, this message translates to:
+  /// **'code must be the 6-digit reset code'**
+  String get sm162;
+
+  /// No description provided for @sm163.
+  ///
+  /// In en, this message translates to:
+  /// **'expectedKiddingDate must be after matingDate'**
+  String get sm163;
+
+  /// No description provided for @sm164.
+  ///
+  /// In en, this message translates to:
+  /// **'format must be csv, xlsx or pdf'**
+  String get sm164;
+
+  /// No description provided for @sm165.
+  ///
+  /// In en, this message translates to:
+  /// **'from/to must be ISO dates'**
+  String get sm165;
+
+  /// No description provided for @sm166.
+  ///
+  /// In en, this message translates to:
+  /// **'from/to must be dates (YYYY-MM-DD) with from on or before to'**
+  String get sm166;
+
+  /// No description provided for @sm167.
+  ///
+  /// In en, this message translates to:
+  /// **'incomeAccountId is required to issue an invoice'**
+  String get sm167;
+
+  /// No description provided for @sm168.
+  ///
+  /// In en, this message translates to:
+  /// **'kiddingDate cannot be before matingDate'**
+  String get sm168;
+
+  /// No description provided for @sm169.
+  ///
+  /// In en, this message translates to:
+  /// **'leaseEndDate cannot be before leaseStartDate'**
+  String get sm169;
+
+  /// No description provided for @sm170.
+  ///
+  /// In en, this message translates to:
+  /// **'lowStockThreshold must be a decimal with up to 3 places'**
+  String get sm170;
+
+  /// No description provided for @sm171.
+  ///
+  /// In en, this message translates to:
+  /// **'model must be a Claude model id, e.g. claude-opus-5-5'**
+  String get sm171;
+
+  /// No description provided for @sm172.
+  ///
+  /// In en, this message translates to:
+  /// **'nextDueDate cannot be before recordDate'**
+  String get sm172;
+
+  /// No description provided for @sm173.
+  ///
+  /// In en, this message translates to:
+  /// **'paidNow must be between 0 and the price'**
+  String get sm173;
+
+  /// No description provided for @sm174.
+  ///
+  /// In en, this message translates to:
+  /// **'price must be greater than zero'**
+  String get sm174;
+
+  /// No description provided for @sm175.
+  ///
+  /// In en, this message translates to:
+  /// **'quantity must be a decimal with up to 3 places'**
+  String get sm175;
+
+  /// No description provided for @sm176.
+  ///
+  /// In en, this message translates to:
+  /// **'quantity must be a positive decimal string'**
+  String get sm176;
+
+  /// No description provided for @sm177.
+  ///
+  /// In en, this message translates to:
+  /// **'quantityKg must be a decimal with up to 2 places'**
+  String get sm177;
+
+  /// No description provided for @sm178.
+  ///
+  /// In en, this message translates to:
+  /// **'quantityL must be a decimal with up to 2 places'**
+  String get sm178;
+
+  /// No description provided for @sm179.
+  ///
+  /// In en, this message translates to:
+  /// **'slug must be lowercase letters, numbers, and single hyphens only'**
+  String get sm179;
+
+  /// No description provided for @sm180.
+  ///
+  /// In en, this message translates to:
+  /// **'tagNumber must be 1-40 letters/digits (dash, slash, dot allowed)'**
+  String get sm180;
+
+  /// No description provided for @sm181.
+  ///
+  /// In en, this message translates to:
+  /// **'timeOfDay must be HH:mm'**
+  String get sm181;
+
+  /// No description provided for @sm182.
+  ///
+  /// In en, this message translates to:
+  /// **'unitPrice must be a positive decimal string'**
+  String get sm182;
+
+  /// No description provided for @sm183.
+  ///
+  /// In en, this message translates to:
+  /// **'weightKg must be a positive decimal string with up to 3 decimals, e.g. \"32.500\"'**
+  String get sm183;
+
+  /// No description provided for @sm184.
+  ///
+  /// In en, this message translates to:
+  /// **'weightKg must be greater than zero'**
+  String get sm184;
+
+  /// No description provided for @sm185.
+  ///
+  /// In en, this message translates to:
+  /// **'yieldQuantity must be a decimal with up to 4 places'**
+  String get sm185;
+
+  /// No description provided for @smp00.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} is not an automatic rule'**
+  String smp00(String a);
+
+  /// No description provided for @smp01.
+  ///
+  /// In en, this message translates to:
+  /// **'A task in {a} status cannot move to {b}'**
+  String smp01(String a, String b);
+
+  /// No description provided for @smp02.
+  ///
+  /// In en, this message translates to:
+  /// **'Account code {a} is already used for another kind of account'**
+  String smp02(String a);
+
+  /// No description provided for @smp03.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change status from {a} to {b}'**
+  String smp03(String a, String b);
+
+  /// No description provided for @smp04.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot record kidding for a {a} breeding record'**
+  String smp04(String a);
+
+  /// No description provided for @smp05.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not turn this into a record: {a}'**
+  String smp05(String a);
+
+  /// No description provided for @smp06.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry is not balanced: lines sum to {a}, expected 0'**
+  String smp06(String a);
+
+  /// No description provided for @smp07.
+  ///
+  /// In en, this message translates to:
+  /// **'No Accounts Payable account'**
+  String get smp07;
+
+  /// No description provided for @smp08.
+  ///
+  /// In en, this message translates to:
+  /// **'No Accounts Receivable account'**
+  String get smp08;
+
+  /// No description provided for @smp09.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider could handle the request ({a}). Manual entry still works.'**
+  String smp09(String a);
+
+  /// No description provided for @smp10.
+  ///
+  /// In en, this message translates to:
+  /// **'No location found matching \"{a}\"'**
+  String smp10(String a);
+
+  /// No description provided for @smp11.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag number {a} is already in use'**
+  String smp11(String a);
+
+  /// No description provided for @smp12.
+  ///
+  /// In en, this message translates to:
+  /// **'The {a} must be male'**
+  String smp12(String a);
+
+  /// No description provided for @smp13.
+  ///
+  /// In en, this message translates to:
+  /// **'The {a} must be female'**
+  String smp13(String a);
+
+  /// No description provided for @smp14.
+  ///
+  /// In en, this message translates to:
+  /// **'This animal is already marked {a}'**
+  String smp14(String a);
+
+  /// No description provided for @smp15.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft was already {a}'**
+  String smp15(String a);
+
+  /// No description provided for @smp16.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown feature flag: {a}'**
+  String smp16(String a);
+
+  /// No description provided for @smp17.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown picture slot \"{a}\"'**
+  String smp17(String a);
+
+  /// No description provided for @smp18.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown report \"{a}\"'**
+  String smp18(String a);
+
+  /// No description provided for @smp19.
+  ///
+  /// In en, this message translates to:
+  /// **'recordId is required for {a} documents'**
+  String smp19(String a);
+
+  /// No description provided for @smp20.
+  ///
+  /// In en, this message translates to:
+  /// **'status must be one of {a}'**
+  String smp20(String a);
+
+  /// No description provided for @smp21.
+  ///
+  /// In en, this message translates to:
+  /// **'value must be a positive decimal and unit one of {a}'**
+  String smp21(String a);
+
+  /// No description provided for @smp22.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid {a}'**
+  String smp22(String a);
+
+  /// No description provided for @sm186.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace is blocked. Contact your provider.'**
+  String get sm186;
+
+  /// No description provided for @sm187.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace licence has expired. Contact your provider.'**
+  String get sm187;
+
+  /// No description provided for @sm188.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown setting'**
+  String get sm188;
+
+  /// No description provided for @sm189.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid value for this setting'**
+  String get sm189;
+
+  /// No description provided for @sm190.
+  ///
+  /// In en, this message translates to:
+  /// **'A licence for this workspace already exists'**
+  String get sm190;
+
+  /// No description provided for @sm191.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence not found'**
+  String get sm191;
+
+  /// No description provided for @sm192.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the client name'**
+  String get sm192;
+
+  /// No description provided for @sm193.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the expiry date'**
+  String get sm193;
+
+  /// No description provided for @sm194.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission: this feature is turned off for you'**
+  String get sm194;
+
+  /// No description provided for @saLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Client licences'**
+  String get saLicenses;
+
+  /// No description provided for @saLicensesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a client, set its expiry, block or reopen it'**
+  String get saLicensesSub;
+
+  /// No description provided for @saProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'API and provider settings'**
+  String get saProviders;
+
+  /// No description provided for @saProvidersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The default AI key and model, and the WhatsApp version'**
+  String get saProvidersSub;
+
+  /// No description provided for @saTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme management'**
+  String get saTheme;
+
+  /// No description provided for @saThemeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the leather colour for all clients'**
+  String get saThemeSub;
+
+  /// No description provided for @saAddClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add client'**
+  String get saAddClient;
+
+  /// No description provided for @saNoLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients yet. Add the first client licence.'**
+  String get saNoLicenses;
+
+  /// No description provided for @saClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client name'**
+  String get saClientName;
+
+  /// No description provided for @saClientEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact e-mail (optional)'**
+  String get saClientEmail;
+
+  /// No description provided for @saClientWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace (optional)'**
+  String get saClientWorkspace;
+
+  /// No description provided for @saNoWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace yet'**
+  String get saNoWorkspace;
+
+  /// No description provided for @saExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence ends on'**
+  String get saExpiry;
+
+  /// No description provided for @saNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get saNotes;
+
+  /// No description provided for @saNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the client name.'**
+  String get saNeedName;
+
+  /// No description provided for @saNeedExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date the licence ends.'**
+  String get saNeedExpiry;
+
+  /// No description provided for @saStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get saStatusActive;
+
+  /// No description provided for @saStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get saStatusBlocked;
+
+  /// No description provided for @saStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get saStatusExpired;
+
+  /// No description provided for @saEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String saEndsOn(String date);
+
+  /// No description provided for @saBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get saBlock;
+
+  /// No description provided for @saReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get saReopen;
+
+  /// No description provided for @saExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Change end date'**
+  String get saExtend;
+
+  /// No description provided for @saLicenseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence saved.'**
+  String get saLicenseSaved;
+
+  /// No description provided for @saLicenseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the licence.'**
+  String get saLicenseFailed;
+
+  /// No description provided for @saLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this page.'**
+  String get saLoadFailed;
+
+  /// No description provided for @saSettingAiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Default AI key'**
+  String get saSettingAiKey;
+
+  /// No description provided for @saSettingAiKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by workspaces that have no AI key of their own.'**
+  String get saSettingAiKeyHelp;
+
+  /// No description provided for @saSettingAiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default AI model'**
+  String get saSettingAiModel;
+
+  /// No description provided for @saSettingAiModelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The model the default key uses.'**
+  String get saSettingAiModelHelp;
+
+  /// No description provided for @saSettingWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Graph API version'**
+  String get saSettingWhatsapp;
+
+  /// No description provided for @saSettingWhatsappHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For every workspace\'s WhatsApp, e.g. v21.0.'**
+  String get saSettingWhatsappHelp;
+
+  /// No description provided for @saNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get saNotSet;
+
+  /// No description provided for @saSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get saSet;
+
+  /// No description provided for @saChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get saChange;
+
+  /// No description provided for @saClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get saClear;
+
+  /// No description provided for @saValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get saValue;
+
+  /// No description provided for @saSettingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting saved.'**
+  String get saSettingSaved;
+
+  /// No description provided for @saSettingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the setting.'**
+  String get saSettingFailed;
+
+  /// No description provided for @saThemeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The leather colour every client sees. Without \"force\", a client who chose their own colour keeps it.'**
+  String get saThemeHelp;
+
+  /// No description provided for @saThemeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No platform theme'**
+  String get saThemeNone;
+
+  /// No description provided for @saThemeForce.
+  ///
+  /// In en, this message translates to:
+  /// **'Force it on every client'**
+  String get saThemeForce;
+
+  /// No description provided for @saThemeForced.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider set the leather colour for everyone.'**
+  String get saThemeForced;
+
+  /// No description provided for @navOldDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Dashboard'**
+  String get navOldDashboard;
+
+  /// No description provided for @odSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every widget of the full dashboard. Long-press a widget to move, resize or hide it.'**
+  String get odSubtitle;
+
+  /// No description provided for @odTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming tip'**
+  String get odTipTitle;
+
+  /// No description provided for @odTipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tip saved yet. Add one in Settings, Workspace.'**
+  String get odTipEmpty;
+
+  /// No description provided for @odNoWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a workspace to see the dashboard.'**
+  String get odNoWorkspace;
+
+  /// No description provided for @homeNoNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No new notifications'**
+  String get homeNoNotifications;
+
+  /// No description provided for @homeNotifLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading notifications...'**
+  String get homeNotifLoading;
+
+  /// No description provided for @homeNotifError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications. Tap to retry.'**
+  String get homeNotifError;
+
+  /// No description provided for @homeBankNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank accounts yet'**
+  String get homeBankNone;
+
+  /// No description provided for @homeBankLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading balances...'**
+  String get homeBankLoading;
+
+  /// No description provided for @homeBankError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load balances. Tap to retry.'**
+  String get homeBankError;
+
+  /// No description provided for @homeBankNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are turned off for you'**
+  String get homeBankNoAccess;
+
+  /// No description provided for @homeBankTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total ({count} accounts)'**
+  String homeBankTotalCount(int count);
+
+  /// No description provided for @homeWeatherNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location set'**
+  String get homeWeatherNoLocation;
+
+  /// No description provided for @homeWeatherSetIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set it in Settings'**
+  String get homeWeatherSetIn;
+
+  /// No description provided for @homeWeatherAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner'**
+  String get homeWeatherAskOwner;
+
+  /// No description provided for @homeWeatherLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get homeWeatherLoading;
+
+  /// No description provided for @homeWeatherUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather unavailable'**
+  String get homeWeatherUnavailable;
+
+  /// No description provided for @homeWeatherRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get homeWeatherRetry;
+
+  /// No description provided for @homeWeatherLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{temp} • {condition}'**
+  String homeWeatherLine(String temp, String condition);
+
+  /// No description provided for @homeWeatherHumidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity {percent}%'**
+  String homeWeatherHumidity(int percent);
+
+  /// No description provided for @homeWeatherDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather details'**
+  String get homeWeatherDetails;
+
+  /// No description provided for @homeTipsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming tips'**
+  String get homeTipsAll;
+
+  /// No description provided for @homeTipsDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the built-in tip. Add your own in Settings, Workspace.'**
+  String get homeTipsDefaultNote;
+
+  /// No description provided for @homeClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get homeClose;
+
+  /// No description provided for @wsWeatherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather on Home'**
+  String get wsWeatherTitle;
+
+  /// No description provided for @wsWeatherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Weather card on Home and choose the farm location it uses.'**
+  String get wsWeatherSubtitle;
+
+  /// No description provided for @wsWeatherSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Weather on Home'**
+  String get wsWeatherSwitch;
+
+  /// No description provided for @wsWeatherLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm location'**
+  String get wsWeatherLocation;
+
+  /// No description provided for @wsWeatherNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location set yet'**
+  String get wsWeatherNoLocation;
+
+  /// No description provided for @wsWeatherSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save location'**
+  String get wsWeatherSave;
+
+  /// No description provided for @wsWeatherSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Location saved: {location}'**
+  String wsWeatherSaved(String location);
+
+  /// No description provided for @wsWeatherClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get wsWeatherClear;
+
+  /// No description provided for @wsWeatherCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Location removed'**
+  String get wsWeatherCleared;
+
+  /// No description provided for @wsWeatherOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can change the location.'**
+  String get wsWeatherOwnerOnly;
+
+  /// No description provided for @wsWeatherNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {temp}, {condition}'**
+  String wsWeatherNow(String temp, String condition);
+
+  /// No description provided for @wsWeatherEnterLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a city first'**
+  String get wsWeatherEnterLocation;
+
+  /// No description provided for @waNumberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Business number'**
+  String get waNumberTitle;
+
+  /// No description provided for @waNumberField.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter WhatsApp Business Number'**
+  String get waNumberField;
+
+  /// No description provided for @waNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+92 300 1234567'**
+  String get waNumberHint;
+
+  /// No description provided for @waNumberSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save number'**
+  String get waNumberSave;
+
+  /// No description provided for @waNumberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Number saved'**
+  String get waNumberSaved;
+
+  /// No description provided for @waNumberRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove number'**
+  String get waNumberRemove;
+
+  /// No description provided for @waNumberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Number removed'**
+  String get waNumberRemoved;
+
+  /// No description provided for @waNumberMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your WhatsApp Business number to connect'**
+  String get waNumberMissing;
+
+  /// No description provided for @waNumberNeedsMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Number saved. To finish connecting, add the Meta details in Settings, Notifications.'**
+  String get waNumberNeedsMeta;
+
+  /// No description provided for @waNumberConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected on {number}'**
+  String waNumberConnected(String number);
+
+  /// No description provided for @waNumberNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {number}, but not connected yet'**
+  String waNumberNotConnected(String number);
+
+  /// No description provided for @waNumberAddMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Meta details'**
+  String get waNumberAddMeta;
+
+  /// No description provided for @waNumberEnterFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number first'**
+  String get waNumberEnterFirst;
+
+  /// No description provided for @acKindField.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get acKindField;
+
+  /// No description provided for @acKindGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get acKindGeneral;
+
+  /// No description provided for @acKindCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get acKindCash;
+
+  /// No description provided for @acKindBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get acKindBank;
+
+  /// No description provided for @acLastFourField.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits'**
+  String get acLastFourField;
+
+  /// No description provided for @acLastFourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits'**
+  String get acLastFourTitle;
+
+  /// No description provided for @acLastFourHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1234'**
+  String get acLastFourHint;
+
+  /// No description provided for @acLastFourInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exactly 4 digits'**
+  String get acLastFourInvalid;
+
+  /// No description provided for @acLastFourNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get acLastFourNone;
+
+  /// No description provided for @acLastFourSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get acLastFourSaved;
+
+  /// No description provided for @acLastFourClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get acLastFourClear;
+
+  /// No description provided for @waNumberLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the saved number. Check your connection.'**
+  String get waNumberLoadError;
+
+  /// No description provided for @homeNotifSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts and low stock from your farm'**
+  String get homeNotifSubtitle;
+
+  /// No description provided for @mkEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit milk record'**
+  String get mkEditTitle;
+
+  /// No description provided for @sm195.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 4 digits can only be saved on a bank account'**
+  String get sm195;
+
+  /// No description provided for @sm196.
+  ///
+  /// In en, this message translates to:
+  /// **'The weather service could not be reached. Check the internet connection and try again.'**
+  String get sm196;
+
+  /// No description provided for @sm197.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid WhatsApp Business number, e.g. +92 300 1234567'**
+  String get sm197;
+
+  /// No description provided for @bdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup destinations'**
+  String get bdTitle;
+
+  /// No description provided for @bdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every backup stays on the server. Add extra copies on a cloud drive, your own NAS or server, or this device. Copies are encrypted before they leave the server.'**
+  String get bdHelp;
+
+  /// No description provided for @bdAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic daily backups (02:00) are copied to every active destination too.'**
+  String get bdAutoNote;
+
+  /// No description provided for @bdNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra destination yet.'**
+  String get bdNone;
+
+  /// No description provided for @bdAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add destination'**
+  String get bdAdd;
+
+  /// No description provided for @bdAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to copy backups'**
+  String get bdAddTitle;
+
+  /// No description provided for @bdLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load destinations.'**
+  String get bdLoadFailed;
+
+  /// No description provided for @bdThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get bdThisDevice;
+
+  /// No description provided for @bdDeviceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder on this phone or computer. Copies are made when you press “Backup now” or “Copy latest backup here”.'**
+  String get bdDeviceHelp;
+
+  /// No description provided for @bdDeviceWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders on this device are not available in the web app. Use Download instead.'**
+  String get bdDeviceWeb;
+
+  /// No description provided for @bdFolderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder chosen.'**
+  String get bdFolderNone;
+
+  /// No description provided for @bdChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get bdChooseFolder;
+
+  /// No description provided for @bdClearFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using this folder'**
+  String get bdClearFolder;
+
+  /// No description provided for @bdCopyLatestHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy latest backup here'**
+  String get bdCopyLatestHere;
+
+  /// No description provided for @bdRestoreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from this folder'**
+  String get bdRestoreHere;
+
+  /// No description provided for @bdSaveToCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Save copy to SD card / USB…'**
+  String get bdSaveToCard;
+
+  /// No description provided for @bdNoBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a backup first.'**
+  String get bdNoBackupYet;
+
+  /// No description provided for @bdFolderOk.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder works. Backups will be copied there.'**
+  String get bdFolderOk;
+
+  /// No description provided for @bdFolderBad.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder cannot be used'**
+  String get bdFolderBad;
+
+  /// No description provided for @bdFolderBadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not write to this folder. On Android, SD cards and USB drives usually need “Save copy to SD card / USB…” instead.'**
+  String get bdFolderBadBody;
+
+  /// No description provided for @bdFolderBadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Details: {error}'**
+  String bdFolderBadDetail(String error);
+
+  /// No description provided for @bdCopiedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to {path}.'**
+  String bdCopiedDevice(String path);
+
+  /// No description provided for @bdSavedCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy saved.'**
+  String get bdSavedCard;
+
+  /// No description provided for @bdStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get bdStatusConnected;
+
+  /// No description provided for @bdStatusNeedsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs sign-in'**
+  String get bdStatusNeedsSignIn;
+
+  /// No description provided for @bdStatusNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested yet'**
+  String get bdStatusNotTested;
+
+  /// No description provided for @bdStatusProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get bdStatusProblem;
+
+  /// No description provided for @bdPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get bdPaused;
+
+  /// No description provided for @bdTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get bdTest;
+
+  /// No description provided for @bdTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection works.'**
+  String get bdTestOk;
+
+  /// No description provided for @bdTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection failed.'**
+  String get bdTestFailed;
+
+  /// No description provided for @bdTestFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection failed: {error}'**
+  String bdTestFailedDetail(String error);
+
+  /// No description provided for @bdEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit settings'**
+  String get bdEdit;
+
+  /// No description provided for @bdSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get bdSignIn;
+
+  /// No description provided for @bdSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get bdSignInAgain;
+
+  /// No description provided for @bdBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse and restore'**
+  String get bdBrowse;
+
+  /// No description provided for @bdSendLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send latest backup here'**
+  String get bdSendLatest;
+
+  /// No description provided for @bdSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup sent.'**
+  String get bdSent;
+
+  /// No description provided for @bdPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause copies'**
+  String get bdPause;
+
+  /// No description provided for @bdResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume copies'**
+  String get bdResume;
+
+  /// No description provided for @bdDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get bdDisconnect;
+
+  /// No description provided for @bdDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect this destination?'**
+  String get bdDisconnectTitle;
+
+  /// No description provided for @bdDisconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New backups will no longer be copied here. Files already there are not deleted.'**
+  String get bdDisconnectBody;
+
+  /// No description provided for @bdDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination disconnected.'**
+  String get bdDisconnected;
+
+  /// No description provided for @bdSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination saved.'**
+  String get bdSaved;
+
+  /// No description provided for @bdSavedAndWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The connection works.'**
+  String get bdSavedAndWorks;
+
+  /// No description provided for @bdSavedButFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but the connection failed. Check the settings.'**
+  String get bdSavedButFailed;
+
+  /// No description provided for @bdSaveAndTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test'**
+  String get bdSaveAndTest;
+
+  /// No description provided for @bdKeepSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the saved value'**
+  String get bdKeepSecret;
+
+  /// No description provided for @bdFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This is required'**
+  String get bdFieldRequired;
+
+  /// No description provided for @bdFieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value'**
+  String get bdFieldInvalid;
+
+  /// No description provided for @bdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up on this server'**
+  String get bdUnavailable;
+
+  /// No description provided for @bdOauthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in'**
+  String get bdOauthTitle;
+
+  /// No description provided for @bdOauthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A browser window was opened. Sign in there, allow access, then come back here and press Done.'**
+  String get bdOauthBody;
+
+  /// No description provided for @bdOauthDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get bdOauthDone;
+
+  /// No description provided for @bdOauthOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser.'**
+  String get bdOauthOpenFailed;
+
+  /// No description provided for @bdRemoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups at this destination'**
+  String get bdRemoteTitle;
+
+  /// No description provided for @bdRemoteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found here.'**
+  String get bdRemoteEmpty;
+
+  /// No description provided for @bdRemoteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this destination.'**
+  String get bdRemoteFailed;
+
+  /// No description provided for @bdRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring always creates a NEW workspace. Your current one is not changed.'**
+  String get bdRestoreHint;
+
+  /// No description provided for @bdCopiedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to {n} destination(s)'**
+  String bdCopiedTo(int n);
+
+  /// No description provided for @bdCopyFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} copy failed'**
+  String bdCopyFailedCount(int n);
+
+  /// No description provided for @bdBackupDoneCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup completed. Copied to {ok} of {total} destinations.'**
+  String bdBackupDoneCopies(int ok, int total);
+
+  /// No description provided for @bdBackupDoneSomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup completed, but {failed} copy failed. See Backup destinations.'**
+  String bdBackupDoneSomeFailed(int failed);
+
+  /// No description provided for @bdPGoogleDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get bdPGoogleDrive;
+
+  /// No description provided for @bdPDropbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropbox'**
+  String get bdPDropbox;
+
+  /// No description provided for @bdPOneDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft OneDrive'**
+  String get bdPOneDrive;
+
+  /// No description provided for @bdPS3.
+  ///
+  /// In en, this message translates to:
+  /// **'Amazon S3 / Cloudflare R2'**
+  String get bdPS3;
+
+  /// No description provided for @bdPWebdav.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN / NAS (WebDAV)'**
+  String get bdPWebdav;
+
+  /// No description provided for @bdPFtp.
+  ///
+  /// In en, this message translates to:
+  /// **'FTP / FTPS server'**
+  String get bdPFtp;
+
+  /// No description provided for @bdPSftp.
+  ///
+  /// In en, this message translates to:
+  /// **'SFTP server'**
+  String get bdPSftp;
+
+  /// No description provided for @bdPSmb.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN / NAS (SMB share)'**
+  String get bdPSmb;
+
+  /// No description provided for @bdPFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Server folder / external drive'**
+  String get bdPFolder;
+
+  /// No description provided for @bdFEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint address'**
+  String get bdFEndpoint;
+
+  /// No description provided for @bdFRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get bdFRegion;
+
+  /// No description provided for @bdFBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket name'**
+  String get bdFBucket;
+
+  /// No description provided for @bdFAccessKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key ID'**
+  String get bdFAccessKey;
+
+  /// No description provided for @bdFSecretKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret access key'**
+  String get bdFSecretKey;
+
+  /// No description provided for @bdFPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder prefix'**
+  String get bdFPrefix;
+
+  /// No description provided for @bdFPathStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Path-style addressing'**
+  String get bdFPathStyle;
+
+  /// No description provided for @bdFUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get bdFUrl;
+
+  /// No description provided for @bdFUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get bdFUsername;
+
+  /// No description provided for @bdFPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get bdFPassword;
+
+  /// No description provided for @bdFFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get bdFFolder;
+
+  /// No description provided for @bdFHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Server name or address'**
+  String get bdFHost;
+
+  /// No description provided for @bdFPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get bdFPort;
+
+  /// No description provided for @bdFSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure connection (FTPS)'**
+  String get bdFSecure;
+
+  /// No description provided for @bdFSelfSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept a self-signed certificate'**
+  String get bdFSelfSigned;
+
+  /// No description provided for @bdFPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder path'**
+  String get bdFPath;
+
+  /// No description provided for @bdFShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share name'**
+  String get bdFShare;
+
+  /// No description provided for @sm198.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup destination not found'**
+  String get sm198;
+
+  /// No description provided for @sm199.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of backup destination is not supported'**
+  String get sm199;
+
+  /// No description provided for @sm200.
+  ///
+  /// In en, this message translates to:
+  /// **'Some settings need attention'**
+  String get sm200;
+
+  /// No description provided for @sm201.
+  ///
+  /// In en, this message translates to:
+  /// **'This destination does not use a browser sign-in'**
+  String get sm201;
+
+  /// No description provided for @sm202.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in is not set up on the server yet. Ask the server administrator.'**
+  String get sm202;
+
+  /// No description provided for @sm203.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this destination first'**
+  String get sm203;
+
+  /// No description provided for @sm204.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup destination could not be reached'**
+  String get sm204;
 }
 
 class _AppLocalizationsDelegate

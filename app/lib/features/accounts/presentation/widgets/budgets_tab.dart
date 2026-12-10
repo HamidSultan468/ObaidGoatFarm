@@ -10,6 +10,7 @@ import '../../../../core/l10n/domain_labels.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/l10n/l10n_context.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 class BudgetsTab extends ConsumerWidget {
   const BudgetsTab({super.key});
@@ -36,14 +37,15 @@ class BudgetsTab extends ConsumerWidget {
             error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.acBudgetsFailed), onRetry: () => ref.invalidate(budgetsControllerProvider), busy: budgetsAsync.isLoading),
             data: (budgets) {
               if (budgets.isEmpty) {
-                return Center(child: Text(context.l10n.acNoBudgets));
+                return ChawliEmptyState(icon: Icons.savings_rounded, message: context.l10n.acNoBudgets);
               }
-              return ListView.separated(
+              return ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: budgets.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, index) => _BudgetCard(budget: budgets[index]),
-              );
+              ));
             },
           ),
         ),

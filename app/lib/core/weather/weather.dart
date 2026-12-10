@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart' show IconData, Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../accounting/accounting_controller.dart';
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
+import '../layout/tab_layout.dart';
 
 class CurrentWeather {
   const CurrentWeather({required this.temperatureC, required this.humidityPercent, required this.condition});
@@ -80,3 +82,49 @@ final weatherForecastProvider = FutureProvider<WeatherForecast?>((ref) {
   final workspaceId = requireWorkspaceId(ref);
   return ref.read(weatherRepositoryProvider).getForecast(workspaceId);
 });
+
+const weatherOnStorageKey = 'home_weather_on';
+
+/// Settings -> Workspace -> Weather: the on/off switch of the Home Weather
+/// card (on by default), saved on this device. Off hides the card; the
+/// location is the workspace's own and is not touched by this switch.
+final weatherOnProvider = NotifierProvider<WeatherOnController, bool>(WeatherOnController.new);
+
+class WeatherOnController extends Notifier<bool> {
+  @override
+  bool build() {
+    _load();
+    return true;
+  }
+
+  Future<void> _load() async {
+    final saved = await readSavedSetting(ref, weatherOnStorageKey);
+    if (saved != null && ref.mounted) state = saved == '1';
+  }
+
+  void set(bool on) {
+    state = on;
+    saveSetting(ref, weatherOnStorageKey, on ? '1' : '0');
+  }
+}
+
+/// The temperature as shown on Home, e.g. `28°C`.
+String temperatureLabel(int celsius) => '$celsius°C';
+
+const _conditionIcons = {
+  'Clear': Icons.wb_sunny_rounded,
+  'Mostly clear': Icons.wb_sunny_rounded,
+  'Partly cloudy': Icons.wb_cloudy_rounded,
+  'Overcast': Icons.cloud_rounded,
+  'Fog': Icons.foggy,
+};
+
+/// The icon for a server weather condition ("Clear", "Light rain", ...).
+IconData weatherIcon(String condition) {
+  if (_conditionIcons.containsKey(condition)) return _conditionIcons[condition]!;
+  final lower = condition.toLowerCase();
+  if (lower.contains('rain') || lower.contains('drizzle') || lower.contains('shower')) return Icons.water_drop_rounded;
+  if (lower.contains('snow')) return Icons.ac_unit_rounded;
+  if (lower.contains('thunder')) return Icons.thunderstorm_rounded;
+  return Icons.cloud_rounded;
+}

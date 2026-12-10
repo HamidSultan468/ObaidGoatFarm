@@ -4,6 +4,7 @@ import '../../../../core/l10n/date_l10n.dart';
 import '../../../../core/reminders/local_reminders_service.dart';
 import '../../../../core/reminders/reminders_controller.dart';
 import '../../../../core/l10n/l10n_context.dart';
+import '../../../../core/widgets/chawli_page.dart';
 
 /// Free, on-device reminders for vaccine/breeding due dates, low stock and a
 /// daily feeding time — no Firebase/APNs account needed, since these use the
@@ -30,7 +31,7 @@ class LocalRemindersSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.seReminders, style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.seReminders, style: chawliSectionTitleStyle(Theme.of(context))),
             const SizedBox(height: 4),
             Text(
               l10n.seRemindersHelp,

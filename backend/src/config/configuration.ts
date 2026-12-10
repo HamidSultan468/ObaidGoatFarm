@@ -1,3 +1,5 @@
+import { destinationsConfigFromEnv, type DestinationsConfig } from '../modules/backup/destinations/destinations.config.js';
+
 export interface AppConfig {
   nodeEnv: string;
   port: number;
@@ -5,6 +7,8 @@ export interface AppConfig {
   encryptionKey: string;
   /** Root folder for encrypted uploaded files (Documents module). */
   storageDir: string;
+  /** Cloud / LAN backup destinations: OAuth apps, allowed folders and hosts (all from environment variables). */
+  backupDestinations: DestinationsConfig;
   /** Graph API version for WhatsApp replies, e.g. v21.0. */
   whatsappGraphVersion: string;
   /** Speech-to-text for WhatsApp voice notes (OpenAI-compatible /audio/transcriptions). Null = voice notes off. */
@@ -26,6 +30,7 @@ export default (): AppConfig => ({
   databaseUrl: process.env.DATABASE_URL ?? '',
   encryptionKey: process.env.ENCRYPTION_KEY ?? '',
   storageDir: process.env.STORAGE_DIR ?? 'storage',
+  backupDestinations: destinationsConfigFromEnv(process.env, process.env.STORAGE_DIR ?? 'storage', process.env.NODE_ENV ?? 'development'),
   whatsappGraphVersion: process.env.WHATSAPP_GRAPH_VERSION ?? 'v21.0',
   stt: process.env.STT_API_KEY
     ? {

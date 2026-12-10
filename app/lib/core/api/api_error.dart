@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../l10n/active_locale.dart';
+import '../l10n/server_messages.dart';
 
 /// A message already resolved to plain text by the caller (e.g. the offline
 /// outbox reporting that the server rejected a queued write) — distinct
@@ -24,7 +25,7 @@ String apiErrorMessage(Object error, String fallback) {
     // The server writes its messages in English only, so in any other
     // language the reason is described from the HTTP status instead — a
     // language is never shown mixed with the other.
-    if (activeLanguageCode != 'en') return localizedStatusMessage(error) ?? fallback;
+    if (activeLanguageCode != 'en') return localizedServerMessage(error) ?? localizedStatusMessage(error) ?? fallback;
     final data = error.response?.data;
     if (data is Map) {
       final message = data['message'];
@@ -56,4 +57,35 @@ String? localizedStatusMessage(DioException error) {
   if (status >= 500) return l.errServer;
   if (status >= 400) return l.errBadRequest;
   return null;
+}
+
+/// The server's own message in the active language, when the app knows it (D081):
+/// the fixed messages and the ones with a changing part are looked up in the
+/// catalog built from the backend's messages. Validation errors list their
+/// reasons in `details`; each known reason is translated and an unknown one is
+/// left out, so a language is never shown mixed with the other. Null when
+/// nothing is known, and the plain reason from the HTTP status is shown instead.
+String? localizedServerMessage(DioException error) {
+  final data = error.response?.data;
+  if (data is! Map) return null;
+  final l = currentL10n();
+  String? translate(String english) {
+    final exact = serverMessages[english];
+    if (exact != null) return exact(l);
+    for (final (pattern, text) in serverMessagePatterns) {
+      final match = pattern.firstMatch(english);
+      if (match != null) return text(l, match);
+    }
+    return null;
+  }
+
+  final message = data['message'];
+  final details = data['details'];
+  final reasons = [
+    if (message is String) message,
+    if (message is List) ...message.whereType<String>(),
+    if (details is List) ...details.whereType<String>(),
+  ];
+  final known = [for (final reason in reasons) ?translate(reason)];
+  return known.isEmpty ? null : known.join('\n');
 }

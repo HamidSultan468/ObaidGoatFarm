@@ -3,6 +3,7 @@ import '../auth/auth_controller.dart';
 import '../workspace/workspace_controller.dart';
 import '../workspace/workspace_models.dart';
 import 'accounting_models.dart';
+import 'money_format.dart';
 import 'accounting_repository.dart';
 
 final accountingRepositoryProvider = Provider<AccountingRepository>(
@@ -37,9 +38,16 @@ class AccountsController extends AsyncNotifier<List<Account>> {
     await future;
   }
 
-  Future<void> create({required String code, required String name, required String type}) async {
+  Future<void> create({required String code, required String name, required String type, String? kind, String? lastFour}) async {
     final workspaceId = requireWorkspaceId(ref);
-    await ref.read(accountingRepositoryProvider).createAccount(workspaceId, code: code, name: name, type: type);
+    await ref.read(accountingRepositoryProvider).createAccount(workspaceId, code: code, name: name, type: type, kind: kind, lastFour: lastFour);
+    // bankSummaryProvider watches this list, so it rebuilds by itself (invalidating it from here is a circular dependency).
+    await refresh();
+  }
+
+  Future<void> setLastFour(String accountId, String? lastFour) async {
+    final workspaceId = requireWorkspaceId(ref);
+    await ref.read(accountingRepositoryProvider).setAccountLastFour(workspaceId, accountId, lastFour);
     await refresh();
   }
 }
@@ -93,6 +101,7 @@ class TransactionsController extends AsyncNotifier<List<JournalEntry>> {
     ref.invalidate(accountsControllerProvider);
     ref.invalidate(profitAndLossProvider);
     ref.invalidate(liquidBalanceProvider);
+    ref.invalidate(bankSummaryProvider);
   }
 
   Future<void> recordIncome({
@@ -187,6 +196,35 @@ final budgetProgressProvider = FutureProvider.family<BudgetProgress, String>((re
   return ref.watch(accountingRepositoryProvider).getBudgetProgress(workspaceId, budgetId);
 });
 
+/// Newest recurring runs (auto and manual) for the Recurring tab.
+final recurringRunsProvider = FutureProvider<List<RecurringRun>>((ref) {
+  final workspaceId = requireWorkspaceId(ref);
+  return ref.read(accountingRepositoryProvider).listRecurringRuns(workspaceId);
+});
+
+/// The app-start check (D076): once per session and workspace, posts the
+/// recurring income/expense that is due; the server's daily worker does the
+/// same every night. Never fails the app: an error just means the next check
+/// (or the worker) posts it.
+final recurringAutoRunProvider = FutureProvider<int>((ref) async {
+  final workspaceId = requireWorkspaceId(ref);
+  try {
+    final posted = await ref.read(accountingRepositoryProvider).runDueRecurring(workspaceId);
+    if (posted > 0 && ref.mounted) {
+      ref.invalidate(recurringTemplatesControllerProvider);
+      ref.invalidate(recurringRunsProvider);
+      ref.invalidate(transactionsControllerProvider);
+      ref.invalidate(accountsControllerProvider);
+      ref.invalidate(profitAndLossProvider);
+      ref.invalidate(liquidBalanceProvider);
+      ref.invalidate(bankSummaryProvider);
+    }
+    return posted;
+  } catch (_) {
+    return 0;
+  }
+});
+
 final recurringTemplatesControllerProvider =
     AsyncNotifierProvider<RecurringTemplatesController, List<RecurringTemplate>>(RecurringTemplatesController.new);
 
@@ -242,10 +280,12 @@ class RecurringTemplatesController extends AsyncNotifier<List<RecurringTemplate>
     final workspaceId = requireWorkspaceId(ref);
     final entry = await ref.read(accountingRepositoryProvider).runRecurringTemplateNow(workspaceId, templateId);
     await refresh();
+    ref.invalidate(recurringRunsProvider);
     ref.invalidate(transactionsControllerProvider);
     ref.invalidate(accountsControllerProvider);
     ref.invalidate(profitAndLossProvider);
     ref.invalidate(liquidBalanceProvider);
+    ref.invalidate(bankSummaryProvider);
     return entry;
   }
 }
@@ -259,4 +299,30 @@ final profitAndLossProvider = FutureProvider<ProfitAndLossReport>((ref) {
 final liquidBalanceProvider = FutureProvider<String>((ref) {
   final workspaceId = requireWorkspaceId(ref);
   return ref.watch(accountingRepositoryProvider).getLiquidBalance(workspaceId);
+});
+
+/// One bank account on Home: the account and its balance in its natural direction.
+class BankLine {
+  const BankLine({required this.account, required this.balance});
+  final Account account;
+  final String balance;
+}
+
+/// Home's Bank Management card: every active bank account of the farm book
+/// (the Household book is separate) with its real ledger balance, and the
+/// exact sum of those balances.
+class BankSummary {
+  const BankSummary({required this.lines, required this.total});
+  final List<BankLine> lines;
+  final String total;
+}
+
+final bankSummaryProvider = FutureProvider<BankSummary>((ref) async {
+  final workspaceId = requireWorkspaceId(ref);
+  final repository = ref.read(accountingRepositoryProvider);
+  final accounts = await ref.watch(accountsControllerProvider.future);
+  final banks = accounts.where((a) => a.kind == 'BANK' && a.isActive && !a.isHousehold).toList();
+  final balances = await Future.wait([for (final bank in banks) repository.getAccountBalance(workspaceId, bank.id)]);
+  final lines = [for (var i = 0; i < banks.length; i++) BankLine(account: banks[i], balance: naturalBalance(balances[i], banks[i].type))];
+  return BankSummary(lines: lines, total: sumDecimals(lines.map((l) => l.balance)));
 });

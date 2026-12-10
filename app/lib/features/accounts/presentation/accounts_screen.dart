@@ -12,6 +12,7 @@ import 'widgets/record_transaction_dialog.dart';
 import 'widgets/recurring_templates_tab.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -30,12 +31,9 @@ class AccountsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l10n.acTitle, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              ChawliPageHeader(
+                title: context.l10n.acTitle,
+                actions: [
                   const _RecordMenu(),
                   OutlinedButton.icon(
                     onPressed: () => showDialog<void>(context: context, builder: (_) => const CreateAccountDialog()),
@@ -45,10 +43,7 @@ class AccountsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              TabBar(
-                isScrollable: true,
-                tabs: [Tab(text: context.l10n.acTabAccounts), Tab(text: context.l10n.acTabBudgets), Tab(text: context.l10n.acTabRecurring)],
-              ),
+              ChawliTabStrip(labels: [context.l10n.acTabAccounts, context.l10n.acTabBudgets, context.l10n.acTabRecurring]),
               const SizedBox(height: 12),
               Expanded(
                 child: TabBarView(
@@ -113,7 +108,7 @@ class _AccountsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (accounts.isEmpty) {
-      return Center(child: Text(context.l10n.acNoAccounts));
+      return ChawliEmptyState(icon: Icons.account_balance_rounded, message: context.l10n.acNoAccounts);
     }
 
     final byType = <String, List<Account>>{};
@@ -132,7 +127,7 @@ class _AccountsList extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(enumLabel(context.l10n, entry.key), style: Theme.of(context).textTheme.labelLarge),
+                child: Text(enumLabel(context.l10n, entry.key), style: chawliSectionTitleStyle(Theme.of(context))),
               ),
               ...entry.value.map(
                 (account) => _AccountTile(account: account),
@@ -167,6 +162,7 @@ class _AccountTile extends ConsumerWidget {
                 ),
           onTap: () => showModalBottomSheet<void>(
             context: context,
+            useRootNavigator: true,
             isScrollControlled: true,
             builder: (_) => AccountStatementSheet(account: account),
           ),

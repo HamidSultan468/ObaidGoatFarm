@@ -22,7 +22,8 @@ Tangent Smart Manager is a multi-tenant financial and business management platfo
 │  modules/land        — land/property records (Phase 07)   │
 │  modules/documents   — file storage, OCR (Phase 08)        │
 │  modules/notifications — in-app/push/email (Phase 09)      │
-│  modules/backup      — cloud backup adapters (Phase 10)    │
+│  modules/backup      — encrypted backup + destinations     │
+│                        (Phase 10, Feature 2)               │
 │  modules/ai          — AI provider gateway (Phase 11)      │
 │  modules/whatsapp    — WhatsApp Business integration        │
 │  common/             — guards, interceptors, pipes, audit   │
@@ -72,3 +73,7 @@ Tangent Smart Manager is a multi-tenant financial and business management platfo
 ## Status
 
 This document describes the Phase 02/03/04 foundation as implemented so far. It will be extended module-by-module as Phases 05–15 are built. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is actually built and verified today versus what this document describes as the target shape.
+
+## Backup destinations (Feature 2)
+
+The server keeps one primary encrypted copy of every backup (`BackupBlobStore` / `LocalDiskBackupProvider`). **Destinations** are extra copies, uploaded after each backup by `BackupDestinationService` through a pluggable `BackupStorageProvider` (`backend/src/modules/backup/destinations/`). The Flutter app has the same interface (`app/lib/core/backup/storage/`) for the device's own folders. The `.tsmbak` format and its encryption are untouched: a provider only moves opaque bytes. Provider list, interface, security rules and the owner's manual setup steps: [BACKUP_STORAGE.md](BACKUP_STORAGE.md). Decision record: DECISIONS.md D084.

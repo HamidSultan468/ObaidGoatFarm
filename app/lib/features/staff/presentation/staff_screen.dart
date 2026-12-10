@@ -5,16 +5,17 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/auth_models.dart';
 import '../../../core/l10n/date_l10n.dart';
 import '../../../core/l10n/domain_labels.dart';
-import '../../../core/l10n/role_label.dart';
 import '../../../core/staff_tasks/staff_task_models.dart';
 import '../../../core/staff_tasks/staff_tasks_controller.dart';
 import '../../../core/workspace/workspace_controller.dart';
 import '../../../core/workspace/workspace_models.dart';
 import 'widgets/invite_member_dialog.dart';
+import 'widgets/member_tile.dart';
 import 'widgets/task_dialogs.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../../core/theme/chawli_theme.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 /// Staff tab: who has access (Members) and what's assigned to them (Tasks).
 class StaffScreen extends StatefulWidget {
@@ -40,9 +41,9 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.stTitle, style: Theme.of(context).textTheme.headlineSmall),
+          ChawliPageHeader(title: context.l10n.stTitle),
           const SizedBox(height: 16),
-          TabBar(controller: _tabController, isScrollable: true, tabs: [Tab(text: context.l10n.stTabMembers), Tab(text: context.l10n.stTabTasks)]),
+          ChawliTabStrip(controller: _tabController, labels: [context.l10n.stTabMembers, context.l10n.stTabTasks]),
           Expanded(
             child: TabBarView(controller: _tabController, children: const [_MembersTab(), _TasksTab()]),
           ),
@@ -92,20 +93,21 @@ class _MembersTab extends ConsumerWidget {
             child: members.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.stLoadFailed), onRetry: () => ref.invalidate(workspaceMembersProvider(workspace.id)), busy: members.isLoading),
-              data: (list) => ListView.separated(
+              data: (list) => ChawliListPanel(child: ListView.separated(
+                shrinkWrap: true,
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final member = list[index];
                   final isSelf = member.userId == myUserId;
                   final isOwner = member.role == 'OWNER';
-                  return _MemberTile(
+                  return WorkspaceMemberTile(
                     workspaceId: workspace.id,
                     member: member,
                     canManage: workspace.canManage && !isSelf && !isOwner,
                   );
                 },
-              ),
+              )),
             ),
           ),
         ],
@@ -195,12 +197,13 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.stTasksFailed), onRetry: () => ref.invalidate(staffTasksProvider((status: _taskFilterValues[_filter], search: _search.text))), busy: tasksAsync.isLoading),
               data: (tasks) {
-                if (tasks.isEmpty) return Center(child: Text(context.l10n.stNoTasks));
-                return ListView.separated(
+                if (tasks.isEmpty) return ChawliEmptyState(icon: Icons.task_alt_rounded, message: context.l10n.stNoTasks);
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: tasks.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _TaskRow(task: tasks[index], workspace: workspace),
-                );
+                ));
               },
             ),
           ),
@@ -271,93 +274,6 @@ class _TaskRow extends ConsumerWidget {
               },
             )
           : null,
-    );
-  }
-}
-
-class _MemberTile extends ConsumerWidget {
-  const _MemberTile({required this.workspaceId, required this.member, required this.canManage});
-
-  final String workspaceId;
-  final WorkspaceMember member;
-  final bool canManage;
-
-  Future<void> _changeRole(BuildContext context, WidgetRef ref, String role) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(workspaceRepositoryProvider).setMemberRole(workspaceId: workspaceId, membershipId: member.id, role: role);
-      ref.invalidate(workspaceMembersProvider(workspaceId));
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.stRoleChangeFailed))));
-    }
-  }
-
-  Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.stRemoveTitle),
-        content: Text(l10n.stRemoveBody(member.displayName)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonRemove)),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(workspaceRepositoryProvider).removeMember(workspaceId: workspaceId, membershipId: member.id);
-      ref.invalidate(workspaceMembersProvider(workspaceId));
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(error, l10n.stRemoveFailed))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final joined = member.acceptedAt ?? member.invitedAt;
-    return ListTile(
-      leading: CircleAvatar(child: Text(member.displayName.isNotEmpty ? member.displayName[0].toUpperCase() : '?')),
-      title: Text(member.displayName),
-      // The e-mail is always left-to-right and on its own line, so it is not
-      // reordered or broken inside Urdu (right-to-left) text.
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(member.email, textDirection: TextDirection.ltr, maxLines: 1),
-          ),
-          Text([
-            context.l10n.stJoined(formatDateL10n(context.l10n.localeName, joined)),
-            if (member.lastLoginAt != null) context.l10n.stLastActive(formatDateL10n(context.l10n.localeName, member.lastLoginAt!)),
-          ].join(' · ')),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (canManage)
-            PopupMenuButton<String>(
-              tooltip: context.l10n.stChangeRole,
-              onSelected: (role) => _changeRole(context, ref, role),
-              itemBuilder: (_) => [for (final r in assignableWorkspaceRoles) PopupMenuItem(value: r, child: Text(roleLabel(context.l10n, r)))],
-              child: Chip(avatar: const Icon(Icons.edit_rounded, size: 16), label: Text(roleLabel(context.l10n, member.role))),
-            )
-          else
-            Chip(label: Text(roleLabel(context.l10n, member.role))),
-          if (canManage)
-            IconButton(
-              tooltip: context.l10n.stRemoveFromWs,
-              icon: const Icon(Icons.person_remove_rounded),
-              onPressed: () => _remove(context, ref),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/accounting/accounting_controller.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/inventory/inventory.dart';
@@ -7,6 +8,7 @@ import '../../../core/l10n/active_locale.dart';
 import '../../../core/widgets/form_dialog.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/chawli_page.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
   const InventoryScreen({super.key});
@@ -27,18 +29,22 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(context.l10n.ivTitle, style: Theme.of(context).textTheme.headlineSmall)),
+          ChawliPageHeader(
+            title: context.l10n.ivTitle,
+            subtitle: context.l10n.ivSubtitle,
+            actions: [
               FilledButton.icon(
-                onPressed: () => showDialog<bool>(context: context, builder: (_) => const _AddItemDialog()),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(context.l10n.ivAddItem),
+                  onPressed: () => showDialog<bool>(context: context, builder: (_) => const _AddItemDialog()),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(context.l10n.ivAddItem),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => context.go('/goat-farm/feed-log'),
+                icon: const Icon(Icons.grass_rounded),
+                label: Text(context.l10n.flTitle),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(context.l10n.ivSubtitle, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           itemsAsync.when(
             loading: () => const SizedBox.shrink(),
@@ -65,12 +71,13 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               error: (error, _) => ErrorRetryView(message: apiErrorMessage(error, context.l10n.ivLoadFailed), onRetry: () => ref.invalidate(inventoryListProvider), busy: itemsAsync.isLoading),
               data: (allItems) {
                 final items = _categoryFilter == null ? allItems : allItems.where((i) => i.category == _categoryFilter).toList();
-                if (items.isEmpty) return Center(child: Text(context.l10n.ivEmpty));
-                return ListView.separated(
+                if (items.isEmpty) return ChawliEmptyState(icon: Icons.inventory_2_rounded, message: context.l10n.ivEmpty);
+                return ChawliListPanel(child: ListView.separated(
+                  shrinkWrap: true,
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _ItemRow(item: items[index]),
-                );
+                ));
               },
             ),
           ),
@@ -205,7 +212,7 @@ class _AddItemDialogState extends ConsumerState<_AddItemDialog> {
           ),
         ),
         TextField(controller: _quantity, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: context.l10n.ivQuantityField)),
-        TextField(controller: _unit, decoration: InputDecoration(labelText: context.l10n.ivUnitField)),
+        TextField(controller: _unit, decoration: InputDecoration(labelText: context.l10n.ivUnitField, hintText: context.l10n.ivUnitHint)),
         TextField(controller: _threshold, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: context.l10n.ivThresholdField)),
       ],
     );

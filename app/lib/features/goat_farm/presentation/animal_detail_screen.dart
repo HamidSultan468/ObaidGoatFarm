@@ -15,6 +15,8 @@ import 'widgets/animal_dialogs.dart';
 import 'widgets/animal_photo_avatar.dart';
 import 'widgets/breeding_dialogs.dart';
 import '../../../core/l10n/l10n_context.dart';
+import '../../../core/widgets/chawli_page.dart';
+import '../../../core/widgets/chawli_3d.dart';
 
 class AnimalDetailScreen extends ConsumerWidget {
   const AnimalDetailScreen({super.key, required this.animalId});
@@ -102,11 +104,9 @@ class _AnimalDetail extends ConsumerWidget {
       children: [
         Row(
           children: [
-            IconButton(tooltip: context.l10n.dtBackToHerd, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => context.go('/goat-farm')),
-            const SizedBox(width: 8),
             AnimalPhotoAvatar(animal: animal, radius: 28),
             const SizedBox(width: 12),
-            Expanded(child: Text(animal.ref.label, style: Theme.of(context).textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            Expanded(child: GoldText(animal.ref.label, style: chawliPageTitleStyle(Theme.of(context)), maxLines: 2)),
             IconButton(
               tooltip: context.l10n.dtEditProfile,
               icon: const Icon(Icons.edit_rounded),
@@ -190,7 +190,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(children: [Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)), ?action]),
+            Row(children: [Expanded(child: Text(title, style: chawliSectionTitleStyle(Theme.of(context)))), ?action]),
             const SizedBox(height: 8),
             child,
           ],

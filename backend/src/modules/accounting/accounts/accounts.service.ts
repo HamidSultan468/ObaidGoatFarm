@@ -33,8 +33,11 @@ export class AccountsService {
       throw new ConflictException('An account with this code already exists');
     }
 
+    if (dto.lastFour && dto.kind !== 'BANK') {
+      throw new BadRequestException('The last 4 digits can only be saved on a bank account');
+    }
     return this.prisma.account.create({
-      data: { workspaceId, code: dto.code, name: dto.name, type: dto.type, kind: dto.kind },
+      data: { workspaceId, code: dto.code, name: dto.name, type: dto.type, kind: dto.kind, lastFour: dto.lastFour },
     });
   }
 
@@ -56,6 +59,13 @@ export class AccountsService {
       throw new BadRequestException('System accounts cannot be deactivated');
     }
     return this.prisma.account.update({ where: { id: account.id }, data: { isActive } });
+  }
+
+  /** Sets or clears the last 4 digits of a bank account (null clears). */
+  async setLastFour(workspaceId: string, accountId: string, lastFour: string | null) {
+    const account = await this.findOne(workspaceId, accountId);
+    if (account.kind !== 'BANK') throw new BadRequestException('The last 4 digits can only be saved on a bank account');
+    return this.prisma.account.update({ where: { id: account.id }, data: { lastFour } });
   }
 
   /** Sum of all POSTED journal lines on this account — its current ledger balance. */

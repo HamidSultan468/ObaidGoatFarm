@@ -10,6 +10,7 @@ import { LedgerService } from './ledger/ledger.service.js';
 import { ReceiptsController } from './receipts/receipts.controller.js';
 import { ReceiptsService } from './receipts/receipts.service.js';
 import { RecurringController } from './recurring/recurring.controller.js';
+import { RecurringScheduler } from './recurring/recurring.scheduler.js';
 import { RecurringService } from './recurring/recurring.service.js';
 import { ReportsController } from './reports/reports.controller.js';
 import { ReportsService } from './reports/reports.service.js';
@@ -35,6 +36,7 @@ import { TransactionsService } from './transactions/transactions.service.js';
     ReportsService,
     BudgetsService,
     RecurringService,
+    RecurringScheduler,
     ReceiptsService,
   ],
   // AccountsService is used by WorkspacesModule to seed the default chart of accounts on creation.

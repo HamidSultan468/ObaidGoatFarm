@@ -65,6 +65,9 @@ Covers Phase 02/03 (tenancy, identity/access, audit) and Phase 05 (the full Fina
 ## Backup (Phase 10)
 
 - **Backup** — `trigger` (MANUAL/SCHEDULED), `status`, provider, server-only `storageKey`, `sizeBytes`, `sha256` of the encrypted file, `formatVersion`, `counts`, `error`. **Workspace** gains `autoBackupEnabled`, `backupRetention`.
+- **BackupDestination** (Feature 2) — one per workspace and provider type (unique `workspaceId + providerId`): `providerId` (`GOOGLE_DRIVE`, `DROPBOX`, `ONEDRIVE`, `S3`, `WEBDAV`, `FTP`, `SFTP`, `SMB`, `LOCAL_FOLDER`), `label`, `configEncrypted` (AES-256-GCM JSON: settings, secrets, OAuth tokens), `isActive`, `status` (`PENDING_AUTH` | `NOT_TESTED` | `CONNECTED` | `ERROR`), `accountLabel` (non-secret, e.g. the account email), `lastTestedAt`, `lastTestOk`, `lastError`. Deleting the workspace deletes its destinations.
+- **BackupRemoteCopy** — one uploaded copy of a Backup on one destination: `remoteRef` (server-only), `status` (`UPLOADED` | `FAILED`), `error`, `sizeBytes`, `sha256`. Deleting a backup or a destination deletes the rows.
+- Migration `20261212000000_backup_destinations` (additive only: two new tables; no existing table or column changed).
 
 ## AI, drafts and WhatsApp (Phase 11)
 
